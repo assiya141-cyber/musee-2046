@@ -1,0 +1,117 @@
+/*
+ * Animations des salles (globals.css n'est pas modifié). Classes préfixées « room- » :
+ * la configuration Turbopack du projet traite tout .css comme global, donc pas de CSS Modules.
+ * Toutes les animations n'existent que si le visiteur n'a pas demandé
+ * « moins de mouvement » (prefers-reduced-motion).
+ */
+
+/* Souvenir du futur : légèrement pâli, comme un souvenir qui s'efface. */
+.room-faded {
+  opacity: 0.88;
+}
+
+/* ── Souvenir du futur qui se retourne ──────────────────────────────── */
+.room-flip {
+  perspective: 1400px;
+}
+.room-flip-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.room-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.room-back {
+  transform: rotateY(180deg);
+}
+.room-flip-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room-flip-inner {
+    transition: transform 0.7s var(--ease-arrive);
+  }
+}
+/* Sans mouvement : pas de rotation, on montre simplement l'autre face. */
+@media (prefers-reduced-motion: reduce) {
+  .room-back,
+  .room-flip-inner[data-flipped="true"] {
+    transform: none;
+  }
+  .room-flip-inner[data-flipped="true"] > .room-front,
+  .room-flip-inner:not([data-flipped="true"]) > .room-back {
+    visibility: hidden;
+  }
+}
+
+/* ── Apparition au défilement ───────────────────────────────────────── */
+/* Seulement si JavaScript fonctionne : sans lui, tout reste visible. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .room-reveal {
+    transition:
+      opacity 0.8s var(--ease-arrive),
+      translate 0.8s var(--ease-arrive);
+  }
+  .room-reveal:not([data-shown="true"]) {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+/* ── Petites animations ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  /* La vitrine change d'œuvre : fondu court. */
+  .room-appear {
+    animation: room-appear 0.5s var(--ease-arrive) both;
+  }
+  .room-pulse {
+    animation: room-pulse 2.6s ease-in-out infinite;
+  }
+  .room-pulse:nth-child(2n) {
+    animation-delay: 0.7s;
+  }
+  .room-float {
+    animation: room-float 5s ease-in-out infinite;
+  }
+  .room-bar {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: room-grow 1.4s var(--ease-arrive) both;
+  }
+  .room-bar:dir(rtl) {
+    transform-origin: right center;
+  }
+}
+
+@keyframes room-appear {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@keyframes room-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes room-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes room-grow {
+  from {
+    scale: 0 1;
+  }
+}

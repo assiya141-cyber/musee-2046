@@ -107,7 +107,7 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       </div>
 
       <div className="wrap relative z-10 shrink-0 pb-[clamp(1.25rem,7.5svh,4.5rem)] pt-[clamp(1.5rem,1.2svh,1.5rem)] lg:pt-[clamp(0.5rem,1.2svh,1rem)]">
-        <HallCards t={dict.halls} />
+        <HallCards />
       </div>
     </div>
   );

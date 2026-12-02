@@ -1,0 +1,17 @@
+import type { Locale } from "@/i18n/config";
+
+import type { RoomTextFor } from "../../_room/types";
+import type { data } from "../data";
+
+/** Les textes de la salle Environnement et énergie (modèle commun). */
+export type EnvironmentText = RoomTextFor<typeof data>;
+
+const loaders: Record<Locale, () => Promise<EnvironmentText>> = {
+  fr: () => import("./fr").then((m) => m.default),
+  ar: () => import("./ar").then((m) => m.default),
+  en: () => import("./en").then((m) => m.default),
+};
+
+export function getEnvironmentText(locale: Locale): Promise<EnvironmentText> {
+  return loaders[locale]();
+}
