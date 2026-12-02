@@ -14,7 +14,7 @@ const fr = {
     to: "au",
     permanentNote: "Les salles du musée sont permanentes. Cette exposition, elle, ferme au petit matin.",
   },
-  eyebrow: "2007–2026 · 20e édition",
+  eyebrow: "2007–2026 · Vingtième édition",
   title: "20 ans de Nuit de l’Info",
   intro:
     "Chaque année, début décembre, des étudiantes et des étudiants ont une nuit pour développer une application et relever des défis. Cette exposition retrace les vingt éditions de cette aventure, de la première à celle que vous vivez.",
@@ -40,14 +40,12 @@ const fr = {
         text: "« Depuis 2014, la Nuit se veut encore plus humaniste » : urgences, réfugiés, précarité étudiante, climat.",
       },
     },
-    edition: (n) => (n === 1 ? "1re édition" : `${n}e édition`),
+    edition: { word: "édition", suffix: (n) => (n === 1 ? "re" : "e"), superscript: true, wordFirst: false },
     participants: (n) => `${n} participants`,
     officialTitle: "Titre officiel",
     officialSlogan: "Slogan officiel",
     source: "Source",
     summaries: {
-      2007: "La page officielle ne donne que le slogan de cette première édition.",
-      2008: "La page officielle ne donne que le slogan de cette édition.",
       2009: "Recycler le matériel informatique grâce à un réseau social.",
       2010: "Organiser le covoiturage entre étudiants d’une même université.",
       2011: "Les réseaux sociaux.",
@@ -68,9 +66,9 @@ const fr = {
     },
   },
   tonight: {
-    heading: "2026 · 20e édition",
-    title: "Cette nuit, c’est vous",
-    text: "Le sujet de la 20e édition : imaginer le musée des réussites de l’Humanité, entre 2006 et 2046. Le musée que vous visitez est né cette nuit-là.",
+    heading: "Vingtième édition",
+    title: "2026 : ce musée est né cette nuit",
+    text: "Le sujet de la vingtième édition : imaginer le musée des réussites de l’Humanité, entre 2006 et 2046.",
   },
   sources: {
     heading: "Sources",

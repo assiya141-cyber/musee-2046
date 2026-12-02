@@ -10,6 +10,10 @@ export const editionYears = [
 ] as const;
 export type EditionYear = (typeof editionYears)[number];
 
+/** Années dont la page officielle ne donne qu'un slogan : il est affiché tel quel, sans résumé. */
+export type SloganYear = 2007 | 2008;
+export type SummaryYear = Exclude<EditionYear, SloganYear>;
+
 export type Edition = {
   participants: number;
   /** Titre officiel, copié mot pour mot (en français). `null` : pas de thème sur la page officielle. */

@@ -6,6 +6,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
 import { PageHeader } from "../collection-insolite/_components/page-header";
+import { EditionLabel } from "./_components/edition-label";
 import { archiveUrl, editionNumber, editions, eras, keyFigures, opening, sources, type EditionYear } from "./data";
 import ar from "./i18n/ar";
 import en from "./i18n/en";
@@ -72,12 +73,24 @@ export default async function ExpositionPage() {
         <span aria-hidden className="absolute -start-[5.5px] top-[0.7em] size-2.5 rotate-45 bg-gold" />
         <h4 className="flex flex-wrap items-baseline gap-x-3">
           <span className="font-latin type-tagline text-gold-light">{year}</span>
-          <span className="type-small text-muted">{t.timeline.edition(editionNumber(year))}</span>
+          <span className="type-small text-muted">
+            <EditionLabel n={editionNumber(year)} t={t.timeline.edition} />
+          </span>
         </h4>
-        <p className="type-body mt-2 text-ivory">{t.timeline.summaries[year]}</p>
-        {e.officialTitle && (
+        {year === 2007 || year === 2008 ? (
+          // Slogan seulement : il devient le texte principal de l'année.
+          <p className="mt-2">
+            <span className="type-small block text-muted">{t.timeline.officialSlogan}</span>
+            <q lang="fr" dir="ltr" className="type-body mt-1 inline-block text-ivory">
+              {e.officialTitle}
+            </q>
+          </p>
+        ) : (
+          <p className="type-body mt-2 text-ivory">{t.timeline.summaries[year]}</p>
+        )}
+        {e.kind === "theme" && e.officialTitle && (
           <p className="type-small mt-2 text-muted">
-            <span className="block">{e.kind === "slogan" ? t.timeline.officialSlogan : t.timeline.officialTitle}</span>
+            <span className="block">{t.timeline.officialTitle}</span>
             <q lang="fr" dir="ltr" className="mt-1 inline-block text-ivory-dim">
               {e.officialTitle}
             </q>

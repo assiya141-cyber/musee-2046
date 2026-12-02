@@ -1,4 +1,4 @@
-import type { EditionYear } from "../data";
+import type { SummaryYear } from "../data";
 
 /**
  * Forme commune des textes de la page « Exposition éphémère ».
@@ -34,13 +34,21 @@ export type ExpoTexts = {
       beginnings: { title: string; text: string };
       humanist: { title: string; text: string };
     };
-    edition: (n: number) => string;
+    /** Numéro d'édition : « 18e édition », « 18th edition », « الدورة 18 » (voir EditionLabel). */
+    edition: {
+      word: string;
+      suffix: (n: number) => string;
+      /** Suffixe en exposant (1re, 18e). */
+      superscript: boolean;
+      /** Le mot avant le numéro (arabe). */
+      wordFirst: boolean;
+    };
     participants: (formatted: string) => string;
     officialTitle: string;
     officialSlogan: string;
     source: string;
-    /** Résumé de chaque thème, en langage simple, dans la langue de la page. */
-    summaries: Record<EditionYear, string>;
+    /** Résumé de chaque thème, en langage simple (2007 et 2008 : slogan affiché tel quel). */
+    summaries: Record<SummaryYear, string>;
   };
   tonight: { heading: string; title: string; text: string };
   sources: {

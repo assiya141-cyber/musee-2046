@@ -14,7 +14,7 @@ const en = {
     to: "to",
     permanentNote: "The museum’s halls are permanent. This exhibition closes in the early morning.",
   },
-  eyebrow: "2007–2026 · 20th edition",
+  eyebrow: "2007–2026 · Twentieth edition",
   title: "20 years of the Nuit de l’Info",
   intro:
     "Every year, in early December, students have one night to build an application and take on challenges. This exhibition traces the twenty editions of this adventure, from the first to the one you are living now.",
@@ -40,17 +40,20 @@ const en = {
         text: "“Since 2014, the Nuit has aimed to be even more humanist”: emergencies, refugees, student poverty, climate.",
       },
     },
-    edition: (n) => {
-      const suffix = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
-      return `${n}${suffix} edition`;
+    edition: {
+      word: "edition",
+      suffix: (n) => {
+        if (n % 100 >= 11 && n % 100 <= 13) return "th";
+        return ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+      },
+      superscript: false,
+      wordFirst: false,
     },
     participants: (n) => `${n} participants`,
     officialTitle: "Official title",
     officialSlogan: "Official slogan",
     source: "Source",
     summaries: {
-      2007: "The official page only gives the slogan of this first edition.",
-      2008: "The official page only gives the slogan of this edition.",
       2009: "Recycling computer equipment through a social network.",
       2010: "Organising car-sharing among students of the same university.",
       2011: "Social networks.",
@@ -71,9 +74,9 @@ const en = {
     },
   },
   tonight: {
-    heading: "2026 · 20th edition",
-    title: "Tonight, it’s you",
-    text: "The subject of the 20th edition: imagine the museum of humanity’s achievements, between 2006 and 2046. The museum you are visiting was born that night.",
+    heading: "Twentieth edition",
+    title: "2026: this museum was born tonight",
+    text: "The subject of the twentieth edition: imagine the museum of humanity’s achievements, between 2006 and 2046.",
   },
   sources: {
     heading: "Sources",
