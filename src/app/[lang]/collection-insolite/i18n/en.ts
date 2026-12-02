@@ -1,0 +1,116 @@
+import type { InsoliteTexts } from "./types";
+
+const en = {
+  meta: {
+    title: "Unusual collection",
+    description:
+      "A caterpillar that makes holes in plastic, gamers who beat researchers, a helicopter on Mars: seven surprising and very real achievements, from 2007 to 2021.",
+  },
+  navLabel: "Unusual collection",
+  eyebrow: "Unusual collection · 2006–2026",
+  title: "The cabinet of curiosities",
+  intro:
+    "A schoolteacher, online gamers, a beekeeper, a son worried about his mother… Great achievements are not always born in great laboratories. Here are seven true stories, chosen because they surprised us.",
+  memory:
+    "Our memories of 2046 are starting to fade. These ones we keep: they really happened, and they show that anyone can change the course of things.",
+  legend: {
+    heading: "How to read a label",
+    intro: "Each object carries two tags: what it is, and how it came about.",
+    kindLabel: "Type",
+    originLabel: "Origin",
+    kinds: {
+      invention: "Invention",
+      discovery: "Discovery",
+      innovation: "Innovation",
+    },
+    origins: {
+      chance: { name: "Happy accident", hint: "Nobody was looking for it, and yet." },
+      madScientist: { name: "Slightly mad scientist", hint: "An idea that seemed impossible, or too simple." },
+      collective: { name: "Passionate community", hint: "Thousands of people moving forward together." },
+      team: { name: "Committed team", hint: "Years of work for a bold bet." },
+      lepine: { name: "Lépine competition", hint: "France’s famous inventors’ competition." },
+    },
+  },
+  gallery: {
+    heading: "The display case",
+    yearLabel: "Year",
+    placeLabel: "Place",
+    surpriseLabel: "Why it is surprising",
+    noteLabel: "Worth noting:",
+    sourceLink: "See the sources",
+  },
+  items: {
+    voorwerp: {
+      title: "Hanny’s object",
+      place: "The Netherlands, from a computer",
+      story:
+        "In 2007, Hanny van Arkel, a Dutch schoolteacher, signs up as a volunteer on Galaxy Zoo, a website where the public helps astronomers classify photos of galaxies. In one of them, she notices a strange green blob that nobody can explain. Astronomers later understand that it is a cloud of gas lit up by the former quasar of a nearby galaxy, IC 2497. The object now bears her first name: “Hanny’s Voorwerp”.",
+      surprise: "A teacher, without a telescope, showed astronomers a new kind of object in the sky.",
+      sources: ["Wikipedia, “Hanny’s Voorwerp”", "NASA, “Hubble Zooms in on a Space Oddity”"],
+    },
+    foldit: {
+      title: "The Foldit players",
+      place: "University of Washington, Seattle, and the whole world",
+      story:
+        "Foldit is an online game created at the University of Washington: players fold proteins in 3D, like a puzzle. In 2011, researchers give them a riddle: the shape of an enzyme from a monkey virus related to the AIDS virus, which they had failed to solve for more than ten years. In about three weeks, the players come up with a model accurate enough to solve the structure. The scientific paper lists the teams of players among its authors.",
+      surprise: "Gamers, most of them with no training in biology, solved a problem that had stumped the specialists.",
+      sources: ["University of Washington, “Gamers succeed where scientists fail”"],
+    },
+    steak: {
+      title: "The first lab-grown burger",
+      place: "Maastricht (the Netherlands) and London",
+      story:
+        "On 5 August 2013, in London, researcher Mark Post, from Maastricht University, holds a public tasting of a very unusual burger. Its meat is made of about 20,000 thin strands of muscle grown in a laboratory from cow cells, without slaughtering any animal. It cost about 250,000 euros to make, paid for by Sergey Brin, one of the founders of Google. The tasters found it a little bland, but the idea launched a new field of research.",
+      surprise: "It is probably the most expensive burger in history, and it opens a path to feeding ourselves differently.",
+      sources: ["The Irish Times, “€250,000 hamburger passes the taste test”", "NPR, “Long-Awaited Lab-Grown Burger Is Unveiled In London”"],
+    },
+    lepine: {
+      title: "An app for diabetes treatment plans",
+      place: "Landes, awarded in Paris",
+      story:
+        "Benoît Mirambeau’s mother has diabetes. He notices that treatment instructions are sometimes misunderstood, which can lead to taking too much or too little insulin. So he creates an app that helps patients follow their treatment more precisely. In 2016, out of 556 inventions entered, it wins the grand prize of the Lépine competition.",
+      surprise: "An invention born within a family, for a loved one, won France’s most famous inventors’ competition.",
+      note: "In 2016, the app was not yet approved as a medical device.",
+      sources: ["France Bleu, “Un Landais remporte le concours Lépine avec son application pour les diabétiques”", "Futura, “Concours Lépine 2016 : l’e-santé récompensée”"],
+    },
+    chenille: {
+      title: "The caterpillar that makes holes in plastic",
+      place: "Spain and the United Kingdom",
+      story:
+        "Federica Bertocchini, a researcher and amateur beekeeper, removes wax worms, caterpillars that damage honeycombs, from her hives. She puts them in a plastic bag… and soon finds the bag full of holes. With Paolo Bombelli and Christopher Howe, from the University of Cambridge, she measures that 100 caterpillars make a bag lose 92 milligrams in 12 hours. Their analyses show that the plastic is truly transformed, not just chewed.",
+      surprise: "A beekeeping chore opened a new path against plastic pollution.",
+      note: "According to the researcher herself, there is still a long way to go before this becomes a real recycling solution.",
+      sources: ["University of Cambridge, “Caterpillar found to eat shopping bags”"],
+    },
+    paperfuge: {
+      title: "The paper centrifuge",
+      place: "Stanford University, California",
+      story:
+        "A centrifuge spins blood very fast to separate its parts; it is essential for diagnosing diseases, but it needs electricity and an expensive machine. Manu Prakash and Saad Bhamla take inspiration from a very old toy: a button spinning on a string. Their “Paperfuge”, made of paper, string and plastic, costs about 20 cents and can reach 125,000 revolutions per minute. It separates plasma from blood in less than a minute and a half, and helps detect malaria in 15 minutes.",
+      surprise: "A children’s toy replaces a laboratory machine, with no electricity.",
+      sources: ["Stanford University, “Inspired by a whirligig toy, Stanford bioengineers develop a 20-cent, hand-powered blood centrifuge”"],
+    },
+    ingenuity: {
+      title: "Ingenuity, the Mars helicopter",
+      place: "NASA’s JPL laboratory, then Mars",
+      story:
+        "On 19 April 2021, the small helicopter Ingenuity rises three metres above the ground of Mars and stays there for 30 seconds: it is the first powered, controlled flight on another planet. It carries a tiny piece of fabric from the wing of Flyer 1, the Wright brothers’ first aeroplane. The team planned at most five test flights in 30 days. Ingenuity completed 72, until January 2024.",
+      surprise: "A piece of the very first aeroplane in history flew on another planet, more than a century later.",
+      sources: ["NASA, “Ingenuity Mars Helicopter”", "NASA JPL, “Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter”"],
+    },
+  },
+  sources: {
+    heading: "Sources",
+    intro: "Everything in this hall is real. You can check it here.",
+    newTab: "(opens in a new tab)",
+    languages: { fr: "in French", en: "in English" },
+  },
+  outro: {
+    heading: "The visit continues",
+    text: "These stories prove that a good idea can come from anyone. What if the next one came from you?",
+    collections: "Explore the halls",
+    home: "Back to the homepage",
+  },
+} satisfies InsoliteTexts;
+
+export default en;

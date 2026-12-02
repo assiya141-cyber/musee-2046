@@ -1,0 +1,71 @@
+/**
+ * Forme commune des textes de la page « Collection insolite ».
+ * Chaque fichier de langue (fr, ar, en) est vérifié avec `satisfies InsoliteTexts` :
+ * une clé oubliée ou en trop est une erreur au moment du build.
+ */
+
+/** Les cartels, dans l'ordre d'affichage (chronologique). */
+export const itemIds = ["voorwerp", "foldit", "steak", "lepine", "chenille", "paperfuge", "ingenuity"] as const;
+export type ItemId = (typeof itemIds)[number];
+
+/** Les trois types d'œuvres du sujet (exigence 3). */
+export type ItemKind = "invention" | "discovery" | "innovation";
+
+/** Qui est derrière la réussite (exigence 4). */
+export type ItemOrigin = "chance" | "madScientist" | "collective" | "team" | "lepine";
+
+export type ItemTexts = {
+  title: string;
+  /** Lieu, affiché à côté de l'année. */
+  place: string;
+  /** L'histoire humaine : 3 ou 4 phrases. */
+  story: string;
+  /** Une phrase : pourquoi c'est surprenant. */
+  surprise: string;
+  /** Nuance honnête, si besoin. */
+  note?: string;
+  /** Nom de chaque source, dans le même ordre que les liens de `data.ts`. */
+  sources: readonly string[];
+};
+
+export type InsoliteTexts = {
+  meta: { title: string; description: string };
+  /** Nom de cette page dans le menu de l'en-tête. */
+  navLabel: string;
+  eyebrow: string;
+  title: string;
+  intro: string;
+  /** Phrase sur les souvenirs du futur qui s'effacent. */
+  memory: string;
+  legend: {
+    heading: string;
+    intro: string;
+    kindLabel: string;
+    originLabel: string;
+    kinds: Record<ItemKind, string>;
+    origins: Record<ItemOrigin, { name: string; hint: string }>;
+  };
+  gallery: {
+    heading: string;
+    yearLabel: string;
+    placeLabel: string;
+    surpriseLabel: string;
+    noteLabel: string;
+    sourceLink: string;
+  };
+  items: Record<ItemId, ItemTexts>;
+  sources: {
+    heading: string;
+    intro: string;
+    /** Lu par les lecteurs d'écran après chaque lien externe. */
+    newTab: string;
+    /** Langue de la source, si elle diffère de la page. */
+    languages: { fr: string; en: string };
+  };
+  outro: {
+    heading: string;
+    text: string;
+    collections: string;
+    home: string;
+  };
+};
