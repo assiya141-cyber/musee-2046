@@ -39,5 +39,8 @@ export const actions: Record<ActionId, Action> = {
   repair: { url: "https://www.repaircafe.org/en/visit/", museum: (l) => `/${l}/collection-insolite#cartel-chenille` },
 };
 
+/** Carte « éditoriale » de fin de section (2 colonnes, illustration). C'est la dernière de la grille. */
+export const featuredAction: ActionId = "repair";
+
 /** Longueur maximale de la lettre à 2046. */
 export const LETTER_MAX = 1000;

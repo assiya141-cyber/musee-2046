@@ -7,7 +7,8 @@ import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
 import { PageHeader } from "../collection-insolite/_components/page-header";
 import { LetterTo2046 } from "./_components/letter-to-2046";
-import { actions, groupIds, groups, LETTER_MAX } from "./data";
+import { RepairVisual } from "./_components/repair-visual";
+import { actions, featuredAction, groupIds, groups, LETTER_MAX } from "./data";
 import ar from "./i18n/ar";
 import en from "./i18n/en";
 import fr from "./i18n/fr";
@@ -94,30 +95,60 @@ export default async function AvenirPage() {
               .map(({ g, id }) => {
                 const a = actions[id];
                 const it = t.actions.items[id];
+                const links = (
+                  <>
+                    <p className="type-ui mt-auto pt-5">
+                      <a href={a.url} target="_blank" rel="noopener noreferrer" className={`break-words ${linkClass}`}>
+                        {it.link}
+                        <span className="sr-only"> {t.actions.newTab}</span>
+                      </a>
+                    </p>
+                    <p className="type-small mt-1 text-muted">({it.language})</p>
+                    {a.museum && it.museum && (
+                      <p className="type-small mt-3 text-muted">
+                        {t.actions.inMuseum}{" "}
+                        <Link href={a.museum(locale)} className={linkClass}>
+                          {it.museum}
+                        </Link>
+                      </p>
+                    )}
+                  </>
+                );
+                const eyebrow = <p className="type-eyebrow text-gold">{t.actions.groups[g]}</p>;
+
                 return (
                   <li key={id} className="md:last:col-span-2 lg:last:col-span-3">
-                    <article aria-labelledby={`action-${id}`} className="glass-panel flex h-full flex-col rounded-[1.25rem] p-[clamp(1.25rem,2vw,1.75rem)]">
-                      <p className="type-eyebrow text-gold">{t.actions.groups[g]}</p>
-                      <h3 id={`action-${id}`} className="type-tagline mt-3 text-balance text-ivory">
-                        {it.title}
-                      </h3>
-                      <p className="type-body mt-3 max-w-[44rem] text-ivory-dim">{it.text}</p>
-                      <p className="type-ui mt-auto pt-5">
-                        <a href={a.url} target="_blank" rel="noopener noreferrer" className={`break-words ${linkClass}`}>
-                          {it.link}
-                          <span className="sr-only"> {t.actions.newTab}</span>
-                        </a>
-                      </p>
-                      <p className="type-small mt-1 text-muted">({it.language})</p>
-                      {a.museum && it.museum && (
-                        <p className="type-small mt-3 text-muted">
-                          {t.actions.inMuseum}{" "}
-                          <Link href={a.museum(locale)} className={linkClass}>
-                            {it.museum}
-                          </Link>
-                        </p>
-                      )}
-                    </article>
+                    {id === featuredAction ? (
+                      // Carte éditoriale de fin de section : 2 colonnes sur ordinateur, empilée sur mobile.
+                      // La grille suit le sens de lecture : les colonnes s'inversent seules en arabe.
+                      <article
+                        aria-labelledby={`action-${id}`}
+                        className="glass-panel h-full rounded-[1.25rem] p-[clamp(1.5rem,3vw,2.75rem)] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-[clamp(2rem,4vw,4rem)]"
+                      >
+                        <div>
+                          {eyebrow}
+                          <h3 id={`action-${id}`} className="type-hall-title mt-3 text-balance text-ivory">
+                            {it.title}
+                          </h3>
+                          <div aria-hidden className="card-niche mt-6 grid aspect-[4/3] w-full max-w-[16rem] place-items-center rounded-2xl">
+                            <RepairVisual className="w-[82%]" />
+                          </div>
+                        </div>
+                        <div className="mt-6 flex flex-col lg:mt-0">
+                          <p className="type-lead max-w-[40rem] text-ivory-dim">{it.text}</p>
+                          {links}
+                        </div>
+                      </article>
+                    ) : (
+                      <article aria-labelledby={`action-${id}`} className="glass-panel flex h-full flex-col rounded-[1.25rem] p-[clamp(1.25rem,2vw,1.75rem)]">
+                        {eyebrow}
+                        <h3 id={`action-${id}`} className="type-tagline mt-3 text-balance text-ivory">
+                          {it.title}
+                        </h3>
+                        <p className="type-body mt-3 text-ivory-dim">{it.text}</p>
+                        {links}
+                      </article>
+                    )}
                   </li>
                 );
               })}

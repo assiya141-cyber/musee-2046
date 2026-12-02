@@ -68,7 +68,7 @@ const fr = {
         language: "en français",
       },
       repair: {
-        title: "Réparer au lieu de jeter",
+        title: "Réparer, c’est aussi inventer l’avenir",
         text: "Dans un Repair Café, des bénévoles vous aident à réparer vos objets cassés. La carte officielle vous montre le plus proche.",
         link: "Trouver un Repair Café",
         language: "en anglais",

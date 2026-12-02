@@ -67,7 +67,7 @@ const en = {
         language: "in French",
       },
       repair: {
-        title: "Repair instead of throwing away",
+        title: "Repairing is also inventing the future",
         text: "In a Repair Café, volunteers help you fix your broken things. The official map shows you the nearest one.",
         link: "Find a Repair Café",
         language: "in English",
