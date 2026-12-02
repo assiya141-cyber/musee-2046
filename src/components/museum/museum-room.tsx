@@ -122,7 +122,8 @@ export function MuseumRoom({
         const phase = html.dataset.journey;
         if (phase === "depart" || phase === "travel") setRoomLoop("never");
         else {
-          setRoomLoop("demand");
+          // The tunnel opening onto the hall: it must be there now.
+          setRoomLoop("demand", phase === "arrive");
           // Measure the device once the hall is at rest on screen.
           if (!phase) probeRoom();
         }

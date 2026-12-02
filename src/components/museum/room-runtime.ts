@@ -8,18 +8,20 @@ import { RoomScene, type RoomQuality } from "./room-scene";
 /**
  * The hall's 3D canvas, owned here rather than by the page.
  *
- * Creating a WebGL context and compiling the hall's shaders blocks the page
- * for a moment. Doing it while the visitor flies through the tunnel would
- * make it stutter, so the canvas is built ahead: when they point at (or
- * focus, or touch) a link to the hall, while the homepage is at rest. It
- * compiles everything, then waits. The hall page adopts this very canvas (a
- * canvas keeps its context when moved in the page).
+ * Creating a WebGL context and compiling the hall's shaders is heavy. Done
+ * while the visitor flies through the tunnel, it would make it stutter, so
+ * the canvas is built ahead: when they point at (or focus, or touch) a link
+ * to the hall. It draws nothing until its shaders have compiled in the
+ * background (compileAsync: the driver's own threads, where it can), so
+ * building it never blocks the page, even when it starts at the click. The
+ * hall page then adopts this very canvas (a canvas keeps its context when
+ * moved in the page).
  *
  * The hall is still (Stage A), so it draws on demand only: when it is
- * resized or something loads. Once, after arriving, it draws for two
- * seconds to measure the device: below 45 frames a second the glow goes
- * (and the pixel ratio drops to 1); below 28, the floor's live reflection
- * too.
+ * resized or something loads. It starts without the glow. Once, at rest
+ * after arriving, it draws for two seconds to measure the device: at 50
+ * frames a second or more (and with a mouse) the glow comes on; below 40
+ * the pixel ratio drops to 1, below 28 the floor's live reflection goes.
  *
  * One canvas for the whole visit: leaving the hall detaches it, coming
  * back re-attaches it.
@@ -33,7 +35,12 @@ type Room = {
   store: RootStore;
   rtl: boolean;
   quality: RoomQuality;
-  probed: boolean;
+  coarse: boolean;
+  /** Shaders compiled: the hall may draw. */
+  ready: boolean;
+  /** The frame loop the page asks for, applied once ready. */
+  wanted: Loop;
+  probe: "no" | "waiting" | "done";
 };
 
 let room: Room | null = null;
@@ -46,7 +53,13 @@ function render(r: Room) {
   r.root.render(createElement(RoomScene, { rtl: r.rtl, quality: r.quality }));
 }
 
-/** Builds the hall (once) and compiles its shaders. */
+function apply(r: Room) {
+  const state = r.store.getState();
+  state.setFrameloop(r.wanted);
+  if (r.wanted !== "never") state.invalidate();
+}
+
+/** Builds the hall (once) and compiles its shaders in the background. */
 export function warmRoom(): Room {
   if (room) return room;
   // <Canvas> registers three.js for JSX itself; a bare root must do it.
@@ -59,12 +72,12 @@ export function warmRoom(): Room {
   const root = createRoot(canvas);
   const size = viewport();
   const view = roomCamera(size.width, size.height);
-  // Touch devices start without the glow; others keep it unless they prove slow.
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   void root.configure({
     size,
     dpr: [1, coarse ? 2 : 1.5],
-    frameloop: "demand",
+    // Nothing is drawn before the shaders are ready (see warm below).
+    frameloop: "never",
     camera: { fov: view.fov, position: [0, EYE, view.z], near: 0.1, far: 4000 },
     gl: { antialias: true, powerPreference: "high-performance" },
     onCreated: ({ gl }) => {
@@ -73,7 +86,18 @@ export function warmRoom(): Room {
     },
   });
   const rtl = document.documentElement.dir === "rtl";
-  const r: Room = { canvas, root, store: undefined as unknown as RootStore, rtl, quality: { glow: !coarse, reflect: true }, probed: false };
+  const r: Room = {
+    canvas,
+    root,
+    store: undefined as unknown as RootStore,
+    rtl,
+    quality: { glow: false, reflect: true },
+    coarse,
+    ready: false,
+    // During the tunnel the hall waits; at rest it may draw.
+    wanted: document.documentElement.dataset.journey ? "never" : "demand",
+    probe: "no",
+  };
   r.store = root.render(createElement(RoomScene, { rtl, quality: r.quality }));
   room = r;
   // TEMP-DEBUG (removed before review): measure costs.
@@ -84,22 +108,20 @@ export function warmRoom(): Room {
       return new Promise((done) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else { r.store.getState().setFrameloop("demand"); done(Math.round((n * 1000) / (performance.now() - t0))); } }; requestAnimationFrame(f); });
     },
     info() { return r.store.getState().gl.info.render; },
+    state() { return { ready: r.ready, wanted: r.wanted, loop: r.store.getState().frameloop, quality: r.quality, probe: r.probe }; },
   };
-  // Compile every shader in the background (the driver's own threads, where
-  // it can: KHR_parallel_shader_compile), then draw one frame to upload the
-  // geometry. Twice: once the scene has mounted, once more when the images
-  // have landed.
-  const warm = async () => {
+  // Once the scene has mounted: compile every shader without drawing, then let it draw.
+  setTimeout(async () => {
     const { gl, scene, camera } = r.store.getState();
     try {
       await gl.compileAsync(scene, camera);
     } catch {
-      // A first frame compiles whatever is left.
+      // The first frame compiles whatever is left.
     }
-    if (r.store.getState().frameloop === "demand") r.store.getState().invalidate();
-  };
-  setTimeout(warm, 60);
-  setTimeout(warm, 900);
+    r.ready = true;
+    apply(r);
+    if (r.probe === "waiting") measure(r);
+  }, 50);
   return r;
 }
 
@@ -120,52 +142,62 @@ export function adoptRoom(host: HTMLElement, rtl: boolean) {
   observer.observe(host);
   return () => {
     observer.disconnect();
+    r.wanted = "never";
     r.store.getState().setFrameloop("never");
     r.canvas.remove();
   };
 }
 
-export function setRoomLoop(loop: Loop) {
+/**
+ * The page's wish: draw on demand, or not at all (under the tunnel). Before
+ * the shaders are ready it waits for them, unless `now` (the tunnel is
+ * opening onto the hall: it must be there, compiled or not).
+ */
+export function setRoomLoop(loop: Loop, now = false) {
   const r = warmRoom();
-  r.store.getState().setFrameloop(loop);
-  if (loop !== "never") r.store.getState().invalidate();
+  r.wanted = loop;
+  if (r.ready || now) apply(r);
 }
 
 /**
- * Measures, once, how fast this device draws the hall, and lightens it if
- * needed. Runs while the hall is at rest on screen (not under the tunnel).
+ * Measures, once, how fast this device draws the hall, and sets its quality.
+ * Runs while the hall is at rest on screen (not under the tunnel).
  */
 export function probeRoom() {
   const r = warmRoom();
-  if (location.search.includes("noprobe")) return;
-  if (r.probed) return;
-  r.probed = true;
-  const state = r.store.getState();
-  state.setFrameloop("always");
+  if (r.probe !== "no") return;
+  r.probe = "waiting";
+  if (r.ready) measure(r);
+}
+
+function measure(r: Room) {
+  if (location.search.includes("noprobe")) return; // TEMP-DEBUG
+  r.probe = "done";
   let frames = 0;
   let first = 0;
-  let id = 0;
   const tick = (now: number) => {
     if (r.store.getState().frameloop !== "always") return; // left, or the tunnel came back
     if (!first) first = now;
     else frames++;
     if (now - first < 2000) {
-      id = requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
       return;
     }
     const fps = (frames * 1000) / (now - first);
-    r.store.getState().setFrameloop("demand");
-    if (fps < 45) {
-      r.quality = { glow: false, reflect: fps >= 28 };
-      r.store.getState().setDpr(1);
+    r.store.getState().setFrameloop(r.wanted);
+    const quality = { glow: fps >= 50 && !r.coarse, reflect: fps >= 28 };
+    if (fps < 40) r.store.getState().setDpr(1);
+    if (quality.glow !== r.quality.glow || quality.reflect !== r.quality.reflect) {
+      r.quality = quality;
       render(r);
     }
     r.store.getState().invalidate();
-    document.documentElement.dataset.hallFps = fps.toFixed(0);
+    document.documentElement.dataset.hallFps = fps.toFixed(0); // TEMP-DEBUG
   };
   // Give the first frames (uploads, the reflections' first pass) a moment before measuring.
   setTimeout(() => {
-    id = requestAnimationFrame(tick);
+    if (r.wanted === "never") return;
+    r.store.getState().setFrameloop("always");
+    requestAnimationFrame(tick);
   }, 1500);
-  void id;
 }
