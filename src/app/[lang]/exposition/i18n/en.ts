@@ -89,6 +89,7 @@ const en = {
   outro: {
     heading: "The visit continues",
     text: "Twenty years of sleepless nights, challenges and mutual help. And the next idea that changes everything could be born tonight.",
+    avenir: "End the visit: build the future",
     insolite: "See the Unusual collection",
     collections: "Explore the halls",
   },

@@ -108,6 +108,7 @@ const fr = {
   outro: {
     heading: "La visite continue",
     text: "Ces histoires prouvent qu’une bonne idée peut venir de n’importe qui. Et si la prochaine venait de vous ?",
+    exposition: "Continuer : l’exposition éphémère",
     collections: "Explorer les salles",
     home: "Retour à l’accueil",
   },

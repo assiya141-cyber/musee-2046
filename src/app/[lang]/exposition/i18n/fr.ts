@@ -81,6 +81,7 @@ const fr = {
   outro: {
     heading: "La visite continue",
     text: "Vingt ans de nuits blanches, de défis et d’entraide. Et la prochaine idée qui changera tout pourrait naître cette nuit.",
+    avenir: "Finir la visite : construire l’avenir",
     insolite: "Voir la Collection insolite",
     collections: "Explorer les salles",
   },

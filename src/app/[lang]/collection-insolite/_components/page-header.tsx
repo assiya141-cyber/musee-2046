@@ -40,7 +40,7 @@ export function PageHeader({
   ];
 
   return (
-    <header className="wrap pt-[clamp(1rem,2vw,2.2rem)]">
+    <header className="wrap pt-[clamp(1rem,2vw,2.2rem)] print:hidden">
       <div className="flex flex-wrap items-center gap-x-[clamp(1rem,3vw,3rem)] gap-y-4">
         <Link href={home} aria-label={labels.homeLabel} className="flex shrink-0 items-center gap-[clamp(0.6rem,0.9vw,1rem)]">
           <TempleIcon className="h-[clamp(2.1rem,2.8vw,3.1rem)] w-auto text-gold" />

@@ -194,9 +194,12 @@ export default async function ExpositionPage() {
           </h2>
           <p className="type-lead mt-4 max-w-[40rem] text-ivory-dim">{t.outro.text}</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
-            <Link href={`${home}/collection-insolite`} className="btn-gold">
-              {t.outro.insolite}
+            <Link href={`${home}/avenir`} className="btn-gold">
+              {t.outro.avenir}
               <ArrowIcon className="size-[1.1em] rtl:-scale-x-100" />
+            </Link>
+            <Link href={`${home}/collection-insolite`} className="nav-link">
+              {t.outro.insolite}
             </Link>
             <Link href={`${home}/collections`} className="nav-link">
               {t.outro.collections}

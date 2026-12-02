@@ -60,5 +60,6 @@ export type ExpoTexts = {
     /** Affiché après une source en français, sur les pages AR et EN. */
     inFrench: string;
   };
-  outro: { heading: string; text: string; insolite: string; collections: string };
+  /** `avenir` : bouton principal, étape suivante de la visite. */
+  outro: { heading: string; text: string; avenir: string; insolite: string; collections: string };
 };

@@ -108,6 +108,7 @@ const en = {
   outro: {
     heading: "The visit continues",
     text: "These stories prove that a good idea can come from anyone. What if the next one came from you?",
+    exposition: "Next: the temporary exhibition",
     collections: "Explore the halls",
     home: "Back to the homepage",
   },

@@ -65,6 +65,8 @@ export type InsoliteTexts = {
   outro: {
     heading: string;
     text: string;
+    /** Bouton principal : étape suivante de la visite. */
+    exposition: string;
     collections: string;
     home: string;
   };
