@@ -25,12 +25,21 @@ const fr = {
     cta: "Explorer",
     menuOpen: "Menu",
     menuClose: "Fermer",
+    tools: {
+      memories: "Souvenirs restaurés",
+      memoriesValue: "{n} sur {total}",
+      accessible: "Version accessible",
+      textSize: "Taille du texte",
+      textSizeValue: "{n} %",
+      tour: "Visite guidée",
+    },
   },
   hero: {
     eyebrow: ["Explorer", "Découvrir", "Apprendre"],
     title: "Museum",
     tagline: ["Un voyage à travers le temps,", "vers l’avenir."],
-    primaryCta: "Explorer les collections",
+    primaryCta: "Entrer dans le musée",
+    tourCta: "Visite guidée",
     trailer: "Voir la bande-annonce",
     scroll: "Défiler pour explorer",
     sceneLabel:
@@ -121,6 +130,15 @@ const fr = {
         "Le musée rassemble ce que vous avez vu, avant que tout s'efface.",
       ],
     },
+    finale: {
+      message: "Vous vous souvenez de tout. À vous de construire 2046.",
+      close: "Fermer le message",
+    },
+  },
+  intro: {
+    label: "Introduction",
+    text: "Vous revenez de 2046. Vos souvenirs s’effacent déjà…",
+    skip: "Passer",
   },
   timeline: {
     label: "Année",

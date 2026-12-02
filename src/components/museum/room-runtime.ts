@@ -42,6 +42,8 @@ type Room = {
   /** The frame loop the page asks for, applied once ready. */
   wanted: Loop;
   probe: "no" | "waiting" | "done";
+  /** Every memory restored: the finale (Aurore sky, falling gold). */
+  finale: boolean;
 };
 
 let room: Room | null = null;
@@ -51,7 +53,7 @@ function viewport() {
 }
 
 function render(r: Room) {
-  r.root.render(createElement(RoomScene, { rtl: r.rtl, quality: r.quality }));
+  r.root.render(createElement(RoomScene, { rtl: r.rtl, quality: r.quality, finale: r.finale }));
 }
 
 function apply(r: Room) {
@@ -98,6 +100,7 @@ export function warmRoom(): Room {
     // During the tunnel the hall waits; at rest it may draw.
     wanted: document.documentElement.dataset.journey ? "never" : "demand",
     probe: "no",
+    finale: false,
   };
   r.store = root.render(createElement(RoomScene, { rtl, quality: r.quality }));
   room = r;
@@ -138,6 +141,15 @@ export function adoptRoom(host: HTMLElement, rtl: boolean) {
     r.store.getState().setFrameloop("never");
     r.canvas.remove();
   };
+}
+
+/** Plays (or stops) the finale under the dome. */
+export function setRoomFinale(on: boolean) {
+  const r = warmRoom();
+  if (r.finale === on) return;
+  r.finale = on;
+  render(r);
+  r.store.getState().invalidate();
 }
 
 /**

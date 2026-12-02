@@ -45,6 +45,7 @@ export default async function CollectionsPage() {
         homeLabel={dict.header.homeLabel}
         navLabel={dict.header.navLabel}
         languageLabel={dict.header.languageLabel}
+        tools={dict.header.tools}
       />
 
       <main id="contenu" className="absolute inset-0">
@@ -54,7 +55,8 @@ export default async function CollectionsPage() {
           title={t.title}
           description={`${t.subtitle} ${t.intro.join(" ")}`}
           hallsLabel={t.cardsLabel}
-          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}#hall-${id}` }))}
+          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}/salle/${id}` }))}
+          finale={t.finale}
         />
       </main>
 

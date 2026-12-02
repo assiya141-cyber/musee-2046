@@ -29,12 +29,21 @@ const ar = {
     cta: "استكشف",
     menuOpen: "القائمة",
     menuClose: "إغلاق",
+    tools: {
+      memories: "ذكريات مستعادة",
+      memoriesValue: "{n} من {total}",
+      accessible: "النسخة الميسّرة",
+      textSize: "حجم النص",
+      textSizeValue: "{n}٪",
+      tour: "زيارة بدليل",
+    },
   },
   hero: {
     eyebrow: ["استكشف", "اكتشف", "تعلّم"],
     title: "متحف",
     tagline: ["رحلة عبر الزمن،", "نحو المستقبل."],
-    primaryCta: "استكشف المجموعات",
+    primaryCta: "ادخل المتحف",
+    tourCta: "زيارة بدليل",
     trailer: "شاهد العرض التشويقي",
     scroll: "مرّر للاستكشاف",
     sceneLabel:
@@ -125,6 +134,15 @@ const ar = {
         "يجمع المتحف ما رأيته، قبل أن يتلاشى كل شيء.",
       ],
     },
+    finale: {
+      message: "أنت تتذكّر كل شيء. الآن دورك لتبني عام 2046.",
+      close: "إغلاق الرسالة",
+    },
+  },
+  intro: {
+    label: "مقدّمة",
+    text: "لقد عدت من عام 2046. ذكرياتك بدأت تتلاشى…",
+    skip: "تخطَّ",
   },
   timeline: {
     label: "السنة",

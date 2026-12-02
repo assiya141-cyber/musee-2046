@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { CollectionsHeader } from "@/components/collections/collections-header";
+import { HallCorridor } from "@/components/hall/hall-corridor";
+import { Timeline } from "@/components/timeline/timeline";
+import { locales } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import { hallIds, type HallId } from "@/i18n/types";
+
+import { hallPieces, pieceHallOf } from "../hall-data";
+import { salleText } from "../i18n";
+
+/** The five halls, prerendered in every language. */
+export async function generateStaticParams() {
+  return hallIds.map((id) => ({ id }));
+}
+
+/*
+ * The five halls are prerendered (above), so reaching one is instant; only
+ * an unknown id waits for its 404. That wait is allowed here.
+ */
+export const instant = false;
+
+const isHallId = (id: string): id is HallId => (hallIds as readonly string[]).includes(id);
+
+export async function generateMetadata({ params }: PageProps<"/[lang]/salle/[id]">): Promise<Metadata> {
+  const locale = await getLocale();
+  const { id } = await params;
+  if (!isHallId(id)) notFound();
+  const dict = await getDictionary(locale);
+  const t = salleText(locale);
+  return {
+    title: t.meta.title.replace("{hall}", dict.halls.items[id].title),
+    description: t.meta.description,
+    alternates: {
+      canonical: `/${locale}/salle/${id}`,
+      languages: Object.fromEntries(locales.map((l) => [l, `/${l}/salle/${id}`])),
+    },
+  };
+}
+
+/**
+ * A hall (reference/DESIGN.md §4.3): reached from its display in the
+ * rotunda (/collections). A long 3D gallery: the past on the left wall,
+ * the memories of the future on the right; scrolling walks through time,
+ * with the timeline at the foot of the screen.
+ */
+export default async function SallePage({ params }: PageProps<"/[lang]/salle/[id]">) {
+  const locale = await getLocale();
+  const { id } = await params;
+  if (!isHallId(id)) notFound();
+  const dict = await getDictionary(locale);
+  const t = salleText(locale);
+  const home = `/${locale}`;
+
+  return (
+    <div className="relative isolate flex-1 bg-space">
+      <div className="hall-header fixed inset-x-0 top-0 z-30">
+        <CollectionsHeader
+          locale={locale}
+          t={dict.collections.nav}
+          homeLabel={dict.header.homeLabel}
+          navLabel={dict.header.navLabel}
+          languageLabel={dict.header.languageLabel}
+          tools={dict.header.tools}
+          path={`/salle/${id}`}
+          current={false}
+        />
+      </div>
+
+      <main id="contenu">
+        <HallCorridor
+          locale={locale}
+          hall={pieceHallOf(id)}
+          hallTitle={dict.halls.items[id].title}
+          pieces={hallPieces(id, locale)}
+          t={t}
+          eras={{ today: dict.timeline.today }}
+          backHref={`${home}/collections`}
+          otherHalls={hallIds.filter((h) => h !== id).map((h) => ({ id: h, title: dict.halls.items[h].title, href: `${home}/salle/${h}` }))}
+        />
+      </main>
+
+      <Timeline t={dict.timeline} />
+    </div>
+  );
+}

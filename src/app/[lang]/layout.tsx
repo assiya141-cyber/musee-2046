@@ -67,6 +67,14 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+/**
+ * Runs before the first paint (so nothing flashes): the visitor's text size
+ * (A+), and whether the homepage intro should play (first visit, motion
+ * allowed). Both only ever add attributes to <html>; without JavaScript,
+ * nothing changes.
+ */
+const bootScript = `(function(){try{var d=document.documentElement,s=localStorage.getItem("musee2046:texte"),p=location.pathname.split("/").filter(Boolean);if(s==="115"||s==="130")d.dataset.textSize=s;if(p.length===1&&["fr","ar","en"].indexOf(p[0])>=0&&!localStorage.getItem("musee2046:intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.dataset.intro=""}catch(e){}})()`;
+
 /** Root layout: one per locale, so `lang` and `dir` are correct in the very first byte of HTML. */
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const locale = await getLocale();
@@ -79,8 +87,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       // In-page anchors scroll smoothly (globals.css), but a link from another
       // page (a hall card → /fr#hall-ai) jumps straight to its section.
       data-scroll-behavior="smooth"
+      // The boot script below may add data-text-size / data-intro before hydration.
+      suppressHydrationWarning
       className={`${cormorant.variable} ${amiri.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
       <body className="flex min-h-full flex-col bg-night text-ivory">
         <a
           href="#contenu"

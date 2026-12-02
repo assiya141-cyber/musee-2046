@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 
 import { globeMotion } from "@/components/globe/globe-motion";
 import { ArrowIcon } from "@/components/icons";
+import { MEMORY_TOTAL, useRestored } from "@/components/memories/memory-store";
 import { useYear } from "@/components/timeline/year-store";
 import type { HallId } from "@/i18n/types";
 
-import { bayLinkArea, bays, landingCircle, pin, project, roomCamera, slotBoxFor, titleArea, type Pinned } from "./room-frame";
+import { flyInto, getPose, getRestPose, leanTowards, resetRoomCamera, subscribePose } from "./room-camera";
+import { bayLinkArea, bays, landingCircle, pin, project, roomCamera, slotBoxFor, titleArea, type Bay, type Pinned } from "./room-frame";
 
 /**
  * The 3D hall of "Explore the Museum" (ph.png), full screen under the
@@ -88,6 +91,7 @@ export function MuseumRoom({
   description,
   hallsLabel,
   halls,
+  finale,
 }: {
   label: string;
   rtl: boolean;
@@ -96,10 +100,69 @@ export function MuseumRoom({
   description: string;
   hallsLabel: string;
   halls: HallLink[];
+  /** The message once every memory is restored. */
+  finale: { message: string; close: string };
 }) {
   const host = useRef<HTMLDivElement>(null);
   const year = useYear();
+  const router = useRouter();
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const pose = useSyncExternalStore(subscribePose, getPose, getRestPose);
+  const [entering, setEntering] = useState<"fly" | "fade" | null>(null);
+  const restored = useRestored();
+  const [finaleClosed, setFinaleClosed] = useState(false);
+  const finaleOn = restored.length >= MEMORY_TOTAL && !finaleClosed;
+
+  // Back in the rotunda: the camera at rest. (The router keeps this page
+  // alive, hidden, while the visitor is in a hall: leaving it clears the
+  // flight and the gold fade, so coming back shows the rotunda again.)
+  useEffect(() => {
+    resetRoomCamera();
+    return () => {
+      resetRoomCamera();
+      setEntering(null);
+    };
+  }, []);
+
+  // The finale plays in the 3D hall while its message is shown.
+  useEffect(() => {
+    let cancelled = false;
+    void import("./room-runtime").then(({ setRoomFinale }) => {
+      if (!cancelled) setRoomFinale(finaleOn);
+    });
+    return () => {
+      cancelled = true;
+      void import("./room-runtime").then(({ setRoomFinale }) => setRoomFinale(false));
+    };
+  }, [finaleOn]);
+
+  /**
+   * Entering a hall (reference/DESIGN.md §4.3): the camera flies through the
+   * display (1.2s), the screen fades to gold, then the hall opens. With
+   * reduced motion: the gold fade only. A new tab or window (modifier keys,
+   * middle click) is left to the browser.
+   */
+  const enter = (e: MouseEvent<HTMLAnchorElement>, bay: Bay, href: string) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (entering) return;
+    router.prefetch(href);
+    const go = () => {
+      setEntering("fade");
+      window.setTimeout(() => {
+        document.documentElement.dataset.enter = "gold";
+        router.push(href);
+      }, 380);
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      go();
+      return;
+    }
+    setEntering("fly");
+    flyInto(bay, go);
+    // The flight needs frames: the hall draws on demand.
+    void import("./room-runtime").then(({ setRoomLoop }) => setRoomLoop("demand", true));
+  };
 
   // The hall's size: everything laid onto it follows.
   useEffect(() => {
@@ -192,7 +255,9 @@ export function MuseumRoom({
   let slot: ReturnType<typeof slotBoxFor> | null = null;
   let floorYear: { x: number; y: number } | null = null;
   if (size && size.w > 0 && size.h > 0) {
-    const cam = roomCamera(size.w, size.h);
+    // The same view as the scene's camera, lean included.
+    const base = roomCamera(size.w, size.h);
+    const cam = { ...base, z: base.z - pose.forward, yaw: pose.yaw };
     const t = titleArea();
     const list = bays(rtl);
     layout = {
@@ -208,13 +273,14 @@ export function MuseumRoom({
     const p = project(cam, size.w, size.h, [0, 0.6, 0]);
     floorYear = { x: size.w / 2, y: Math.min(p ? p.y : Infinity, size.h - (size.w < size.h ? 240 : 190)) };
   }
-  const signs = bays(rtl).map((bay) => bayLinkArea(bay).sign);
+  const bayList = bays(rtl);
+  const signs = bayList.map((bay) => bayLinkArea(bay).sign);
 
   const placed = (p: Pinned | null | undefined): CSSProperties =>
     p ? { width: p.width, height: p.height, transform: p.transform, "--w": `${p.width}px` } as CSSProperties : {};
 
   return (
-    <div className="absolute inset-x-0 top-0 h-svh overflow-hidden">
+    <div className={`absolute inset-x-0 top-0 h-svh overflow-hidden ${entering ? "museum-flying" : ""}`}>
       <div ref={host} role="img" aria-label={label} className="museum-room absolute inset-0" />
       {slot && (
         <div
@@ -251,6 +317,11 @@ export function MuseumRoom({
               <li key={hall.id}>
                 <Link
                   href={hall.href}
+                  onClick={(e) => enter(e, bayList[i], hall.href)}
+                  onPointerEnter={() => leanTowards(bayList[i])}
+                  onPointerLeave={() => leanTowards(null)}
+                  onFocus={() => leanTowards(bayList[i])}
+                  onBlur={() => leanTowards(null)}
                   className="hall-display"
                   data-placed={p ? "" : undefined}
                   style={{
@@ -271,6 +342,18 @@ export function MuseumRoom({
           })}
         </ol>
       </nav>
+
+      {finaleOn ? (
+        <div className="finale glass" role="status">
+          <p className="type-tagline mx-auto text-ivory">{finale.message}</p>
+          <button type="button" onClick={() => setFinaleClosed(true)} className="piece-card-btn mt-5">
+            {finale.close}
+          </button>
+        </div>
+      ) : null}
+
+      {/* The gold fade into a hall. */}
+      <div aria-hidden className="room-fly-fade" data-on={entering === "fade" ? "" : undefined} />
     </div>
   );
 }

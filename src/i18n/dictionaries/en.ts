@@ -25,12 +25,21 @@ const en = {
     cta: "Explore",
     menuOpen: "Menu",
     menuClose: "Close",
+    tools: {
+      memories: "Memories restored",
+      memoriesValue: "{n} of {total}",
+      accessible: "Accessible version",
+      textSize: "Text size",
+      textSizeValue: "{n}%",
+      tour: "Guided tour",
+    },
   },
   hero: {
     eyebrow: ["Explore", "Discover", "Learn"],
     title: "Museum",
     tagline: ["A journey through time,", "into the future."],
-    primaryCta: "Explore Collections",
+    primaryCta: "Enter the museum",
+    tourCta: "Guided tour",
     trailer: "Watch Trailer",
     scroll: "Scroll to explore",
     sceneLabel:
@@ -121,6 +130,15 @@ const en = {
         "The museum gathers what you saw, before it all fades away.",
       ],
     },
+    finale: {
+      message: "You remember everything. Now it is up to you to build 2046.",
+      close: "Close the message",
+    },
+  },
+  intro: {
+    label: "Introduction",
+    text: "You are back from 2046. Your memories are already fading…",
+    skip: "Skip",
   },
   timeline: {
     label: "Year",

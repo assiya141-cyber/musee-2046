@@ -1311,3 +1311,597 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Header tools: memories, tour, accessible version, A+ (phases 5–6) ── */
+
+.header-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.header-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.25rem;
+  padding: 0.35em 0.95em;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--night) 55%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ivory);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+  &:is(a, button):hover,
+  &[aria-current],
+  &[data-active] {
+    color: var(--gold-soft);
+    border-color: var(--line-strong);
+  }
+}
+
+.header-tool-square {
+  min-width: 2.25rem;
+  justify-content: center;
+  padding-inline: 0.6em;
+  font-weight: 600;
+}
+
+.header-tool-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.3em;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  color: var(--gold-soft);
+}
+
+.memory-count {
+  max-width: none;
+}
+
+.memory-count-dot {
+  color: var(--gold);
+}
+
+.memory-count-value {
+  display: inline-block;
+  font-family: var(--font-cormorant), ui-serif, Georgia, serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--gold-soft);
+  &[data-pulse] {
+    animation: memory-pulse 0.35s var(--ease-badge);
+  }
+}
+
+@keyframes memory-pulse {
+  50% {
+    scale: 1.35;
+  }
+}
+
+/* On a phone, the counter keeps its number only (its full name stays for screen readers). */
+@media (width < 40rem) {
+  .memory-count-label,
+  .memory-count-dot {
+    display: none;
+  }
+}
+
+/* A+ (§10.5): the whole site's rem sizes grow. */
+html[data-text-size="115"] {
+  font-size: 115%;
+}
+html[data-text-size="130"] {
+  font-size: 130%;
+}
+
+/* ── A hall: the corridor (reference/DESIGN.md §4.3) ──────────────────── */
+
+/* The header stays over the corridor: a shade keeps it readable. */
+.hall-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11rem;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--abyss) 88%, transparent), transparent);
+  pointer-events: none;
+}
+
+.hall-canvas {
+  background: var(--space);
+}
+
+.hall-canvas-gl {
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-ui);
+  &:has(canvas[data-ready]) {
+    opacity: 1;
+  }
+}
+
+/* One screen of scrolling per piece, and the entrance and the far end. */
+.hall-scroll {
+  height: 800svh;
+  pointer-events: none;
+  & a {
+    pointer-events: auto;
+  }
+}
+
+.hall-intro {
+  padding-top: calc(var(--header-h) + 5.5rem);
+}
+
+.hall-others {
+  padding-bottom: calc(24px + 76px + 2rem);
+}
+
+/* A piece's DOM twin: a button laid exactly over its vitrine (frame and plate). */
+.piece-twin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  border-radius: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    box-shadow 0.35s,
+    opacity 0.35s;
+  &:hover,
+  &[data-open] {
+    box-shadow: var(--glow);
+  }
+  &[data-offscreen] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* ── A piece's card (reference/DESIGN.md §7.2) ────────────────────────── */
+
+.piece-card {
+  position: fixed;
+  z-index: 35;
+  inset-inline-end: clamp(0.75rem, 2vw, 1.5rem);
+  top: calc(var(--header-h) + 4.25rem);
+  bottom: calc(24px + 76px + 1rem);
+  width: min(440px, calc(100vw - 1.5rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+  animation: piece-card-in 0.5s var(--ease-ui) both;
+  &:dir(rtl) {
+    animation-name: piece-card-in-rtl;
+  }
+}
+
+@keyframes piece-card-in {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+@keyframes piece-card-in-rtl {
+  from {
+    opacity: 0;
+    translate: -32px 0;
+  }
+}
+
+/* Below desktop the header takes two or three rows: the card rises from the
+   foot of the screen instead, above the timeline. */
+@media (width < 64rem) {
+  .piece-card {
+    top: auto;
+    /* Clear the timeline's "today" label too. */
+    bottom: calc(24px + 76px + 1.75rem);
+    max-height: min(60svh, calc(100svh - 18rem));
+  }
+}
+
+.piece-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2em 0.75em;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  &[data-kind="futur"] {
+    border-style: dashed;
+    border-color: var(--gold-soft);
+  }
+  &:lang(ar) {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+.piece-card-image {
+  position: relative;
+  margin-top: 1rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  & canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/* The scan line (§6): the new picture is revealed from the top down, 1.05s. */
+.piece-card-image[data-scan] .piece-card-over {
+  animation: scan-reveal 1.05s var(--ease-scan) both;
+}
+.piece-card-image[data-from="faded"] .piece-card-under {
+  opacity: 0.35;
+  filter: blur(2px) grayscale(0.6);
+}
+.piece-card-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #fff8ea 12%, #fff8ea 88%, transparent);
+  box-shadow: 0 0 22px 6px rgb(233 201 143 / 0.55);
+  animation: scan-line 1.05s var(--ease-scan) both;
+}
+
+@keyframes scan-reveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes scan-line {
+  from {
+    top: 0;
+    opacity: 1;
+  }
+  95% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.piece-card-2046 {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--abyss) 45%, transparent);
+}
+
+/* "── Pourquoi c'est important ──" */
+.piece-card-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  &::before,
+  &::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+  &::before {
+    flex: 0 0 1.5em;
+  }
+}
+
+.piece-card-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.5rem;
+  padding: 0.5em 1.05em;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  color: var(--ivory);
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background-color 0.25s;
+  &:hover,
+  &[aria-pressed="true"] {
+    color: var(--gold-soft);
+    border-color: var(--gold-soft);
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
+  }
+}
+
+.piece-card-close {
+  width: 2.5rem;
+  justify-content: center;
+  padding: 0;
+}
+
+/* ── The Time Lens (§6): a 160px glass disc with a 1.5px gold rim ─────── */
+
+.time-lens {
+  position: fixed;
+  z-index: 30;
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  background: transparent;
+  box-shadow:
+    0 0 0 1px rgb(6 15 17 / 0.35),
+    0 12px 30px -10px rgb(0 0 0 / 0.7),
+    inset 0 0 18px rgb(233 201 143 / 0.18);
+  cursor: grab;
+  touch-action: none;
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.time-lens-caption {
+  position: fixed;
+  z-index: 30;
+  width: min(18rem, 80vw);
+  translate: -50% 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  color: var(--ivory);
+  pointer-events: none;
+}
+
+/* ── Entering a hall (§4.3): the gold fade, out of the rotunda and into the hall ── */
+
+.room-fly-fade,
+.salle-arrive {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--gold-soft) 92%, white) 0%, var(--gold) 45%, var(--gold-deep) 100%);
+}
+
+.room-fly-fade {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-ui);
+  &[data-on] {
+    opacity: 1;
+  }
+}
+
+.salle-arrive {
+  display: none;
+}
+html[data-enter] .salle-arrive {
+  display: block;
+  animation: salle-arrive 0.8s var(--ease-ui) both;
+}
+
+@keyframes salle-arrive {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* While the camera flies into a display, the signs fade. */
+.museum-flying .hall-display,
+.museum-flying .hall-inscription,
+.museum-flying .floor-year {
+  opacity: 0 !important;
+  transition: opacity 0.3s;
+}
+
+/* ── The finale (§6): every memory restored ───────────────────────────── */
+
+.finale {
+  position: absolute;
+  z-index: 22;
+  inset-inline: 0;
+  top: 42%;
+  margin-inline: auto;
+  width: min(36rem, calc(100vw - 2rem));
+  padding: 1.75rem 2rem;
+  text-align: center;
+  animation: finale-in 1.2s var(--ease-ui) both;
+}
+
+@keyframes finale-in {
+  from {
+    opacity: 0;
+    translate: 0 1rem;
+  }
+}
+
+/* ── Home: the intro (§4.1) ───────────────────────────────────────────── */
+
+.intro {
+  display: none;
+}
+html[data-intro] .intro {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--abyss);
+  text-align: center;
+  transition: opacity 0.6s var(--ease-ui);
+  &[data-done] {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.intro-year {
+  font-family: var(--font-cormorant), ui-serif, Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(5rem, 16vw, 11rem);
+  line-height: 0.9;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--gold);
+  text-shadow: 0 0 24px rgb(212 163 90 / 0.35);
+  &[data-glitch] {
+    animation: intro-glitch 0.18s steps(2) infinite;
+  }
+}
+
+/* A light gold glitch: the figures slip by a hair, a ghost in gold-soft. */
+@keyframes intro-glitch {
+  0% {
+    translate: 0 0;
+    text-shadow:
+      0 0 24px rgb(212 163 90 / 0.35),
+      2px 0 0 rgb(233 201 143 / 0.45);
+  }
+  50% {
+    translate: -1px 0;
+    text-shadow:
+      0 0 24px rgb(212 163 90 / 0.35),
+      -2px 0 0 rgb(233 201 143 / 0.45);
+  }
+}
+
+.intro-text {
+  min-height: 3.4em;
+  max-width: 32ch;
+  /* A sentence: Inter, as every paragraph (§11). */
+  font-family: var(--font-sans);
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  line-height: 1.45;
+  color: var(--ivory);
+  animation: loader-line 0.8s var(--ease-ui) both;
+  &:lang(ar) {
+    line-height: 1.8;
+  }
+}
+
+.intro-skip {
+  position: absolute;
+  inset-inline-end: clamp(1rem, 3vw, 2.5rem);
+  bottom: clamp(1rem, 4svh, 2.5rem);
+}
+
+/* The hero's "2046": a number that fades and comes back, every 4s. */
+.hero-2046 {
+  animation: hero-2046 4s ease-in-out infinite;
+}
+@keyframes hero-2046 {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* The second hero button: a gold outline. */
+@utility btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  border-radius: 999px;
+  padding: 0.95em 2.1em;
+  border: 1px solid var(--gold);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  color: var(--gold-soft);
+  background: color-mix(in srgb, var(--abyss) 35%, transparent);
+  transition:
+    color 0.3s,
+    border-color 0.3s,
+    background-color 0.3s;
+  &:hover {
+    border-color: var(--gold-soft);
+    background: color-mix(in srgb, var(--gold) 12%, transparent);
+  }
+}
+
+/* ── The guided tour (/visite) ────────────────────────────────────────── */
+
+.tour-controls {
+  position: fixed;
+  z-index: 36;
+  bottom: 24px;
+  left: 50%;
+  translate: -50% 0;
+  width: min(760px, calc(100vw - 1.5rem));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.85rem 1.25rem;
+  animation: timeline-in 0.5s var(--ease-ui) both;
+  & button:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+.tour-play {
+  min-width: 7.5rem;
+  justify-content: center;
+}
+
+.tour-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  color: var(--ivory);
+  cursor: pointer;
+  & input {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--gold);
+  }
+}
+
+/* The rotunda stop's text. */
+.tour-panel {
+  position: absolute;
+  z-index: 21;
+  inset-inline-start: clamp(0.75rem, 4vw, 4rem);
+  top: calc(var(--header-h) + 5rem);
+  width: min(26rem, calc(100vw - 1.5rem));
+  padding: 1.5rem;
+  animation: piece-card-in 0.5s var(--ease-ui) both;
+}
+
+/* In the tour, the card stops above the controls. */
+.tour-controls ~ .piece-card,
+body:has(.tour-controls) .piece-card {
+  bottom: calc(24px + 7.5rem);
+}

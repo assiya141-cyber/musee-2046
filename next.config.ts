@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   images: {
     // 90 for the hero photo: its fine architectural detail suffers at the default 75.
     qualities: [75, 90],
+    // AVIF first, then WebP (reference/PROMPT-redesign.md phase 6).
+    formats: ["image/avif", "image/webp"],
   },
   turbopack: {
     rules: {
