@@ -49,8 +49,11 @@ const smooth = (a: number, b: number, x: number) => {
 function earthPath(k: number, w: number, h: number) {
   const star = landingCircle(w, h);
   const big = Math.min(h * 0.1, w * 0.16);
-  const rise = smooth(0, 0.42, k);
-  const away = smooth(0.42, 1, k);
+  // In time (u), not in the journey's eased progress, which runs ahead early:
+  // the rise and the fade into the sky take the whole landing.
+  const u = 1 - Math.cbrt(1 - Math.min(1, Math.max(0, k)));
+  const rise = smooth(0, 0.3, u);
+  const away = smooth(0.25, 1, u);
   const y1 = h * 0.5 + (h * 0.34 - h * 0.5) * rise;
   const r1 = 2 * (big / 2) ** rise;
   return {

@@ -100,16 +100,6 @@ export function warmRoom(): Room {
   };
   r.store = root.render(createElement(RoomScene, { rtl, quality: r.quality }));
   room = r;
-  // TEMP-DEBUG (removed before review): measure costs.
-  (window as unknown as { __room: unknown }).__room = {
-    set(q: RoomQuality, dpr: number) { r.quality = q; r.store.getState().setDpr(dpr); render(r); },
-    fps(ms = 2000) {
-      r.store.getState().setFrameloop("always");
-      return new Promise((done) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < ms) requestAnimationFrame(f); else { r.store.getState().setFrameloop("demand"); done(Math.round((n * 1000) / (performance.now() - t0))); } }; requestAnimationFrame(f); });
-    },
-    info() { return r.store.getState().gl.info.render; },
-    state() { return { ready: r.ready, wanted: r.wanted, loop: r.store.getState().frameloop, quality: r.quality, probe: r.probe }; },
-  };
   // Once the scene has mounted: compile every shader without drawing, then let it draw.
   setTimeout(async () => {
     const { gl, scene, camera } = r.store.getState();
@@ -171,7 +161,6 @@ export function probeRoom() {
 }
 
 function measure(r: Room) {
-  if (location.search.includes("noprobe")) return; // TEMP-DEBUG
   r.probe = "done";
   let frames = 0;
   let first = 0;
@@ -192,7 +181,6 @@ function measure(r: Room) {
       render(r);
     }
     r.store.getState().invalidate();
-    document.documentElement.dataset.hallFps = fps.toFixed(0); // TEMP-DEBUG
   };
   // Give the first frames (uploads, the reflections' first pass) a moment before measuring.
   setTimeout(() => {
