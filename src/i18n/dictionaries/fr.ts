@@ -112,6 +112,21 @@ const fr = {
     sceneLabel:
       "La salle de 2046, de nuit, vue depuis son sol de marbre poli : un grand mur courbe en métal champagne où s’ouvrent cinq hautes vitrines lumineuses, une par salle, de l’intelligence artificielle aux inventions du futur. Au-dessus, des balcons plantés, un dôme de verre sur nervures d’acier et, au travers, une ville nocturne de hautes tours éclairées, avec avions et voitures volantes. Quelques visiteurs se tiennent devant les vitrines.",
     placeholder: "Image provisoire",
+    loading: {
+      label: "Chargement du musée",
+      lines: [
+        "Vous revenez de 2046. Vos souvenirs s'effacent déjà…",
+        "Une IA obscure, un prompt saisi au hasard, et vingt ans traversés.",
+        "En 2046, l'Humanité a trouvé un moyen de vivre intelligemment.",
+        "Le musée rassemble ce que vous avez vu, avant que tout s'efface.",
+      ],
+    },
+  },
+  timeline: {
+    label: "Année",
+    today: "Aujourd'hui",
+    eras: { aube: "Aube", jour: "Jour", crepuscule: "Crépuscule", aurore: "Aurore" },
+    valueText: "{year}, époque {era}",
   },
   journey: {
     travelling: "Voyage vers 2046",

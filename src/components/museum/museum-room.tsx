@@ -5,9 +5,10 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { globeMotion } from "@/components/globe/globe-motion";
 import { ArrowIcon } from "@/components/icons";
+import { useYear } from "@/components/timeline/year-store";
 import type { HallId } from "@/i18n/types";
 
-import { bayLinkArea, bays, landingCircle, pin, roomCamera, slotBoxFor, titleArea, type Pinned } from "./room-frame";
+import { bayLinkArea, bays, landingCircle, pin, project, roomCamera, slotBoxFor, titleArea, type Pinned } from "./room-frame";
 
 /**
  * The 3D hall of "Explore the Museum" (ph.png), full screen under the
@@ -97,6 +98,7 @@ export function MuseumRoom({
   halls: HallLink[];
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const year = useYear();
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
 
   // The hall's size: everything laid onto it follows.
@@ -188,6 +190,7 @@ export function MuseumRoom({
 
   let layout: Layout | null = null;
   let slot: ReturnType<typeof slotBoxFor> | null = null;
+  let floorYear: { x: number; y: number } | null = null;
   if (size && size.w > 0 && size.h > 0) {
     const cam = roomCamera(size.w, size.h);
     const t = titleArea();
@@ -200,6 +203,10 @@ export function MuseumRoom({
       }),
     };
     slot = slotBoxFor(landingCircle(size.w, size.h));
+    // The year stands just above the gold circle in the middle of the floor;
+    // on a portrait phone the visitor stands in it, so it rises into view.
+    const p = project(cam, size.w, size.h, [0, 0.6, 0]);
+    floorYear = { x: size.w / 2, y: Math.min(p ? p.y : Infinity, size.h - (size.w < size.h ? 240 : 190)) };
   }
   const signs = bays(rtl).map((bay) => bayLinkArea(bay).sign);
 
@@ -216,6 +223,12 @@ export function MuseumRoom({
           className="pointer-events-none absolute"
           style={{ left: slot.left, top: slot.top, width: slot.width, height: slot.height }}
         />
+      )}
+
+      {floorYear && (
+        <p aria-hidden className="floor-year type-display-l" style={{ left: floorYear.x, top: floorYear.y }}>
+          {year}
+        </p>
       )}
 
       <h1

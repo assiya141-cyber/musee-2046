@@ -3,6 +3,7 @@ import { createElement } from "react";
 import * as THREE from "three";
 
 import { EYE, roomCamera } from "./room-frame";
+import { markCompiled } from "./room-progress";
 import { RoomScene, type RoomQuality } from "./room-scene";
 
 /**
@@ -109,6 +110,7 @@ export function warmRoom(): Room {
       // The first frame compiles whatever is left.
     }
     r.ready = true;
+    markCompiled();
     apply(r);
     if (r.probe === "waiting") measure(r);
   }, 50);
@@ -174,7 +176,10 @@ function measure(r: Room) {
     }
     const fps = (frames * 1000) / (now - first);
     r.store.getState().setFrameloop(r.wanted);
-    const quality = { glow: fps >= 50 && !r.coarse, reflect: fps >= 28 };
+    // The glow (scene/effects.tsx) stays off: with it on, the hall is drawn as one
+    // flat blue colour (seen in dev, in production and on the live site, FR/AR/EN).
+    // TODO: fix the glow pass, then restore `glow: fps >= 50 && !r.coarse`.
+    const quality = { glow: false, reflect: fps >= 28 };
     if (fps < 40) r.store.getState().setDpr(1);
     if (quality.glow !== r.quality.glow || quality.reflect !== r.quality.reflect) {
       r.quality = quality;

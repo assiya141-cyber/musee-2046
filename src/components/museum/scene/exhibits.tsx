@@ -9,6 +9,7 @@ import { hallPhotos } from "@/components/collections/assets";
 import type { HallId } from "@/i18n/types";
 
 import { frameOf, ROOM_DEPTH, SILL, type Bay } from "../room-frame";
+import { trackTexture } from "../room-progress";
 import { bayTransform, light, materials, seeded } from "./common";
 
 /**
@@ -47,7 +48,16 @@ const room = {
 function usePhoto(id: HallId) {
   const invalidate = useThree((s) => s.invalidate);
   return useMemo(() => {
-    const texture = new THREE.TextureLoader().load(hallPhotos[id].src.src, () => invalidate());
+    const loaded = trackTexture();
+    const texture = new THREE.TextureLoader().load(
+      hallPhotos[id].src.src,
+      () => {
+        loaded();
+        invalidate();
+      },
+      undefined,
+      loaded,
+    );
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
     return texture;

@@ -112,6 +112,21 @@ const en = {
     sceneLabel:
       "The 2046 hall at night, seen from its polished marble floor: a wide curved wall in champagne metal with five tall lit exhibition displays, one for each hall, from artificial intelligence to future inventions. Above, balconies with plants, a glass dome on steel ribs, and through it a night city of tall lit towers with aircraft and flying cars. A few visitors stand at the displays.",
     placeholder: "Placeholder image",
+    loading: {
+      label: "Loading the museum",
+      lines: [
+        "You are back from 2046. Your memories are already fading…",
+        "An obscure AI, a prompt typed at random, and twenty years crossed.",
+        "In 2046, humanity found a way to live intelligently.",
+        "The museum gathers what you saw, before it all fades away.",
+      ],
+    },
+  },
+  timeline: {
+    label: "Year",
+    today: "Today",
+    eras: { aube: "Dawn", jour: "Day", crepuscule: "Dusk", aurore: "Aurora" },
+    valueText: "{year}, {era} era",
   },
   journey: {
     travelling: "Travelling to 2046",

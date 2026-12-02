@@ -95,6 +95,23 @@ export type Dictionary = {
     sceneLabel: string;
     /** Tag on images that are still temporary stand-ins. */
     placeholder: string;
+    /** Loading screen shown until the 3D hall is complete (reference/DESIGN.md §9). */
+    loading: {
+      /** Accessible name of the progress bar. */
+      label: string;
+      /** Lines of the story shown one after another while the hall loads. */
+      lines: readonly [string, string, string, string];
+    };
+  };
+  /** The year slider 2006 → 2046 at the foot of the 3D halls (reference/DESIGN.md §5). */
+  timeline: {
+    /** Accessible name of the slider. */
+    label: string;
+    /** Above the dashed line at 2026. */
+    today: string;
+    eras: Record<"aube" | "jour" | "crepuscule" | "aurore", string>;
+    /** What a screen reader says for the value: "{year}" and "{era}" are replaced. */
+    valueText: string;
   };
   /** The time-travel sequence between the homepage (2026) and the 2046 hall. */
   journey: {

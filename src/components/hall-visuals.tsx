@@ -16,13 +16,13 @@ function GoldDefs({ uid }: { uid: string }) {
     <defs>
       {/* userSpaceOnUse: an objectBoundingBox gradient paints nothing on perfectly straight lines. */}
       <linearGradient id={`${uid}-stroke`} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="112">
-        <stop offset="0" stopColor="#f6e1b8" />
-        <stop offset="0.55" stopColor="#d4a463" />
-        <stop offset="1" stopColor="#9a6a3a" />
+        <stop offset="0" style={{ stopColor: "color-mix(in srgb, var(--gold-soft) 70%, var(--ivory))" }} />
+        <stop offset="0.55" style={{ stopColor: "var(--gold)" }} />
+        <stop offset="1" style={{ stopColor: "color-mix(in srgb, var(--gold-deep) 80%, var(--gold))" }} />
       </linearGradient>
       <radialGradient id={`${uid}-glow`}>
-        <stop offset="0" stopColor="#ffd58f" stopOpacity="0.55" />
-        <stop offset="1" stopColor="#ffd58f" stopOpacity="0" />
+        <stop offset="0" style={{ stopColor: "var(--gold-soft)", stopOpacity: 0.55 }} />
+        <stop offset="1" style={{ stopColor: "var(--gold-soft)", stopOpacity: 0 }} />
       </radialGradient>
     </defs>
   );
@@ -57,7 +57,7 @@ function AiVisual({ uid }: { uid: string }) {
         {inputs.flatMap((a) => hidden.map((b) => <path key={`i${a}-${b}`} d={`M64 ${a}L80 ${b}`} />))}
         {hidden.flatMap((a) => outputs.map((b) => <path key={`o${a}-${b}`} d={`M80 ${a}L96 ${b}`} />))}
       </g>
-      <g fill="#0b1517">
+      <g style={{ fill: "var(--abyss)" }}>
         {inputs.map((y) => <circle key={y} cx="64" cy={y} r="2.6" />)}
         {hidden.map((y) => <circle key={y} cx="80" cy={y} r="2.6" />)}
       </g>
@@ -75,11 +75,11 @@ function SpaceVisual({ uid }: { uid: string }) {
       <ellipse cx="80" cy="62" rx="68" ry="26" strokeOpacity="0.3" strokeDasharray="2 5" transform="rotate(-12 80 62)" />
       <g transform="rotate(-18 78 62)">
         <ellipse cx="78" cy="62" rx="44" ry="11" strokeOpacity="0.55" />
-        <circle cx="78" cy="62" r="23" fill="#0b1517" />
+        <circle cx="78" cy="62" r="23" style={{ fill: "var(--abyss)" }} />
         <path d="M58 52q20-8 40 0M56 63q22-6 44 0M60 73q18-5 36 0" strokeOpacity="0.4" />
         <path d="M34 62A44 11 0 0 0 122 62" strokeWidth="1.8" />
       </g>
-      <circle cx="132" cy="30" r="5" fill="#0b1517" />
+      <circle cx="132" cy="30" r="5" style={{ fill: "var(--abyss)" }} />
       <path d="M129 27.5a5 5 0 0 1 6 1" strokeOpacity="0.6" />
       <path d="M14 22l22 10" strokeOpacity="0.25" />
       <path d="M24 26.5l12 5.5" strokeOpacity="0.6" />
@@ -147,10 +147,10 @@ function EnvironmentVisual({ uid }: { uid: string }) {
         );
       })}
       <path d="M8 106h144" strokeOpacity="0.5" />
-      <path d="M102 106L104.5 50h1L108 106" fill="#0b1517" />
+      <path d="M102 106L104.5 50h1L108 106" style={{ fill: "var(--abyss)" }} />
       <g className="hall-spin" style={{ transformOrigin: "105px 48px" }}>
         {[0, 120, 240].map((r) => (
-          <path key={r} d={blade} transform={`translate(105 48) rotate(${r})`} fill="#0b1517" />
+          <path key={r} d={blade} transform={`translate(105 48) rotate(${r})`} style={{ fill: "var(--abyss)" }} />
         ))}
       </g>
       <circle cx="105" cy="48" r="3" fill={`url(#${uid}-stroke)`} />
@@ -175,7 +175,7 @@ function FutureVisual({ uid }: { uid: string }) {
   return (
     <>
       <circle cx="80" cy="50" r="34" fill={`url(#${uid}-glow)`} stroke="none" />
-      <path d="M66 71A25.2 25.2 0 1 1 94 71L92 82H68Z" fill="#0b1517" />
+      <path d="M66 71A25.2 25.2 0 1 1 94 71L92 82H68Z" style={{ fill: "var(--abyss)" }} />
       <path d="M68 86h24M69.5 90h21M72 94h16M75 98q5 4 10 0" />
       <g className="hall-spin-slow" style={{ transformOrigin: "80px 50px" }}>
         <path d={`M${gear.join("L")}Z`} />

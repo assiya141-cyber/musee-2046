@@ -1,14 +1,22 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Cormorant_Garamond, Noto_Naskh_Arabic } from "next/font/google";
+import { Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
 
 import { JourneyProvider } from "@/components/journey/journey-provider";
 import { directionOf, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import "../globals.css";
 
-/** Latin serif for every role, as in the reference. Preloaded on all locales (the wordmark is Latin everywhere). */
+/** Latin serif for display, titles and overlines. Preloaded on all locales (the wordmark is Latin everywhere). */
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+/** Text face for paragraphs, lists, buttons and cards (reference/DESIGN.md §3). */
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600"],
   display: "swap",
@@ -26,10 +34,11 @@ const amiri = Amiri({
   preload: false,
 });
 
-const naskh = Noto_Naskh_Arabic({
-  variable: "--font-naskh",
+/** Arabic text; Amiri above stays for Arabic titles. */
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-plex-arabic",
   subsets: ["arabic"],
-  weight: "variable",
+  weight: ["400", "500", "600"],
   display: "swap",
   preload: false,
 });
@@ -70,12 +79,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       // In-page anchors scroll smoothly (globals.css), but a link from another
       // page (a hall card → /fr#hall-ai) jumps straight to its section.
       data-scroll-behavior="smooth"
-      className={`${cormorant.variable} ${amiri.variable} ${naskh.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${amiri.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-night text-ivory">
         <a
           href="#contenu"
-          className="sr-only z-[60] bg-gold px-4 py-3 text-abyss focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+          className="sr-only z-[60] type-ui rounded-full bg-gold px-5 py-3 text-abyss focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
         >
           {dict.skipLink}
         </a>
