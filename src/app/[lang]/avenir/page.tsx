@@ -85,42 +85,43 @@ export default async function AvenirPage() {
           </h2>
           <p className="type-body mt-4 max-w-[44rem] text-muted">{t.actions.intro}</p>
 
-          {groupIds.map((g) => (
-            <div key={g} className="mt-[clamp(2rem,4vw,3rem)]">
-              <h3 className="type-eyebrow text-gold">{t.actions.groups[g]}</h3>
-              <ul className="mt-5 grid gap-[clamp(1rem,2vw,1.5rem)] md:grid-cols-2 lg:grid-cols-3">
-                {groups[g].map((id) => {
-                  const a = actions[id];
-                  const it = t.actions.items[id];
-                  return (
-                    <li key={id}>
-                      <article aria-labelledby={`action-${id}`} className="glass-panel flex h-full flex-col rounded-[1.25rem] p-[clamp(1.25rem,2vw,1.75rem)]">
-                        <h4 id={`action-${id}`} className="type-tagline text-balance text-ivory">
-                          {it.title}
-                        </h4>
-                        <p className="type-body mt-3 text-ivory-dim">{it.text}</p>
-                        <p className="type-ui mt-auto pt-5">
-                          <a href={a.url} target="_blank" rel="noopener noreferrer" className={`break-words ${linkClass}`}>
-                            {it.link}
-                            <span className="sr-only"> {t.actions.newTab}</span>
-                          </a>
+          {/* Une seule grille, dans l'ordre des groupes. La dernière carte prend toute la
+              largeur de sa ligne pour ne jamais rester seule (2 colonnes : 3 lignes + 1 ;
+              3 colonnes : 2 lignes + 1). */}
+          <ul className="mt-8 grid items-stretch gap-[clamp(1rem,2vw,1.5rem)] md:grid-cols-2 lg:grid-cols-3">
+            {groupIds
+              .flatMap((g) => groups[g].map((id) => ({ g, id })))
+              .map(({ g, id }) => {
+                const a = actions[id];
+                const it = t.actions.items[id];
+                return (
+                  <li key={id} className="md:last:col-span-2 lg:last:col-span-3">
+                    <article aria-labelledby={`action-${id}`} className="glass-panel flex h-full flex-col rounded-[1.25rem] p-[clamp(1.25rem,2vw,1.75rem)]">
+                      <p className="type-eyebrow text-gold">{t.actions.groups[g]}</p>
+                      <h3 id={`action-${id}`} className="type-tagline mt-3 text-balance text-ivory">
+                        {it.title}
+                      </h3>
+                      <p className="type-body mt-3 max-w-[44rem] text-ivory-dim">{it.text}</p>
+                      <p className="type-ui mt-auto pt-5">
+                        <a href={a.url} target="_blank" rel="noopener noreferrer" className={`break-words ${linkClass}`}>
+                          {it.link}
+                          <span className="sr-only"> {t.actions.newTab}</span>
+                        </a>
+                      </p>
+                      <p className="type-small mt-1 text-muted">({it.language})</p>
+                      {a.museum && it.museum && (
+                        <p className="type-small mt-3 text-muted">
+                          {t.actions.inMuseum}{" "}
+                          <Link href={a.museum(locale)} className={linkClass}>
+                            {it.museum}
+                          </Link>
                         </p>
-                        <p className="type-small mt-1 text-muted">({it.language})</p>
-                        {a.museum && it.museum && (
-                          <p className="type-small mt-3 text-muted">
-                            {t.actions.inMuseum}{" "}
-                            <Link href={a.museum(locale)} className={linkClass}>
-                              {it.museum}
-                            </Link>
-                          </p>
-                        )}
-                      </article>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
+                      )}
+                    </article>
+                  </li>
+                );
+              })}
+          </ul>
         </section>
 
         {/* Ma lettre à 2046 */}
