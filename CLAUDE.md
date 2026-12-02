@@ -18,19 +18,29 @@ Couleurs, polices, composants et règles visuelles :
 Toutes les pages doivent ressembler à la page d'accueil existante. N'invente aucune couleur, police ou style.
 
 ## 3. L'équipe et qui possède quoi
-Team VOID : 3 personnes, débutantes à intermédiaires. Explique simplement, en français, sans jargon.
-Environnement : Windows, PowerShell, VS Code. Chacune travaille avec son propre Claude Code.
+Team VOID : une équipe de débutantes à intermédiaires. Le nombre de membres peut changer.
+Explique simplement, en français, sans jargon.
+Environnement : Windows, PowerShell, VS Code. Chaque membre travaille avec son propre Claude Code.
 
-| Personne | Ses pages / fichiers | Branche Git |
-|---|---|---|
-| **Personne 1** (page d'accueil) | `src/app/[lang]/page.tsx`, `src/app/[lang]/collections/`, `src/app/[lang]/layout.tsx`, `src/app/globals.css`, `src/components/` existants, `src/i18n/` existant, `src/proxy.ts`, menu et en-tête | `main` |
-| **Personne 2** | Visite guidée : `src/app/[lang]/visite/` | `page-visite` |
-| **Personne 3** | Collection insolite : `src/app/[lang]/collection-insolite/` · Exposition éphémère : `src/app/[lang]/exposition/` · Fin de visite « Construire l'avenir » : `src/app/[lang]/avenir/` | `pages-insolite-expo-avenir` |
+**Qui possède quoi :**
+- **Fichiers communs** — ils appartiennent à l'autrice de la page d'accueil :
+  `src/app/[lang]/page.tsx`, `src/app/[lang]/collections/`, `src/app/[lang]/layout.tsx`,
+  `src/app/globals.css`, `src/components/` existants, `src/i18n/` existant, `src/proxy.ts`,
+  l'en-tête et le menu, `package.json`.
+- **Chaque autre membre** possède uniquement le dossier de ses propres pages
+  (`src/app/[lang]/<sa-page>/`) et travaille sur sa propre branche Git.
+- La répartition des pages est décidée par l'équipe et peut changer.
 
-**Règle d'or :** ne modifie QUE les fichiers de la personne qui te parle.
-Si un fichier partagé doit changer (globals.css, en-tête, layout, types communs, package.json), ne le modifie pas :
-écris exactement le changement à demander à la Personne 1.
-Avant d'agir, demande « Quelle personne es-tu (1, 2 ou 3) ? » si ce n'est pas clair.
+**Pages déjà créées (ne pas les refaire) :**
+- Collection insolite : `src/app/[lang]/collection-insolite/`
+- Exposition éphémère : `src/app/[lang]/exposition/`
+- Construire l'avenir : `src/app/[lang]/avenir/`
+  (branche `pages-insolite-expo-avenir`)
+
+**Règle d'or :** au début de chaque session, demande « Sur quelle(s) page(s) travailles-tu ? »,
+puis ne modifie QUE les dossiers de ces pages.
+Si un fichier commun doit changer (globals.css, en-tête, layout, types communs, package.json), ne le modifie pas :
+écris exactement le changement à demander à l'autrice de la page d'accueil.
 
 ## 4. Stack réelle du projet
 - Next.js 16 (App Router, dossier `src/`), React 19, TypeScript, Tailwind CSS 4 (tokens dans `globals.css` via `@theme`).
@@ -43,7 +53,7 @@ Avant d'agir, demande « Quelle personne es-tu (1, 2 ou 3) ? » si ce n'est pas 
 - Toutes les pages vivent sous `/fr`, `/ar`, `/en` (`src/app/[lang]/...`). Le français est la langue par défaut, l'arabe est RTL.
 - Langue de la page : `getLocale()` ; textes : jamais en dur dans le JSX.
 - **Textes et traductions — pour éviter les conflits Git :** les dictionnaires communs
-  (`src/i18n/dictionaries/fr.ts`, `ar.ts`, `en.ts`, `types.ts`) appartiennent à la Personne 1.
+  (`src/i18n/dictionaries/fr.ts`, `ar.ts`, `en.ts`, `types.ts`) appartiennent à l'autrice de la page d'accueil.
   Chaque nouvelle page a ses **propres** fichiers de textes, dans son dossier :
   `src/app/[lang]/<page>/i18n/fr.ts`, `ar.ts`, `en.ts` (+ un type commun à ces trois fichiers, vérifié avec `satisfies`).
 - Le français doit être naturel et correct. L'arabe et l'anglais sont des traductions fidèles du français.
