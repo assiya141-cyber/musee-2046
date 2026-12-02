@@ -1,0 +1,86 @@
+import type { Metadata, Viewport } from "next";
+import { Amiri, Cormorant_Garamond, Noto_Naskh_Arabic } from "next/font/google";
+
+import { JourneyProvider } from "@/components/journey/journey-provider";
+import { directionOf, locales } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import "../globals.css";
+
+/** Latin serif for every role, as in the reference. Preloaded on all locales (the wordmark is Latin everywhere). */
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
+/**
+ * Arabic faces are not preloaded: the browser only downloads them when
+ * Arabic glyphs are drawn (unicode-range), so FR and EN never fetch them.
+ */
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const naskh = Noto_Naskh_Arabic({
+  variable: "--font-naskh",
+  subsets: ["arabic"],
+  weight: "variable",
+  display: "swap",
+  preload: false,
+});
+
+export async function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const dict = await getDictionary(locale);
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    title: { default: dict.meta.title, template: "%s · Museum 2046" },
+    description: dict.meta.description,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { ...Object.fromEntries(locales.map((l) => [l, `/${l}`])), "x-default": "/fr" },
+    },
+    openGraph: { locale, siteName: "Museum 2046", title: dict.meta.title, description: dict.meta.description },
+  };
+}
+
+export const viewport: Viewport = {
+  themeColor: "#0a1a1d",
+  colorScheme: "dark",
+};
+
+/** Root layout: one per locale, so `lang` and `dir` are correct in the very first byte of HTML. */
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const locale = await getLocale();
+  const dict = await getDictionary(locale);
+
+  return (
+    <html
+      lang={locale}
+      dir={directionOf(locale)}
+      // In-page anchors scroll smoothly (globals.css), but a link from another
+      // page (a hall card → /fr#hall-ai) jumps straight to its section.
+      data-scroll-behavior="smooth"
+      className={`${cormorant.variable} ${amiri.variable} ${naskh.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col bg-night text-ivory">
+        <a
+          href="#contenu"
+          className="sr-only z-[60] bg-gold px-4 py-3 text-abyss focus:not-sr-only focus:fixed focus:start-3 focus:top-3"
+        >
+          {dict.skipLink}
+        </a>
+        <JourneyProvider t={dict.journey}>{children}</JourneyProvider>
+      </body>
+    </html>
+  );
+}

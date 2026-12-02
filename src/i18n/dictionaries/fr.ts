@@ -1,0 +1,127 @@
+import type { Dictionary } from "../types";
+
+const fr = {
+  meta: {
+    title: "Museum 2046 · Un voyage à travers le temps",
+    description:
+      "Museum 2046 : cinq salles, de l’intelligence artificielle aux inventions du futur, pour comprendre les sciences qui dessinent 2046.",
+  },
+  skipLink: "Aller au contenu",
+  header: {
+    homeLabel: "Museum 2046, accueil",
+    navLabel: "Navigation principale",
+    nav: {
+      collections: "Collections",
+      about: "À propos",
+      visit: "Visiter",
+      learn: "Apprendre",
+    },
+    learnItems: {
+      method: "Comment lire le musée",
+      credits: "Crédits des images",
+    },
+    allHalls: "Toutes les salles",
+    languageLabel: "Langue",
+    cta: "Explorer",
+    menuOpen: "Menu",
+    menuClose: "Fermer",
+  },
+  hero: {
+    eyebrow: ["Explorer", "Découvrir", "Apprendre"],
+    title: "Museum",
+    tagline: ["Un voyage à travers le temps,", "vers l’avenir."],
+    primaryCta: "Explorer les collections",
+    trailer: "Voir la bande-annonce",
+    scroll: "Défiler pour explorer",
+    sceneLabel:
+      "Globe terrestre en 3D, en fil de fer, tournant lentement sur son axe au-dessus de la cour du musée : côtes dorées sur une fine grille de méridiens et de parallèles.",
+  },
+  halls: {
+    heading: "Les cinq salles",
+    intro: "Cinq salles pour comprendre les sciences qui façonnent notre époque, et celles qui dessineront 2046.",
+    highlightsLabel: "Dans cette salle",
+    items: {
+      ai: {
+        title: "Salle de l’IA",
+        description: "Comment les machines apprennent à reconnaître, à traduire et à raisonner, et ce que cela change pour nous.",
+        highlights: [
+          "Des premiers neurones artificiels aux grands modèles de langage",
+          "Voir une IA apprendre, exemple après exemple",
+          "Les questions qu’elle pose : biais, travail, création",
+        ],
+      },
+      space: {
+        title: "Salle Espace et découvertes",
+        description: "Des télescopes aux sondes lointaines : ce que l’exploration spatiale nous apprend sur l’Univers et sur la Terre.",
+        highlights: [
+          "Les sondes qui ont quitté le Système solaire",
+          "Lire la lumière des premières galaxies",
+          "Vivre et travailler en orbite",
+        ],
+      },
+      medicine: {
+        title: "Salle Médecine et technologie",
+        description: "Imagerie, génétique, robots chirurgicaux : les outils qui permettent de soigner plus tôt et plus précisément.",
+        highlights: [
+          "Voir le corps de l’intérieur, de la radiographie à l’IRM",
+          "Lire et corriger l’ADN",
+          "Prothèses et organes conçus sur mesure",
+        ],
+      },
+      environment: {
+        title: "Salle Environnement et énergie",
+        description: "Comprendre le climat qui change, et les énergies capables d’alimenter le monde sans l’épuiser.",
+        highlights: [
+          "Le climat de la Terre en données",
+          "Soleil, vent, eau : produire une énergie propre",
+          "Stocker l’énergie et mieux la partager",
+        ],
+      },
+      "future-inventions": {
+        title: "Salle des inventions du futur",
+        description: "Les prototypes et les idées qui pourraient entrer dans notre quotidien d’ici 2046.",
+        highlights: [
+          "Matériaux intelligents et objets qui se réparent",
+          "Nouvelles mobilités : voler, rouler, partager",
+          "Ce que les laboratoires préparent aujourd’hui",
+        ],
+      },
+    },
+  },
+  collections: {
+    meta: {
+      title: "Explorer le musée",
+      description: "Cinq salles, d’innombrables découvertes : intelligence artificielle, espace, médecine, environnement et inventions du futur, vus depuis 2046.",
+    },
+    nav: { home: "Accueil", collections: "Collections", about: "À propos", visit: "Visiter" },
+    title: "Explorer le musée",
+    subtitle: "Cinq salles. D’innombrables découvertes.",
+    intro: ["Entrez dans un voyage à travers les grandes réalisations humaines,", "des innovations décisives aux futurs visionnaires."],
+    cardsLabel: "Les cinq salles",
+    teasers: {
+      ai: "Explorez l’essor de l’intelligence artificielle.",
+      space: "Voyagez au-delà de notre monde.",
+      medicine: "Découvrez les innovations qui changent des vies.",
+      environment: "Des innovations pour un avenir durable.",
+      "future-inventions": "Imaginez ce qui nous attend.",
+    },
+    explore: "Explorer",
+    backHome: "Retour à l’accueil",
+    credits: "Sources et crédits",
+    footerWords: ["Découvrir", "Apprendre", "Imaginer"],
+    sceneLabel:
+      "La salle de 2046, de nuit, vue depuis son sol de marbre poli : un grand mur courbe en métal champagne où s’ouvrent cinq hautes vitrines lumineuses, une par salle, de l’intelligence artificielle aux inventions du futur. Au-dessus, des balcons plantés, un dôme de verre sur nervures d’acier et, au travers, une ville nocturne de hautes tours éclairées, avec avions et voitures volantes. Quelques visiteurs se tiennent devant les vitrines.",
+    placeholder: "Image provisoire",
+  },
+  journey: {
+    travelling: "Voyage vers 2046",
+    skip: "Passer",
+  },
+  notFound: {
+    title: "Cette salle n’existe pas.",
+    text: "L’adresse est peut-être mal saisie, ou la salle a changé de place.",
+    back: "Revenir à l’accueil",
+  },
+} satisfies Dictionary;
+
+export default fr;

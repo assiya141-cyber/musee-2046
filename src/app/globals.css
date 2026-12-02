@@ -1,26 +1,950 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Museum 2046 · design tokens
+   Sampled from the reference (Museum 2046.png): a teal night courtyard,
+   warm gold light, ivory type. Layout uses logical properties only
+   (ms/me, ps/pe, start/end) so Arabic mirrors without overrides.
+   ───────────────────────────────────────────────────────────────────────── */
+@theme {
+  /* Night: the background and its shadows. */
+  --color-abyss: #050e10;
+  --color-night: #0a1a1d;
+  --color-teal: #12292b;
+  --color-teal-soft: #1d3b3d;
+  --color-mist: #9fbcbb;
+
+  /* Gold: light, main, deep. */
+  --color-gold-light: #f0d3a0;
+  --color-gold: #c99a5b;
+  --color-bronze: #8a5a30;
+
+  /* 2046 hall (Explore the Museum): deep space blue and a white-blue light. */
+  --color-space: #060b17;
+  --color-ice: #d7e6f2;
+
+  /* Ivory type. */
+  --color-ivory: #f4ede1;
+  --color-ivory-dim: #d9cfbe;
+  /* Secondary text on glass, lightened from the reference to pass 4.5:1. */
+  --color-muted: #b9c1bd;
+
+  /* Latin: one high-contrast serif for everything, as in the reference. */
+  --font-serif: var(--font-cormorant), ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Height of the site header, which is drawn over the hero photo. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --header-h: calc(clamp(1rem, 2vw, 2.2rem) + clamp(2.75rem, 3.05vw, 3.4rem));
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Arabic: Naskh for reading, Amiri for display. Latin glyphs inside Arabic
+   text (the wordmark, "2046") fall through to Cormorant. */
+html:lang(ar) {
+  --font-serif: var(--font-naskh), var(--font-cormorant), ui-serif, serif;
+  --font-display: var(--font-amiri), var(--font-cormorant), ui-serif, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ── Type ────────────────────────────────────────────────────────────── */
+
+/* EXPLORE • DISCOVER • LEARN: wide-tracked capitals. Arabic is never
+   tracked or upper-cased: letter-spacing breaks the joins between letters. */
+@utility type-eyebrow {
+  font-family: var(--font-serif);
+  font-size: clamp(0.8rem, 0.95vw, 1.05rem);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  line-height: 1;
+  &:lang(ar) {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: clamp(0.95rem, 1.1vw, 1.2rem);
   }
 }
 
+/* MUSEUM / 2046 */
+@utility type-hero {
+  font-family: var(--font-display);
+  font-weight: 500;
+  /* Follows the width as in the reference, but never outgrows a short screen. */
+  font-size: clamp(3.2rem, min(7.4vw, 13.2svh), 8.6rem);
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  /* Cormorant defaults to old-style figures; the reference uses lining "2046". */
+  font-variant-numeric: lining-nums;
+  &:lang(ar) {
+    /* Arabic letters stand taller than Latin capitals: a smaller size keeps the same block height. */
+    font-size: clamp(2.8rem, min(6.4vw, 11.2svh), 7.4rem);
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.02;
+    text-transform: none;
+  }
+}
+
+@utility type-tagline {
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, min(1.75vw, 3.1svh), 1.9rem);
+  line-height: 1.18;
+  &:lang(ar) {
+    font-size: clamp(1.2rem, min(1.8vw, 3.2svh), 2rem);
+    line-height: 1.4;
+  }
+}
+
+@utility type-ui {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.05vw, 1.125rem);
+  line-height: 1.2;
+  &:lang(ar) {
+    font-size: clamp(1rem, 1.1vw, 1.15rem);
+    line-height: 1.5;
+  }
+}
+
+/* Gold metal: light at the top, bronze at the foot (the "2046" in the reference). */
+@utility text-gold {
+  background-image: linear-gradient(180deg, var(--color-gold-light) 0%, var(--color-gold) 55%, var(--color-bronze) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  /* Keeps tall Arabic letters and diacritics inside the painted box. */
+  padding-block: 0.06em;
+}
+
+/* Ivory, faintly warmer at the foot ("MUSEUM"). */
+@utility text-ivory-sheen {
+  background-image: linear-gradient(180deg, #fbf6ec 0%, var(--color-ivory) 55%, var(--color-ivory-dim) 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  padding-block: 0.06em;
+}
+
+/* Hall card titles: up to three short lines in a narrow column. */
+@utility type-card-title {
+  font-family: var(--font-serif);
+  font-size: clamp(0.92rem, 1.04vw, 1.2rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  &:lang(ar) {
+    font-size: clamp(1.02rem, 1.06vw, 1.22rem);
+    line-height: 1.6;
+  }
+}
+
+/* "Les cinq salles" */
+@utility type-section {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.4rem, 4.4vw, 4.8rem);
+  line-height: 1;
+  &:lang(ar) {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+}
+
+/* Hall name inside its section. */
+@utility type-hall-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 2.7vw, 3rem);
+  line-height: 1.05;
+  &:lang(ar) {
+    font-weight: 700;
+    line-height: 1.45;
+  }
+}
+
+@utility type-lead {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.35vw, 1.45rem);
+  line-height: 1.45;
+  &:lang(ar) {
+    font-size: clamp(1.1rem, 1.3vw, 1.4rem);
+    line-height: 1.8;
+  }
+}
+
+@utility type-body {
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1.12vw, 1.2rem);
+  line-height: 1.45;
+  &:lang(ar) {
+    font-size: clamp(1rem, 1.05vw, 1.12rem);
+    line-height: 1.8;
+  }
+}
+
+@utility type-small {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1vw, 1.05rem);
+  line-height: 1.3;
+}
+
+/* Latin serif regardless of language ("2046", the wordmark). */
+@utility font-latin {
+  font-family: var(--font-cormorant), ui-serif, Georgia, serif;
+  font-weight: 500;
+}
+
+/* "MUSEUM 2046" next to the temple: Latin in every language. */
+@utility wordmark {
+  font-family: var(--font-cormorant), ui-serif, Georgia, serif;
+  font-weight: 600;
+  font-size: clamp(1.25rem, 1.55vw, 1.75rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@utility nav-link {
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.08vw, 1.2rem);
+  color: var(--color-ivory);
+  transition: color 0.25s;
+  &:hover,
+  &[aria-expanded="true"] {
+    color: var(--color-gold-light);
+  }
+}
+
+/* ── Surfaces ────────────────────────────────────────────────────────── */
+
+/* Gold rule under wordmark + nav, fading out before the language pill. */
+@utility header-rule {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0 4%;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(to right, var(--color-gold) 0%, color-mix(in oklab, var(--color-gold) 70%, transparent) 75%, transparent 100%);
+  }
+  &:dir(rtl)::after {
+    background: linear-gradient(to left, var(--color-gold) 0%, color-mix(in oklab, var(--color-gold) 70%, transparent) 75%, transparent 100%);
+  }
+}
+
+@utility btn-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85em;
+  border-radius: 999px;
+  padding: 0.85em 1.6em;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(0.98rem, 1.05vw, 1.15rem);
+  line-height: 1;
+  color: #1b150d;
+  background: linear-gradient(180deg, #f3d9a8 0%, #dcb57a 45%, #c4955a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 10px 30px -12px rgb(201 154 91 / 0.7);
+  transition:
+    filter 0.3s,
+    box-shadow 0.3s;
+  &:hover {
+    filter: brightness(1.07);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      0 14px 36px -10px rgb(201 154 91 / 0.85);
+  }
+}
+
+@utility btn-gold-lg {
+  padding: 0.95em 2.1em;
+  gap: 1.5em;
+}
+
+@utility glass-panel {
+  background: color-mix(in oklab, var(--color-night) 82%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-gold) 35%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.8);
+}
+
+/* The collection cards: smoked glass, a warm rim, light from the top. */
+@utility glass-card {
+  background:
+    linear-gradient(160deg, rgb(255 236 200 / 0.09) 0%, rgb(255 255 255 / 0.02) 45%, rgb(0 0 0 / 0.18) 100%),
+    color-mix(in oklab, var(--color-teal) 45%, transparent);
+  border: 1px solid rgb(240 211 160 / 0.32);
+  backdrop-filter: blur(14px) saturate(1.15);
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 215 / 0.12),
+    0 20px 50px -24px rgb(0 0 0 / 0.9);
+  transition:
+    border-color 0.35s,
+    transform 0.5s var(--ease-arrive);
+  &:hover {
+    border-color: rgb(240 211 160 / 0.6);
+    transform: translateY(-3px);
+  }
+}
+
+/* Lit niche behind a hall visual. */
+@utility card-niche {
+  background: radial-gradient(70% 80% at 50% 55%, rgb(240 211 160 / 0.16) 0%, rgb(201 154 91 / 0.05) 50%, transparent 78%);
+}
+
+@utility card-niche-strong {
+  background:
+    radial-gradient(60% 70% at 50% 50%, rgb(240 211 160 / 0.14) 0%, transparent 75%),
+    color-mix(in oklab, var(--color-teal) 55%, transparent);
+}
+
+/* Gold line illustrations of the halls: a soft halo around the strokes. */
+@utility hall-visual {
+  overflow: visible;
+  filter: drop-shadow(0 0 5px rgb(240 211 160 / 0.35));
+}
+
+/* Night below the hero: starts in exactly the colour the hero fades to, so
+   the two read as one continuous floor sinking into darkness. */
+@utility halls-backdrop {
+  background: linear-gradient(to bottom, var(--color-abyss) 0%, var(--color-night) 40%, var(--color-night) 100%);
+}
+
+/* Night falls on the start side (text) and at the foot (cards), as in the
+   reference. The last band ends in solid abyss, the colour the halls section
+   starts with, so there is no seam between the two. */
+@utility hero-shade {
+  --shade-start: linear-gradient(to right, rgb(5 14 16 / 0.82) 0%, rgb(5 14 16 / 0.55) 26%, rgb(5 14 16 / 0.08) 50%, transparent 70%);
+  background:
+    linear-gradient(to top, var(--color-abyss) 0%, rgb(5 14 16 / 0.7) 9%, transparent 26%),
+    linear-gradient(to top, rgb(5 14 16 / 0.55) 0%, transparent 42%),
+    linear-gradient(to bottom, rgb(5 14 16 / 0.7) 0%, transparent 14%),
+    var(--shade-start),
+    radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(5 14 16 / 0.55) 100%);
+  &:dir(rtl) {
+    --shade-start: linear-gradient(to left, rgb(5 14 16 / 0.82) 0%, rgb(5 14 16 / 0.55) 26%, rgb(5 14 16 / 0.08) 50%, transparent 70%);
+  }
+}
+
+/* Below lg the hero grows taller than a screen: the photo stays one screen
+   high and dissolves into the night instead of being stretched. */
+@utility hero-plate {
+  @media (width < 64rem) {
+    mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
+  }
+}
+
+@keyframes scroll-wheel {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(5px);
+    opacity: 0.2;
+  }
+}
+
+/* Hall visuals: the turbine and the gear turn while their card is hovered or focused. */
+@keyframes hall-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@utility hall-spin {
+  transform-box: view-box;
+  :where(.group):hover &,
+  :where(.group):focus-visible & {
+    animation: hall-spin 4s linear infinite;
+  }
+}
+
+@utility hall-spin-slow {
+  transform-box: view-box;
+  :where(.group):hover &,
+  :where(.group):focus-visible & {
+    animation: hall-spin 9s linear infinite;
+  }
+}
+
+@utility animate-scroll-wheel {
+  animation: scroll-wheel 2.2s var(--ease-arrive) infinite;
+}
+
+/* ── Explore the Museum (2046 hall) ──────────────────────────────────── */
+
+/* Title and gold subtitle. Drop shadows (not text-shadow) because the
+   metal gradients paint transparent text. */
+@utility type-coll-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.2rem, min(4.4vw, 7svh), 5.6rem);
+  line-height: 1;
+  filter: drop-shadow(0 4px 24px rgb(0 0 0 / 0.65));
+  &:lang(ar) {
+    font-weight: 700;
+    font-size: clamp(2rem, min(3.9vw, 6.2svh), 5rem);
+    line-height: 1.15;
+  }
+}
+
+@utility type-coll-subtitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.15rem, min(2.2vw, 3.8svh), 2.9rem);
+  line-height: 1.1;
+  filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.6));
+  &:lang(ar) {
+    font-weight: 700;
+    font-size: clamp(1.1rem, min(1.95vw, 3.3svh), 2.6rem);
+    line-height: 1.3;
+  }
+}
+
+@utility type-coll-intro {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, min(1.15vw, 2.05svh), 1.3rem);
+  line-height: 1.35;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
+  &:lang(ar) {
+    line-height: 1.6;
+  }
+}
+
+@utility type-coll-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.05rem, min(1.45vw, 2.8svh), 1.75rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  &:lang(ar) {
+    font-weight: 700;
+    font-size: clamp(1.05rem, min(1.35vw, 2.6svh), 1.6rem);
+    line-height: 1.5;
+  }
+}
+
+@utility type-coll-card-text {
+  font-family: var(--font-serif);
+  font-size: clamp(0.9rem, min(1vw, 1.95svh), 1.12rem);
+  line-height: 1.3;
+  text-wrap: balance;
+  &:lang(ar) {
+    line-height: 1.65;
+  }
+}
+
+/* Icon menu of the hall header; the current page is gold and underlined. */
+@utility coll-nav-link {
+  position: relative;
+  font-family: var(--font-serif);
+  font-size: clamp(1rem, 1.08vw, 1.2rem);
+  color: var(--color-ivory);
+  padding-block: 0.4em;
+  transition: color 0.25s;
+  &:hover,
+  &[aria-current="page"] {
+    color: var(--color-gold-light);
+  }
+  &[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.1em;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--color-gold-light) 20%, var(--color-gold-light) 80%, transparent);
+  }
+}
+
+/* Night over the 3D hall where text sits: the header and title at the top,
+   the footer at the foot. The middle (the Earth, the cards) stays clear. */
+@utility room-shade {
+  background:
+    radial-gradient(48% 22% at 50% 19%, rgb(3 6 14 / 0.45) 0%, transparent 100%),
+    linear-gradient(to bottom, rgb(3 6 14 / 0.72) 0%, rgb(3 6 14 / 0.25) 18%, transparent 30%),
+    linear-gradient(to top, rgb(3 6 14 / 0.9) 0%, rgb(3 6 14 / 0.55) 7%, transparent 15%);
+}
+
+/*
+ * The page is laid out around the hall's Earth, which the 3D camera keeps
+ * at a fixed place on screen (room-frame.ts): from lg at 32.5–55.5 % of the
+ * height, below it at 38.5–61.5 %. The title ends above it, the cards
+ * start beside its lower half (lg) or below it.
+ */
+@utility room-title {
+  /* Below lg the header wraps its nav onto a second row. */
+  padding-top: calc(var(--header-h) + 3.6rem);
+  min-height: 38svh;
+  justify-content: flex-end;
+  padding-bottom: 1.5svh;
+  @media (width >= 64rem) {
+    min-height: 0;
+    height: calc(32.5svh - var(--header-h));
+    padding-top: 0;
+    padding-bottom: 1svh;
+  }
+}
+
+@utility room-earth-gap {
+  height: 23.5svh;
+  @media (width >= 64rem) {
+    height: 9svh;
+  }
+}
+
+@utility room-cards {
+  @media (width >= 64rem) {
+    height: 40svh;
+  }
+}
+
+/* On short wide screens the intro runs on one line and the divider tightens,
+   so the title block stays clear of the header. */
+@utility room-intro-break {
+  @media (width < 40rem), (width >= 64rem) and (height < 52rem) {
+    display: none;
+  }
+}
+
+/* Cards: five columns standing in a shallow arc from lg, a snapping row below. */
+@utility hall-arc {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-block: 0.75rem 1.25rem;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-gold) 50%, transparent) transparent;
+  @media (width >= 64rem) {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    height: 100%;
+    overflow: visible;
+    padding: 0;
+    perspective: 1500px;
+  }
+}
+
+@utility hall-arc-item {
+  --arc-dir: 1;
+  flex: 0 0 min(72vw, 18rem);
+  aspect-ratio: 0.74;
+  scroll-snap-align: center;
+  &:dir(rtl) {
+    --arc-dir: -1;
+  }
+  @media (width >= 64rem) {
+    aspect-ratio: auto;
+    min-width: 0;
+    align-self: end;
+    height: calc(100% - var(--rise, 0svh));
+    transform: translateY(var(--drop, 0svh)) rotateY(calc(var(--arc) * var(--arc-dir) * -10deg));
+  }
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.5rem;
+  }
+}
+
+@utility coll-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: clamp(0.9rem, 1.1vw, 1.3rem);
+  border: 1.5px solid rgb(246 214 160 / 0.8);
+  /* Opaque enough to read on the hall. No backdrop blur: over a live 3D
+     canvas it would re-blur the scene behind every card on every frame. */
+  background: linear-gradient(180deg, rgb(20 30 54 / 0.88) 0%, rgb(6 10 22 / 0.97) 58%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 236 200 / 0.12),
+    inset 0 1px 0 rgb(255 240 215 / 0.3),
+    0 0 30px -4px rgb(240 180 100 / 0.5),
+    0 30px 60px -30px rgb(0 0 0 / 0.9);
+  transition:
+    transform 0.5s var(--ease-arrive),
+    border-color 0.35s,
+    box-shadow 0.45s;
+  animation: card-rise 0.9s var(--ease-arrive) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 250ms);
+  &:hover,
+  &:focus-visible {
+    transform: translateY(-6px);
+    border-color: rgb(246 222 180 / 0.95);
+    box-shadow:
+      inset 0 1px 0 rgb(255 240 215 / 0.3),
+      0 0 40px -6px rgb(240 190 120 / 0.65),
+      0 36px 70px -30px rgb(0 0 0 / 0.95);
+  }
+}
+
+/* The photo takes what the text leaves (at least a third), so longer titles
+   and Arabic text never push the Explore button out of the card. */
+@utility coll-card-photo {
+  position: relative;
+  display: block;
+  flex: 1 1 52%;
+  min-height: 34%;
+  mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+}
+
+@utility coll-card-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  border-radius: 999px;
+  border: 1px solid rgb(240 211 160 / 0.7);
+  padding: 0.55em 1.7em;
+  font-family: var(--font-serif);
+  font-size: clamp(0.9rem, min(1vw, 1.9svh), 1.12rem);
+  line-height: 1;
+  color: var(--color-ivory);
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+  :where(.group):hover &,
+  :where(.group):focus-visible & {
+    background: rgb(240 211 160 / 0.16);
+    border-color: var(--color-gold-light);
+    color: var(--color-gold-light);
+  }
+}
+
+/* "Placeholder image": marks the temporary stand-ins until final art arrives. */
+@utility placeholder-tag {
+  z-index: 1;
+  border: 1px dashed rgb(215 230 242 / 0.7);
+  border-radius: 999px;
+  background: rgb(4 8 18 / 0.7);
+  padding: 0.2em 0.65em;
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--color-ice);
+}
+
+@keyframes hall-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.9rem;
+  }
+}
+
+/* Heading lines rise in one after another on arrival (--i: order). */
+@utility hall-enter {
+  animation: hall-rise 0.9s var(--ease-arrive) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+
+/* ── The 2046 hall in 3D (Stage A) ───────────────────────────────────────
+   MuseumRoom lays these onto the 3D architecture with a matrix3d (from the
+   hall's camera maths), so they are sized in the element's own width
+   (--w): they scale with the display they sit on. Hidden until placed. */
+
+/* Night over the top of the hall so the header reads on the sky. */
+.museum-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgb(3 6 14 / 0.82) 0%, rgb(3 6 14 / 0.45) 9%, transparent 17%);
+}
+
+/* The title, inscribed in gold on the balcony front above the middle display. */
+.hall-inscription {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 0 0;
+  opacity: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--w, 100px) * 0.05);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-gold-light);
+  text-shadow:
+    0 0 0.5em rgb(255 214 160 / 0.6),
+    0 1px 0 rgb(40 26 8 / 0.8);
+  &:lang(ar) {
+    letter-spacing: 0;
+    font-weight: 700;
+    font-size: calc(var(--w, 100px) * 0.055);
+  }
+  &[data-placed] {
+    opacity: 1;
+  }
+}
+
+/* A display: the link covers its whole frame (sign and opening). */
+.hall-display {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  transform-origin: 0 0;
+  opacity: 0;
+  border-radius: calc(var(--w, 100px) * 0.16) calc(var(--w, 100px) * 0.16) 0 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  &[data-placed] {
+    opacity: 1;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 calc(var(--w, 100px) * 0.06) rgb(255 214 160 / 0.35);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
+}
+
+/* Its sign: the hall's name and an arrow, on the frame's dark glass. */
+.hall-display-sign {
+  position: absolute;
+  left: var(--sign-left);
+  top: var(--sign-top);
+  width: var(--sign-width);
+  height: var(--sign-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  padding-inline: 5%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(var(--w, 100px) * 0.062);
+  line-height: 1.02;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-ivory);
+  text-shadow: 0 0 0.5em rgb(255 220 170 / 0.35);
+  transition: color 0.3s;
+  &:lang(ar) {
+    font-weight: 700;
+    line-height: 1.25;
+  }
+}
+
+.hall-display:hover .hall-display-sign,
+.hall-display:focus-visible .hall-display-sign {
+  color: var(--color-gold-light);
+}
+
+.hall-display-arrow {
+  width: 0.95em;
+  height: 0.95em;
+  flex: none;
+  color: var(--color-gold-light);
+  transition: translate 0.3s;
+}
+
+.hall-display:hover .hall-display-arrow {
+  translate: 0.15em 0;
+}
+
+.hall-display:hover .hall-display-arrow:dir(rtl) {
+  translate: -0.15em 0;
+}
+
+/* The two small controls in the lower corners. */
+.hall-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.55em 1.1em;
+  border: 1px solid rgb(201 154 91 / 0.55);
+  border-radius: 999px;
+  background: rgb(4 7 16 / 0.55);
+  backdrop-filter: blur(6px);
+  color: var(--color-ivory);
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+  letter-spacing: 0.04em;
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+  &:hover {
+    color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
+}
+
+/* ── Journey 2026 → 2046 ──────────────────────────────────────────────────
+   The page under the journey changes phase through html[data-journey]
+   (set by journey-overlay.tsx). Nothing here applies at rest.
+   depart: the homepage fades into the night while the Earth speeds up.
+   travel: the hall is mounted behind the tunnel; its entrance waits.
+   arrive: the tunnel opens, the hall settles in and its entrance plays.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.journey-page {
+  transform-origin: 50% 40%;
+}
+
+/* Its own GPU layer while the journey moves it, so fading and scaling it
+   never re-paints the page. */
+html[data-journey] .journey-page {
+  will-change: transform, opacity;
+}
+
+/* Under the night of the tunnel the hall's images are not painted: the
+   journey decodes them meanwhile, so they appear at arrival without a stutter. */
+html[data-journey="travel"] .journey-page img {
+  visibility: hidden;
+}
+
+html[data-journey="depart"] .journey-page {
+  opacity: 0;
+  transform: scale(1.05);
+  /* Paced with T.BACKDROP and T.DIVE in journey/timing.ts. */
+  transition:
+    opacity 1.5s cubic-bezier(0.55, 0, 0.75, 0.4) 0.2s,
+    transform 2.6s ease-in;
+}
+
+html[data-journey="travel"] :is(.hall-enter, .coll-card) {
+  animation-play-state: paused;
+}
+
+/* Through the exit, the hall comes towards us and settles at its place. */
+@keyframes journey-settle {
+  from {
+    transform: scale(0.9);
+  }
+}
+
+html[data-journey="arrive"] .journey-page {
+  animation: journey-settle 1.6s var(--ease-arrive) both;
+}
+
+/* Reduced motion: no fade or zoom of the page; the night simply covers it. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-journey] .journey-page {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
+
+/* The night between the two eras: 2026 teal deepening into 2046 space blue. */
+.journey-backdrop {
+  background:
+    radial-gradient(60% 60% at 50% 50%, rgb(14 26 44 / 0.9) 0%, transparent 100%),
+    linear-gradient(to bottom, var(--color-abyss), var(--color-space));
+}
+
+/* The year passing in the middle of the tunnel. */
+.journey-year {
+  font-size: clamp(3.4rem, min(9vw, 15svh), 8.5rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+  filter: drop-shadow(0 0 28px rgb(0 0 0 / 0.65));
+}
+
+/* Milestones on the timeline: a dot on the line, lit once reached. */
+.journey-tick {
+  position: relative;
+  transition: color 0.3s;
+  &::before {
+    content: "";
+    position: absolute;
+    top: calc(-0.75rem - 3.5px);
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: rgb(244 237 225 / 0.3);
+    transition:
+      background-color 0.3s,
+      box-shadow 0.3s;
+  }
+  &[data-reached] {
+    color: var(--color-gold-light);
+  }
+  &[data-reached]::before {
+    background: var(--color-gold-light);
+    box-shadow: 0 0 10px rgb(240 211 160 / 0.8);
+  }
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+
+/* One container: equal side margins (≈5 % of the width in the reference). */
+@utility wrap {
+  width: 100%;
+  max-width: 120rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5.2vw, 6rem);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+  background: var(--color-night);
+  color: var(--color-ivory);
+  color-scheme: dark;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-gold) 40%, transparent);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
