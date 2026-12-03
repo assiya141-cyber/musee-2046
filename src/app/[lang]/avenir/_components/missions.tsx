@@ -2,22 +2,30 @@
 
 import { useRef, useState, type ReactNode } from "react";
 
+import type { Locale } from "@/i18n/config";
+
 import { missionIds, type MissionId } from "../data";
 import type { AvenirText } from "../i18n/types";
 import "./avenir.css";
+import { ListenButton } from "./listen";
 import { chooseMission, useAvenir } from "./store";
 
 type Props = {
   t: AvenirText["missions"];
   links: Record<MissionId, string>;
   icons: Record<MissionId, ReactNode>;
+  locale: Locale;
+  /** « Écouter : {title} » */
+  listen: string;
 };
 
 /** Boutons et liens DESIGN1, comme sur l'accueil. */
 const outline = "d1-btn-outline d1-btn-sm";
 
 /** Une carte de mission : au clic, elle se retourne et montre 3 étapes et un lien. */
-function MissionCard({ id, t, href, icon }: { id: MissionId; t: AvenirText["missions"]; href: string; icon: ReactNode }) {
+type CardProps = { id: MissionId; t: AvenirText["missions"]; href: string; icon: ReactNode; locale: Locale; listen: string };
+
+function MissionCard({ id, t, href, icon, locale, listen }: CardProps) {
   const [flipped, setFlipped] = useState(false);
   const { mission } = useAvenir();
   const front = useRef<HTMLButtonElement>(null);
@@ -36,10 +44,14 @@ function MissionCard({ id, t, href, icon }: { id: MissionId; t: AvenirText["miss
       <div className="avenir-flip-inner" data-flipped={flipped}>
         <article
           inert={flipped}
-          className={`avenir-face avenir-front d1-media flex flex-col p-7 ${mine ? "shadow-[inset_0_0_0_1px_var(--d1-porcelain)]!" : ""}`}
+          data-mine={mine}
+          className="avenir-face avenir-front avenir-card flex flex-col p-7"
         >
           <span>{icon}</span>
-          <h3 className="d1-card-title mt-5">{item.title}</h3>
+          <div className="mt-5 flex items-start gap-3">
+            <h3 className="d1-label avenir-card-title flex-1">{item.title}</h3>
+            <ListenButton locale={locale} label={listen} title={item.title} text={[item.teaser]} />
+          </div>
           <p className="d1-body d1-steel mt-3">{item.teaser}</p>
           {mine && <p className="d1-label mt-4">{t.chosen}</p>}
           <div className="mt-auto pt-6">
@@ -50,8 +62,8 @@ function MissionCard({ id, t, href, icon }: { id: MissionId; t: AvenirText["miss
           </div>
         </article>
 
-        <article inert={!flipped} className="avenir-face avenir-back d1-media flex flex-col p-7">
-          <h3 className="d1-card-title">{item.title}</h3>
+        <article inert={!flipped} className="avenir-face avenir-back avenir-card flex flex-col p-7">
+          <h3 className="d1-label avenir-card-title">{item.title}</h3>
           <p className="sr-only">{t.stepsLabel}</p>
           <ol className="d1-body d1-steel mt-4 grid gap-2">
             {item.steps.map((step, i) => (
@@ -85,11 +97,11 @@ function MissionCard({ id, t, href, icon }: { id: MissionId; t: AvenirText["miss
 }
 
 /** « Choisissez votre mission » : des actions faisables aujourd'hui. */
-export function Missions({ t, links, icons }: Props) {
+export function Missions({ t, links, icons, locale, listen }: Props) {
   return (
-    <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {missionIds.map((id) => (
-        <MissionCard key={id} id={id} t={t} href={links[id]} icon={icons[id]} />
+        <MissionCard key={id} id={id} t={t} href={links[id]} icon={icons[id]} locale={locale} listen={listen} />
       ))}
     </ul>
   );

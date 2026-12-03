@@ -7,9 +7,10 @@ const fr = {
       "La sortie du Musée 2046 : vote pour le monde que tu veux, découvre qui construit l’avenir, choisis une mission, écris une lettre pour 2046 et allume ton étoile.",
   },
   languageLabel: "Langue de la page",
+  listen: "Écouter : {title}",
 
   hero: {
-    eyebrow: "Sortie du musée",
+    eyebrow: "Étape 1 · Sortie du musée",
     title: "Le futur commence maintenant",
     sentence: "Retour en 2026. Ce que tu as vu en 2046 n’est pas encore écrit : il dépend de ce que nous ferons dès aujourd’hui.",
     timelineLabel: "Frise du temps : retour de 2046 à 2026",
@@ -19,15 +20,18 @@ const fr = {
   },
 
   vote: {
-    heading: "Quel monde voulons-nous en 2046 ?",
+    eyebrow: "Étape 2 · Ton vote",
+    heading: "Quel monde veux-tu en 2046 ?",
+    headingParts: ["Quel monde veux-tu ", "en 2046", " ?"],
     intro: "Un souvenir du futur par salle. Vote pour celui que tu veux le plus voir arriver.",
     futureBadge: "Souvenir du futur",
     source: "Source",
     sdgLabel: "ODD",
     choose: "Je vote pour ce futur",
-    chosen: "Mon vote",
-    resultHeading: "Ton monde de 2046",
-    result: "Tu as choisi « {title} ». Ce futur répond à l’objectif n° {sdg} de l’ONU : « {name} ».",
+    chosen: "Mon choix",
+    yourChoice: "Ton choix",
+    notChosen: "Pas encore choisi",
+    today: "Aujourd’hui",
     privacy: "Ton vote reste sur cet appareil. Il n’est envoyé nulle part.",
     sdgNote:
       "En 2015, les 193 États membres de l’ONU ont adopté 17 Objectifs de développement durable (ODD) à atteindre d’ici 2030. Chaque souvenir est relié à l’un d’eux.",
@@ -40,16 +44,17 @@ const fr = {
       13: "Mesures relatives à la lutte contre les changements climatiques",
     },
     items: {
-      ai: { title: "Le travail transformé", text: "L’IA a changé la plupart des métiers, sans faire disparaître le travail." },
-      space: { title: "Une base au pôle Sud de la Lune", text: "Des astronautes vivent par petits groupes près du pôle Sud de la Lune." },
-      medicine: { title: "La fin du paludisme", text: "Le paludisme ne survit plus que dans quelques régions." },
-      environment: { title: "La couche d’ozone réparée", text: "La couche d’ozone, qui nous protège du soleil, a presque fini de guérir." },
-      "future-inventions": { title: "ITER allume son soleil", text: "Le réacteur ITER a fait brûler un plasma dix fois plus puissant que l’énergie qu’on lui apporte." },
-      society: { title: "L’extrême pauvreté recule à nouveau", text: "Des emplois mieux payés là où vivent les plus pauvres font reculer la misère." },
+      ai: { title: "Le travail transformé", text: "L’IA a changé la plupart des métiers, sans faire disparaître le travail.", today: "1 emploi sur 4 est exposé à l’IA générative." },
+      space: { title: "Une base au pôle Sud de la Lune", text: "Des astronautes vivent par petits groupes près du pôle Sud de la Lune.", today: "Artemis vise le pôle Sud de la Lune, où de la glace d’eau a été détectée." },
+      medicine: { title: "La fin du paludisme", text: "Le paludisme ne survit plus que dans quelques régions.", today: "Environ 249 millions de cas de paludisme en 2022." },
+      environment: { title: "La couche d’ozone réparée", text: "La couche d’ozone, qui nous protège du soleil, a presque fini de guérir.", today: "La couche d’ozone guérit grâce à l’interdiction des CFC." },
+      "future-inventions": { title: "ITER allume son soleil", text: "Le réacteur ITER a fait brûler un plasma dix fois plus puissant que l’énergie qu’on lui apporte.", today: "ITER vise 10 fois plus d’énergie produite que consommée pour chauffer le plasma." },
+      society: { title: "L’extrême pauvreté recule à nouveau", text: "Des emplois mieux payés là où vivent les plus pauvres font reculer la misère.", today: "L’extrême pauvreté reculait jusqu’en 2019, puis la pandémie l’a fait remonter." },
     },
   },
 
   builders: {
+    eyebrow: "Étape 3 · Les bâtisseurs",
     heading: "Qui construit l’avenir ?",
     intro: "Le sujet de la Nuit de l’Info cite cinq sortes d’inventeurs. Voici une histoire vraie pour chacune.",
     realBadge: "Histoire réelle",
@@ -84,6 +89,7 @@ const fr = {
   },
 
   missions: {
+    eyebrow: "Étape 4 · Ta mission",
     heading: "Choisis ta mission",
     intro: "Des actions gratuites, possibles dès ce soir. Retourne une carte pour voir les étapes.",
     flip: "Voir les 3 étapes",
@@ -130,7 +136,7 @@ const fr = {
   },
 
   letter: {
-    eyebrow: "Fin de la visite",
+    eyebrow: "Étape 5 · Fin de la visite",
     heading: "Allume ton étoile",
     intro: "Chaque souvenir que tu as sauvé brille ici. Ta lettre deviendra ton étoile, la seule qui ne s’éteindra pas.",
     fieldLabel: "Une lettre pour 2046",

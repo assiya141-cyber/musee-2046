@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import type { StaticImageData } from "next/image";
 
+import { hallPhotos } from "@/components/collections/assets";
 import { D1Bars } from "@/components/d1/d1-header";
 import "@/components/d1/d1.css";
 import { locales, type Locale } from "@/i18n/config";
@@ -7,14 +9,15 @@ import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
 import { salleIds, type SalleId } from "../salles/data";
 import { getSallesText } from "../salles/i18n/types";
-import { SalleIcon } from "../salles/salle-icons";
 import { BuilderIcon, MissionIcon } from "./_components/builder-icons";
 import { HeroTimeline } from "./_components/hero-timeline";
 import { LetterStar } from "./_components/letter-star";
+import { ListenButton } from "./_components/listen";
 import { Missions } from "./_components/missions";
 import { RevealButton, RevealContent } from "./_components/reveal";
-import { Vote } from "./_components/vote";
-import { builderIds, builders, memories, memoryIdsBySdg, missionIds, missionLinks, sdgSource, SOURCES_CHECKED, type MissionId } from "./data";
+import { SectionHead } from "./_components/section-head";
+import { Vote, VoteChoice } from "./_components/vote";
+import { builderIds, builders, memories, memoryIdsBySdg, memoryToday, missionIds, missionLinks, sdgSource, SOURCES_CHECKED, type MissionId } from "./data";
 import { getAvenirText } from "./i18n/types";
 
 const PATH = "avenir";
@@ -22,7 +25,8 @@ const PATH = "avenir";
 const intlLocale: Record<Locale, string> = { fr: "fr-FR", ar: "ar-u-nu-latn", en: "en-GB" };
 /** Conteneur et rythme des sections, comme sur l'accueil (DESIGN1 §4.1). */
 const inner = "mx-auto max-w-[1200px] px-5";
-const band = "py-[clamp(4.75rem,9vw,7.5rem)]";
+/** Plus d'air entre les sections : 88 px sur téléphone → 144 px sur ordinateur (échelle DESIGN1). */
+const band = "py-[clamp(5.5rem,11vw,9rem)]";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -56,7 +60,12 @@ export default async function AvenirPage() {
   const checked = new Intl.DateTimeFormat(intlLocale[locale], { dateStyle: "long" }).format(new Date(SOURCES_CHECKED));
   const nav = dict.collections.nav;
 
-  const salleIcons = Object.fromEntries(salleIds.map((id) => [id, <SalleIcon key={id} id={id} className="size-6" />])) as Record<SalleId, React.ReactNode>;
+  /** Photo de chaque salle (la salle « society » utilise l'image « humanity » de l'accueil). */
+  const sallePhotos = Object.fromEntries(salleIds.map((id) => [id, hallPhotos[id === "society" ? "humanity" : id].src])) as Record<
+    SalleId,
+    StaticImageData
+  >;
+  const listenProps = { locale, listen: t.listen };
   const salleLinks = Object.fromEntries(salleIds.map((id) => [id, { title: salles.salles[id].title, href: salleHref(id) }])) as Record<
     SalleId,
     { title: string; href: string }
@@ -85,8 +94,8 @@ export default async function AvenirPage() {
 
       <main id="contenu">
         {/* 1. Le retour de 2046 à 2026 */}
-        <section aria-labelledby="titre">
-          <div className={`${inner} d1-stage flex flex-col items-center justify-center gap-[clamp(2rem,5vh,3.5rem)] py-16 text-center`}>
+        <section aria-labelledby="titre" className="avenir-hero relative overflow-hidden">
+          <div className={`${inner} d1-stage relative flex flex-col items-center justify-center gap-[clamp(2rem,5vh,3.5rem)] py-16 text-center`}>
             <div>
               <p className="d1-strong d1-steel">{t.hero.eyebrow}</p>
               <h1 id="titre" className="d1-hero mx-auto mt-3 max-w-[18ch] text-balance">
@@ -95,77 +104,95 @@ export default async function AvenirPage() {
             </div>
             <HeroTimeline label={t.hero.timelineLabel} text={t.hero.timelineText} now={t.hero.now} />
             <p className="d1-lead d1-steel max-w-[40rem] text-balance">{t.hero.sentence}</p>
-            <RevealButton label={t.hero.scroll} />
+            <div className="flex items-center gap-3">
+              <ListenButton locale={locale} label={t.listen} title={t.hero.title} text={[t.hero.sentence]} />
+              <RevealButton label={t.hero.scroll} />
+            </div>
           </div>
         </section>
 
         <RevealContent>
-        {/* 2. Quel monde voulons-nous en 2046 ? */}
-        <section id="monde" aria-labelledby="monde-titre" className={`d1-band scroll-mt-14 ${band}`}>
-          <div className={inner}>
-            <h2 id="monde-titre" tabIndex={-1} className="d1-section d1-reveal text-balance outline-none!">
-              {t.vote.heading}
-            </h2>
-            <p className="d1-lead d1-steel d1-reveal mt-4">{t.vote.intro}</p>
-            <Vote t={t.vote} sdgSource={sdgSource[locale]} icons={salleIcons} salles={salleLinks} />
-          </div>
-        </section>
-
-        {/* 3. Qui construit l'avenir ? */}
-        <section aria-labelledby="batir-titre" className={`d1-band-black ${band}`}>
-          <div className={inner}>
-            <h2 id="batir-titre" className="d1-section d1-reveal text-balance">
-              {t.builders.heading}
-            </h2>
-            <p className="d1-lead d1-steel d1-reveal mt-4">{t.builders.intro}</p>
-            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {builderIds.map((id) => {
-                const b = t.builders.items[id];
-                return (
-                  <li key={id} className="d1-tile d1-reveal flex flex-col p-7">
-                    <BuilderIcon id={id} className="size-8" />
-                    <h3 className="d1-strong d1-steel mt-5">{b.label}</h3>
-                    <p className="d1-card-title mt-2">{b.title}</p>
-                    <p className="d1-body d1-steel mt-3">{b.text}</p>
-                    <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-6">
-                      <span className="d1-badge" data-kind="archive">
-                        {t.builders.realBadge} <span className="d1-latin">{builders[id].year}</span>
-                      </span>
-                      <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link d1-strong">
-                        {t.builders.source}
-                      </a>
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </section>
-
-        {/* 4. Choisis ta mission */}
-        <section aria-labelledby="mission-titre" className={`d1-band ${band}`}>
-          <div className={inner}>
-            <h2 id="mission-titre" className="d1-section d1-reveal text-balance">
-              {t.missions.heading}
-            </h2>
-            <p className="d1-lead d1-steel d1-reveal mt-4">{t.missions.intro}</p>
-            <Missions t={t.missions} links={links} icons={missionIcons} />
-          </div>
-        </section>
-
-        {/* 5. Allume ton étoile : la lettre pour 2046 devient l'étoile du visiteur */}
-        <section aria-labelledby="etoile-titre" className={band}>
-          <div className={`${inner} text-center`}>
-            <p className="d1-strong d1-steel d1-reveal">{t.letter.eyebrow}</p>
-            <h2 id="etoile-titre" className="d1-section d1-reveal mt-3 text-balance">
-              {t.letter.heading}
-            </h2>
-            <p className="d1-lead d1-steel d1-reveal mx-auto mt-4 max-w-[40rem] text-balance">{t.letter.intro}</p>
-            <div className="mt-12">
-              <LetterStar t={t.letter} missionTitles={t.missions.items} locale={locale} home={home} />
+          {/* 2. Quel monde veux-tu en 2046 ? */}
+          <section id="monde" aria-labelledby="monde-titre" className={`avenir-light d1-band scroll-mt-14 ${band}`}>
+            <div className={inner}>
+              <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <SectionHead
+                  id="monde-titre"
+                  eyebrow={t.vote.eyebrow}
+                  intro={t.vote.intro}
+                  speak={t.vote.heading}
+                  focusable
+                  {...listenProps}
+                >
+                  {t.vote.headingParts[0]}
+                  <span className="d1-future avenir-em">{t.vote.headingParts[1]}</span>
+                  {t.vote.headingParts[2]}
+                </SectionHead>
+                <VoteChoice t={t.vote} />
+              </div>
+              <Vote t={t.vote} locale={locale} listen={t.listen} sdgSource={sdgSource[locale]} photos={sallePhotos} salles={salleLinks} />
             </div>
-          </div>
-        </section>
+          </section>
+
+          {/* 3. Qui construit l'avenir ? */}
+          <section aria-labelledby="batir-titre" className={`d1-band-black ${band}`}>
+            <div className={inner}>
+              <SectionHead id="batir-titre" eyebrow={t.builders.eyebrow} intro={t.builders.intro} speak={t.builders.heading} {...listenProps}>
+                {t.builders.heading}
+              </SectionHead>
+              <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {builderIds.map((id) => {
+                  const b = t.builders.items[id];
+                  return (
+                    <li key={id} className="avenir-card d1-reveal flex flex-col p-7">
+                      <BuilderIcon id={id} className="size-8" />
+                      <p className="d1-strong d1-steel mt-5">{b.label}</p>
+                      <div className="mt-2 flex items-start gap-3">
+                        <h3 className="d1-label avenir-card-title flex-1">{b.title}</h3>
+                        <ListenButton locale={locale} label={t.listen} title={b.title} text={[b.text]} />
+                      </div>
+                      <p className="d1-body d1-steel mt-3">{b.text}</p>
+                      <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-6">
+                        <span className="d1-badge" data-kind="archive">
+                          {t.builders.realBadge} <span className="d1-latin">{builders[id].year}</span>
+                        </span>
+                        <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link d1-strong">
+                          {t.builders.source}
+                        </a>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+
+          {/* 4. Choisis ta mission */}
+          <section aria-labelledby="mission-titre" className={`avenir-light d1-band ${band}`}>
+            <div className={inner}>
+              <SectionHead id="mission-titre" eyebrow={t.missions.eyebrow} intro={t.missions.intro} speak={t.missions.heading} {...listenProps}>
+                {t.missions.heading}
+              </SectionHead>
+              <Missions t={t.missions} links={links} icons={missionIcons} locale={locale} listen={t.listen} />
+            </div>
+          </section>
+
+          {/* 5. Allume ton étoile : la lettre pour 2046 devient l'étoile du visiteur */}
+          <section aria-labelledby="etoile-titre" className={`avenir-hero relative overflow-hidden ${band}`}>
+            <div className={`${inner} relative text-center`}>
+              <p className="d1-strong d1-steel d1-reveal">{t.letter.eyebrow}</p>
+              <div className="d1-reveal mt-3 flex items-center justify-center gap-3">
+                <h2 id="etoile-titre" className="d1-section text-balance">
+                  {t.letter.heading}
+                </h2>
+                <ListenButton locale={locale} label={t.listen} title={t.letter.heading} text={[t.letter.intro]} />
+              </div>
+              <p className="d1-lead d1-steel d1-reveal mx-auto mt-5 max-w-[40rem] text-balance">{t.letter.intro}</p>
+              <div className="mt-14">
+                <LetterStar t={t.letter} missionTitles={t.missions.items} locale={locale} home={home} />
+              </div>
+            </div>
+          </section>
 
         {/* Sources et remerciements : un petit lien discret, tout en bas */}
         <div className={`${inner} pb-12`}>
@@ -209,6 +236,14 @@ export default async function AvenirPage() {
                           <a href={memories[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
                             {memories[id].source.name}
                           </a>
+                          {memoryToday[id] !== memories[id].source && (
+                            <>
+                              {" · "}
+                              <a href={memoryToday[id].url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
+                                {memoryToday[id].name}
+                              </a>
+                            </>
+                          )}
                         </li>
                       ))}
                     </ul>

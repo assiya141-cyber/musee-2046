@@ -7,9 +7,10 @@ const en = {
       "The exit of Museum 2046: vote for the world you want, meet the people who build the future, choose a mission, write a letter to 2046 and light your star.",
   },
   languageLabel: "Page language",
+  listen: "Listen: {title}",
 
   hero: {
-    eyebrow: "Museum exit",
+    eyebrow: "Step 1 · Museum exit",
     title: "The future starts now",
     sentence: "Back in 2026. What you saw in 2046 is not written yet: it depends on what we do, starting today.",
     timelineLabel: "Timeline: back from 2046 to 2026",
@@ -19,15 +20,18 @@ const en = {
   },
 
   vote: {
-    heading: "What world do we want in 2046?",
+    eyebrow: "Step 2 · Your vote",
+    heading: "What world do you want in 2046?",
+    headingParts: ["What world do you want ", "in 2046", "?"],
     intro: "One memory of the future per hall. Vote for the one you most want to see happen.",
     futureBadge: "Memory of the future",
     source: "Source",
     sdgLabel: "SDG",
     choose: "I vote for this future",
-    chosen: "My vote",
-    resultHeading: "Your world of 2046",
-    result: "You chose “{title}”. This future answers the UN’s Goal {sdg}: “{name}”.",
+    chosen: "My choice",
+    yourChoice: "Your choice",
+    notChosen: "Not chosen yet",
+    today: "Today",
     privacy: "Your vote stays on this device. It is never sent anywhere.",
     sdgNote:
       "In 2015, the 193 UN member states adopted 17 Sustainable Development Goals (SDGs) to be reached by 2030. Each memory is linked to one of them.",
@@ -40,16 +44,17 @@ const en = {
       13: "Climate action",
     },
     items: {
-      ai: { title: "Work transformed", text: "AI has changed most jobs, without making work disappear." },
-      space: { title: "A base at the Moon’s south pole", text: "Astronauts live in small groups near the Moon’s south pole." },
-      medicine: { title: "The end of malaria", text: "Malaria survives only in a few regions." },
-      environment: { title: "The ozone layer repaired", text: "The ozone layer, which protects us from the sun, has almost finished healing." },
-      "future-inventions": { title: "ITER lights its sun", text: "The ITER reactor has burned a plasma ten times more powerful than the energy put into it." },
-      society: { title: "Extreme poverty falls again", text: "Better-paid jobs where the poorest people live are pushing poverty back." },
+      ai: { title: "Work transformed", text: "AI has changed most jobs, without making work disappear.", today: "1 job in 4 is exposed to generative AI." },
+      space: { title: "A base at the Moon’s south pole", text: "Astronauts live in small groups near the Moon’s south pole.", today: "Artemis is aiming for the Moon’s south pole, where water ice has been detected." },
+      medicine: { title: "The end of malaria", text: "Malaria survives only in a few regions.", today: "About 249 million malaria cases in 2022." },
+      environment: { title: "The ozone layer repaired", text: "The ozone layer, which protects us from the sun, has almost finished healing.", today: "The ozone layer is healing thanks to the ban on CFCs." },
+      "future-inventions": { title: "ITER lights its sun", text: "The ITER reactor has burned a plasma ten times more powerful than the energy put into it.", today: "ITER aims to produce 10 times more energy than it uses to heat the plasma." },
+      society: { title: "Extreme poverty falls again", text: "Better-paid jobs where the poorest people live are pushing poverty back.", today: "Extreme poverty was falling until 2019, then the pandemic pushed it back up." },
     },
   },
 
   builders: {
+    eyebrow: "Step 3 · The builders",
     heading: "Who builds the future?",
     intro: "The Nuit de l’Info challenge names five kinds of inventors. Here is a true story for each.",
     realBadge: "True story",
@@ -84,6 +89,7 @@ const en = {
   },
 
   missions: {
+    eyebrow: "Step 4 · Your mission",
     heading: "Choose your mission",
     intro: "Free actions you can start tonight. Turn a card over to see the steps.",
     flip: "See the 3 steps",
@@ -129,7 +135,7 @@ const en = {
   },
 
   letter: {
-    eyebrow: "End of the visit",
+    eyebrow: "Step 5 · End of the visit",
     heading: "Light your star",
     intro: "Every memory you saved shines here. Your letter will become your star, the only one that will never go out.",
     fieldLabel: "A letter to 2046",

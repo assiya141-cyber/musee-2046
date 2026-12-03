@@ -155,3 +155,128 @@
     translate: 0 0;
   }
 }
+
+/* ── Profondeur et lumière (DESIGN1 : surfaces #000 → #111 → #1d1d1f, lumière
+   bronze sur les pièces, jamais de rouge/vert/orange dans un dégradé). ─── */
+
+/* Une lumière bronze douce, d'un côté, comme sur la scène de l'accueil. */
+.avenir-hero::before,
+.avenir-light::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+}
+.avenir-hero::before {
+  background: radial-gradient(60% 50% at 50% 30%, rgb(201 154 91 / 0.1), transparent 70%);
+}
+.avenir-light {
+  position: relative;
+  isolation: isolate;
+}
+.avenir-light::before {
+  z-index: -1;
+  background: radial-gradient(50% 40% at 0% 0%, rgb(201 154 91 / 0.07), transparent 70%);
+}
+.avenir-light:dir(rtl)::before {
+  background: radial-gradient(50% 40% at 100% 0%, rgb(201 154 91 / 0.07), transparent 70%);
+}
+
+/* « en 2046 » : l'orange du futur ; italique en écriture latine seulement. */
+.avenir-em {
+  font-style: italic;
+}
+.d1:lang(ar) .avenir-em {
+  font-style: normal;
+}
+
+/* Les cartes : un léger dégradé neutre et le filet de lumière du haut. */
+.avenir-card {
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--d1-ink) 0%, var(--d1-black) 55%);
+  box-shadow: inset 0 1px 0 var(--d1-hairline), inset 0 0 0 1px rgb(245 245 247 / 0.06);
+  transition:
+    box-shadow 200ms var(--d1-ease-ui),
+    translate 200ms var(--d1-ease-ui);
+}
+.avenir-card:hover {
+  box-shadow: inset 0 1px 0 rgb(245 245 247 / 0.2), inset 0 0 0 1px rgb(245 245 247 / 0.14);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avenir-card:hover,
+  .avenir-flip:hover {
+    translate: 0 -3px;
+  }
+  .avenir-flip {
+    transition: translate 200ms var(--d1-ease-ui);
+  }
+}
+/* La carte choisie s'illumine : bord porcelaine et halo de lumière bronze. */
+.avenir-card[data-mine="true"] {
+  box-shadow:
+    inset 0 0 0 1px var(--d1-porcelain),
+    0 0 56px -12px rgb(201 154 91 / 0.55);
+}
+.avenir-card-title {
+  font-size: 1.3125rem; /* 21px / 600, comme le nom de page de la barre locale */
+  line-height: 1.24;
+}
+
+/* La bande visuelle de la carte de vote. */
+.avenir-photo {
+  opacity: 0.85;
+  transition:
+    opacity 400ms var(--d1-ease-arrive),
+    scale 600ms var(--d1-ease-arrive);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avenir-vote:hover .avenir-photo {
+    scale: 1.04;
+    opacity: 1;
+  }
+}
+.avenir-year {
+  font-family: var(--d1-font);
+  font-size: clamp(3.5rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(245 245 247 / 0.22);
+}
+
+/* « Aujourd'hui » : un encadré d'archive (filet Graphite, sans fond). */
+.avenir-today {
+  border-radius: 20px;
+  background: var(--d1-stage);
+  box-shadow: inset 0 0 0 1px rgb(110 110 115 / 0.5);
+}
+
+/* L'encadré « Ton choix ». */
+.avenir-choice {
+  border-radius: 28px;
+}
+
+/* Le petit bouton rond d'écoute : 32 px, contour discret, porcelaine. */
+.avenir-listen {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 9999px;
+  color: var(--d1-porcelain);
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  transition:
+    background-color 200ms var(--d1-ease-ui),
+    color 200ms var(--d1-ease-ui);
+  &:hover,
+  &[aria-pressed="true"] {
+    background: var(--d1-porcelain);
+    color: var(--d1-black);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}

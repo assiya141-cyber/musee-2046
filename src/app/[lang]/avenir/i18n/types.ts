@@ -9,6 +9,8 @@ import type { BuilderId, MemoryId, MissionId } from "../data";
 export type AvenirText = {
   meta: { title: string; description: string };
   languageLabel: string;
+  /** Nom accessible des boutons d'écoute ; {title} est remplacé. */
+  listen: string;
 
   hero: {
     eyebrow: string;
@@ -23,7 +25,11 @@ export type AvenirText = {
   };
 
   vote: {
+    eyebrow: string;
+    /** Lu à voix haute et dans les métadonnées. */
     heading: string;
+    /** Le titre en trois morceaux : le 2e (« en 2046 ») est en orange futur. */
+    headingParts: [string, string, string];
     intro: string;
     futureBadge: string;
     /** Lien court vers la source du souvenir (le nom complet est lu par les lecteurs d'écran). */
@@ -31,16 +37,19 @@ export type AvenirText = {
     sdgLabel: string;
     choose: string;
     chosen: string;
-    resultHeading: string;
-    /** {title}, {sdg} et {name} sont remplacés. */
-    result: string;
+    /** L'encadré « Ton choix » de l'en-tête. */
+    yourChoice: string;
+    notChosen: string;
+    /** L'encadré « Aujourd'hui » : le fait réel actuel. */
+    today: string;
     privacy: string;
     sdgNote: string;
     sdgNames: Record<number, string>;
-    items: Record<MemoryId, { title: string; text: string }>;
+    items: Record<MemoryId, { title: string; text: string; today: string }>;
   };
 
   builders: {
+    eyebrow: string;
     heading: string;
     intro: string;
     realBadge: string;
@@ -49,6 +58,7 @@ export type AvenirText = {
   };
 
   missions: {
+    eyebrow: string;
     heading: string;
     intro: string;
     flip: string;

@@ -39,6 +39,19 @@ export const memories: Record<MemoryId, { year: number; sdg: number; source: Sou
   society: { year: 2044, sdg: 1, source: { name: "Banque mondiale — 2026", url: "https://www.worldbank.org/3pr" } },
 };
 
+/** « Aujourd'hui » : la source du fait réel affiché sous chaque souvenir (vérifiés le 3 décembre 2026). */
+export const memoryToday: Record<MemoryId, Source> = {
+  ai: memories.ai.source,
+  space: memories.space.source,
+  medicine: { name: "OMS / WHO — World Malaria Report 2023", url: "https://www.who.int/teams/global-malaria-programme/reports/world-malaria-report-2023" },
+  environment: memories.environment.source,
+  "future-inventions": memories["future-inventions"].source,
+  society: {
+    name: "Banque mondiale / World Bank — 2022",
+    url: "https://www.worldbank.org/en/publication/poverty-and-shared-prosperity-2022",
+  },
+};
+
 /** Les souvenirs dans l'ordre des ODD (1, 3, 7, 8, 9, 13) : l'ordre de lecture du vote. */
 export const memoryIdsBySdg: readonly MemoryId[] = [...memoryIds].sort((a, b) => memories[a].sdg - memories[b].sdg);
 
