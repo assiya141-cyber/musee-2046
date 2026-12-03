@@ -84,9 +84,9 @@ export type InsoliteTexts = {
     explore: string;
     /** Petit indicateur en bas du haut de page. */
     scroll: string;
-    /** Texte alternatif de toute la scène 3D. */
+    /** Texte alternatif de toute la scène 3D ; suivi de la description de la pièce dans la lumière. */
     sceneLabel: string;
-    /** Ce que montre chaque objet en 3D (texte alternatif). */
+    /** Ce que montre chaque objet en 3D (lu après `sceneLabel`, pour la pièce dans la lumière). */
     objects: Record<ItemId, string>;
   };
   sources: {

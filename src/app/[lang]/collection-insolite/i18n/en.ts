@@ -145,15 +145,15 @@ const en = {
     explore: "Explore the 7 stories",
     scroll: "Scroll to explore",
     sceneLabel:
-      "A room in half-light. In the centre, on a golden pedestal, an object from the collection turns slowly in a beam of light, in front of a thin golden ribbon. Behind it, six smaller objects wait in an arc.",
+      "A room in half-light. In the centre, on a large dark pedestal ringed with bronze, the piece of the current story is lit by a beam of light. Behind it, the six other pieces wait in an arc, smaller, in the shadows. Piece in the light:",
     objects: {
-      voorwerp: "A spiral cloud of blue-green dots, next to a small golden galaxy.",
-      foldit: "A golden protein chain, folded on itself like a puzzle.",
-      steak: "A glass laboratory dish holding a patty made of thin stacked strips.",
-      lepine: "A phone whose screen shows a golden drop, with a medal placed in front of it.",
-      chenille: "A small caterpillar resting on a plastic film full of holes.",
-      paperfuge: "A paper disc spinning very fast between two strings held by two handles.",
-      ingenuity: "A small helicopter with two stacked rotors, carrying a tiny piece of fabric.",
+      voorwerp: "a spiral galaxy of white dots, linked by a thin beam of light to a grey gas cloud, on a small stand.",
+      foldit: "a folded protein made of bronze helices and white ribbons, with beads that light up, in front of a game-screen frame.",
+      steak: "a half-open glass lab dish holding a patty made of thin fibres, with a pipette lying in front.",
+      lepine: "a phone on a stand, its lit screen showing a drop and bars of readings, and a medal with its ribbon.",
+      chenille: "a white caterpillar with a brown head and its legs, on a plastic film full of holes.",
+      paperfuge: "a printed paper disc spinning very fast between two twisted strings, held by two wooden handles.",
+      ingenuity: "a small golden four-legged helicopter, with two stacked rotors turning in opposite directions and a solar panel on top.",
     },
   },
   sources: {

@@ -145,15 +145,15 @@ const fr = {
     explore: "Explorer les 7 histoires",
     scroll: "Défiler pour explorer",
     sceneLabel:
-      "Une salle plongée dans la pénombre. Au centre, sur un socle doré, un objet de la collection tourne lentement dans un faisceau de lumière, devant un fin ruban doré. Derrière lui, six autres objets plus petits attendent en arc de cercle.",
+      "Une salle plongée dans la pénombre. Au centre, sur un grand socle sombre cerclé de bronze, la pièce de l’histoire en cours est éclairée par un faisceau de lumière. Derrière elle, les six autres pièces attendent en arc de cercle, plus petites, dans la pénombre. Pièce dans la lumière :",
     objects: {
-      voorwerp: "Un nuage de points vert-bleu en spirale, à côté d’une petite galaxie dorée.",
-      foldit: "Une chaîne de protéine dorée, repliée sur elle-même comme un casse-tête.",
-      steak: "Une boîte de laboratoire en verre qui contient une galette faite de fines bandes empilées.",
-      lepine: "Un téléphone dont l’écran montre une goutte dorée, et une médaille posée devant.",
-      chenille: "Une petite chenille posée sur un film de plastique percé de trous.",
-      paperfuge: "Un disque de papier qui tourne très vite entre deux ficelles tenues par deux poignées.",
-      ingenuity: "Un petit hélicoptère à deux hélices superposées, qui porte un minuscule morceau de tissu.",
+      voorwerp: "une galaxie en spirale aux points blancs, reliée par un fin faisceau de lumière à un nuage de gaz gris, sur un petit présentoir.",
+      foldit: "une protéine repliée en hélices bronze et en rubans blancs, avec des billes qui s’allument, devant le cadre d’un écran de jeu.",
+      steak: "une boîte de laboratoire en verre, entrouverte, qui contient une galette faite de fines fibres, avec une pipette posée devant.",
+      lepine: "un téléphone posé sur un support, l’écran allumé montrant une goutte et des barres de mesures, et une médaille avec son ruban.",
+      chenille: "une chenille blanche à tête brune, avec ses pattes, posée sur un film de plastique percé de trous.",
+      paperfuge: "un disque de papier imprimé qui tourne très vite entre deux ficelles torsadées, tenues par deux poignées en bois.",
+      ingenuity: "un petit hélicoptère doré à quatre pieds, avec deux hélices superposées qui tournent en sens contraires et un panneau solaire au sommet.",
     },
   },
   sources: {
