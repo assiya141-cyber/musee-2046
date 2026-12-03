@@ -1,0 +1,239 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { ArrowIcon } from "@/components/icons";
+import { locales, type Locale } from "@/i18n/config";
+import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+
+import { PageHeader } from "./_components/page-header";
+import { items } from "./data";
+import ar from "./i18n/ar";
+import en from "./i18n/en";
+import fr from "./i18n/fr";
+import { itemIds, type ItemKind, type ItemOrigin, type InsoliteTexts } from "./i18n/types";
+
+const PATH = "collection-insolite";
+const texts: Record<Locale, InsoliteTexts> = { fr, ar, en };
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = texts[locale];
+  return {
+    title: t.meta.title,
+    description: t.meta.description,
+    alternates: {
+      canonical: `/${locale}/${PATH}`,
+      languages: Object.fromEntries(locales.map((l) => [l, `/${l}/${PATH}`])),
+    },
+  };
+}
+
+/** Petit losange doré, comme dans les listes de la page d'accueil. */
+function Diamond() {
+  return <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-gold" />;
+}
+
+/**
+ * Collection insolite (exigence 8) : sept réussites réelles de 2006 à 2026,
+ * chacune avec son type (exigence 3), son origine humaine (exigence 4),
+ * son histoire (exigence 5) et ses sources vérifiables (exigence 16).
+ */
+export default async function CollectionInsolitePage() {
+  const locale = await getLocale();
+  const dict = await getDictionary(locale);
+  const t = texts[locale];
+  const home = `/${locale}`;
+  const kinds = Object.keys(t.legend.kinds) as ItemKind[];
+  const origins = Object.keys(t.legend.origins) as ItemOrigin[];
+
+  return (
+    <div className="halls-backdrop relative flex-1">
+      <PageHeader
+        locale={locale}
+        path={PATH}
+        labels={{
+          homeLabel: dict.header.homeLabel,
+          navLabel: dict.header.navLabel,
+          languageLabel: dict.header.languageLabel,
+          home: dict.collections.nav.home,
+          collections: dict.collections.nav.collections,
+          current: t.navLabel,
+        }}
+      />
+
+      <main id="contenu" className="wrap pb-[clamp(4rem,9vw,8rem)]">
+        {/* Introduction */}
+        <header className="max-w-[48rem] pt-[clamp(3rem,7vw,6rem)]">
+          <p className="type-eyebrow text-gold">{t.eyebrow}</p>
+          <h1 className="type-section mt-5 text-balance text-ivory-sheen">{t.title}</h1>
+          <p className="type-lead mt-6 text-ivory-dim">{t.intro}</p>
+          <p className="type-body mt-6 border-s border-gold/50 ps-5 text-muted">{t.memory}</p>
+        </header>
+
+        {/* Légende des étiquettes */}
+        <section aria-labelledby="legende-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
+          <h2 id="legende-titre" className="type-hall-title text-balance text-ivory">
+            {t.legend.heading}
+          </h2>
+          <p className="type-body mt-4 max-w-[40rem] text-muted">{t.legend.intro}</p>
+
+          <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,16rem)_1fr]">
+            <div>
+              <h3 className="type-eyebrow text-gold">{t.legend.kindLabel}</h3>
+              <ul className="type-body mt-4 grid gap-2 text-ivory">
+                {kinds.map((k) => (
+                  <li key={k} className="flex gap-3">
+                    <Diamond />
+                    {t.legend.kinds[k]}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3 className="type-eyebrow text-gold">{t.legend.originLabel}</h3>
+              <dl className="type-body mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                {origins.map((o) => (
+                  <div key={o} className="flex gap-3">
+                    <Diamond />
+                    <div>
+                      <dt className="text-ivory">{t.legend.origins[o].name}</dt>
+                      <dd className="text-muted">{t.legend.origins[o].hint}</dd>
+                    </div>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* La vitrine : les cartels */}
+        <section aria-labelledby="vitrine-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
+          <h2 id="vitrine-titre" className="type-hall-title text-balance text-ivory">
+            {t.gallery.heading}
+          </h2>
+
+          <ol className="mt-8 grid gap-[clamp(1.25rem,2.5vw,2rem)] lg:grid-cols-2">
+            {itemIds.map((id, i) => {
+              const item = items[id];
+              const it = t.items[id];
+              return (
+                <li key={id} id={`cartel-${id}`} className="scroll-mt-6">
+                  <article aria-labelledby={`cartel-${id}-titre`} className="glass-panel flex h-full flex-col rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)]">
+                    <p className="type-small flex flex-wrap items-baseline gap-x-3 gap-y-1 text-muted">
+                      <span aria-hidden className="font-latin text-gold">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>
+                        <span className="sr-only">{t.gallery.yearLabel} </span>
+                        <span className="font-latin text-gold-light">{item.year}</span>
+                      </span>
+                      <span aria-hidden>·</span>
+                      <span>
+                        <span className="sr-only">{t.gallery.placeLabel} </span>
+                        {it.place}
+                      </span>
+                    </p>
+
+                    <h3 id={`cartel-${id}-titre`} className="type-tagline mt-3 text-balance text-ivory">
+                      {it.title}
+                    </h3>
+
+                    <dl className="type-small mt-4 flex flex-wrap gap-2">
+                      <div className="flex items-center gap-2 rounded-full border border-gold/45 px-3 py-1">
+                        <dt className="text-muted">{t.legend.kindLabel}</dt>
+                        <dd className="text-gold-light">{t.legend.kinds[item.kind]}</dd>
+                      </div>
+                      <div className="flex items-center gap-2 rounded-full border border-gold/45 px-3 py-1">
+                        <dt className="text-muted">{t.legend.originLabel}</dt>
+                        <dd className="text-gold-light">{t.legend.origins[item.origin].name}</dd>
+                      </div>
+                    </dl>
+
+                    <p className="type-body mt-5 text-ivory-dim">{it.story}</p>
+
+                    <div className="mt-5 border-s border-gold/50 ps-4">
+                      <h4 className="type-eyebrow text-gold">{t.gallery.surpriseLabel}</h4>
+                      <p className="type-body mt-3 text-ivory">{it.surprise}</p>
+                    </div>
+
+                    {it.note && (
+                      <p className="type-small mt-4 text-muted">
+                        <strong className="font-semibold text-ivory-dim">{t.gallery.noteLabel} </strong>
+                        {it.note}
+                      </p>
+                    )}
+
+                    <a href={`#sources-${id}`} className="type-ui mt-auto self-start pt-6 text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light">
+                      {t.gallery.sourceLink}
+                      <span className="sr-only"> : {it.title}</span>
+                    </a>
+                  </article>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        {/* Fin de salle */}
+        <section aria-labelledby="suite-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
+          <h2 id="suite-titre" className="type-hall-title text-balance text-ivory">
+            {t.outro.heading}
+          </h2>
+          <p className="type-lead mt-4 max-w-[40rem] text-ivory-dim">{t.outro.text}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href={`${home}/exposition`} className="btn-gold">
+              {t.outro.exposition}
+              <ArrowIcon className="size-[1.1em] rtl:-scale-x-100" />
+            </Link>
+            <Link href={`${home}/collections`} className="nav-link">
+              {t.outro.collections}
+            </Link>
+            <Link href={home} className="nav-link">
+              {t.outro.home}
+            </Link>
+          </div>
+        </section>
+
+        {/* Sources */}
+        <section id="sources" aria-labelledby="sources-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
+          <h2 id="sources-titre" className="type-hall-title text-balance text-ivory">
+            {t.sources.heading}
+          </h2>
+          <p className="type-body mt-4 text-muted">{t.sources.intro}</p>
+
+          <ol className="mt-8 grid gap-6 md:grid-cols-2">
+            {itemIds.map((id) => (
+              <li key={id} id={`sources-${id}`} className="scroll-mt-6">
+                <h3 className="type-ui text-ivory">
+                  <a href={`#cartel-${id}`} className="hover:text-gold-light">
+                    {t.items[id].title}
+                  </a>
+                </h3>
+                <ul className="type-small mt-2 grid gap-2">
+                  {items[id].sources.map((source, s) => (
+                    <li key={source.url} className="flex gap-3">
+                      <Diamond />
+                      <span>
+                        <a
+                          href={source.url}
+                          hrefLang={source.lang}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="break-words text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light"
+                        >
+                          {t.items[id].sources[s]}
+                          <span className="sr-only"> {t.sources.newTab}</span>
+                        </a>
+                        {source.lang !== locale && <span className="text-muted"> ({t.sources.languages[source.lang]})</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
+    </div>
+  );
+}
