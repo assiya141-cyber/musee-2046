@@ -71,13 +71,19 @@ function Floor() {
       </mesh>
       {/* Un fin cercle doré autour du socle principal. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} material={m.champagne}>
-        <ringGeometry args={[1.05, 1.08, 96]} />
+        <ringGeometry args={[1.3, 1.32, 96]} />
       </mesh>
     </group>
   );
 }
 
-/** Le socle de la pièce principale : un fût champagne, une marche, un filet de lumière. */
+/**
+ * Le dessus du socle : sombre et mat, avec un léger reflet (la lumière est pour la pièce,
+ * pas pour le socle).
+ */
+const plinthTop = new THREE.MeshStandardMaterial({ color: "#1d1d1f", metalness: 0.35, roughness: 0.55 });
+
+/** Le socle de la pièce principale : un fût champagne, une marche, un dessus sombre cerclé de bronze. */
 function MainPlinth() {
   const m = materials();
   const { PLINTH_R: R, PLINTH_H: H } = MAIN;
@@ -92,8 +98,11 @@ function MainPlinth() {
       <mesh position={[0, H - 0.025, 0]} material={m.champagne}>
         <cylinderGeometry args={[R + 0.06, R + 0.06, 0.05, 64]} />
       </mesh>
-      <mesh position={[0, H + 0.003, 0]} material={m.warmLight}>
-        <cylinderGeometry args={[R + 0.05, R + 0.05, 0.006, 64]} />
+      <mesh position={[0, H + 0.002, 0]} material={plinthTop}>
+        <cylinderGeometry args={[R + 0.05, R + 0.05, 0.004, 64]} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, H + 0.005, 0]} material={m.champagne}>
+        <ringGeometry args={[R + 0.035, R + 0.06, 96]} />
       </mesh>
     </group>
   );
@@ -219,8 +228,8 @@ export function CabinetScene({ order, onPick, still }: { order: ItemId[]; onPick
       <MainPlinth />
       <SmallPlinths />
       <Beam />
-      <Ribbon still={still} phase={0} y={2.2} opacity={0.55} color="#c99a5b" />
-      <Ribbon still={still} phase={2.1} y={1.85} opacity={0.28} color="#c99a5b" />
+      <Ribbon still={still} phase={0} y={3.7} z={-3.4} opacity={0.3} color="#c99a5b" />
+      <Ribbon still={still} phase={2.1} y={3.4} z={-3.6} opacity={0.15} color="#c99a5b" />
       <Dust still={still} />
 
       {ids.map((id) => (
