@@ -29,6 +29,34 @@ export type SalleText = {
   live: string;
   back: string;
   otherHalls: string;
+  /** The hall's entrance screen: where the visitor is, its story, how to visit. */
+  entrance: {
+    /** "Salle {n} sur {total}". */
+    rank: string;
+    /** Each hall's story in two sentences: what is real, then the memories of 2046. */
+    story: Record<PieceHall, string>;
+    /** "{n}" of the hall's "{total}" memories of the future restored. */
+    memories: string;
+    start: string;
+    howLabel: string;
+    /** Scroll; the two walls; the Time Lens. */
+    how: readonly [string, string, string];
+    /** The third step when the lens is not shown (reduced motion, weak device). */
+    howNoLens: string;
+    keyboard: string;
+    simple: string;
+  };
+  /** At the far end of the hall, in 2046. */
+  exit: {
+    eyebrow: string;
+    title: string;
+    /** "{n}" of "{total}" memories still faded in this hall. */
+    left: string;
+    done: string;
+    /** "{hall}": the next hall's name. */
+    next: string;
+    future: string;
+  };
   card: {
     why: string;
     listen: string;
