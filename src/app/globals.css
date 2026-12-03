@@ -1036,29 +1036,46 @@ html:lang(ar) {
   }
 }
 
-/* NOVA's welcome: a speech bubble beside her, toward the hall, its tail
-   pointing at her. On upright screens it sits above her instead. */
-.nova-bubble {
+/* NOVA's panel: on the floor beside her, toward the hall, its tail pointing
+   at her (above her on upright screens). In the main hall nova-robot.tsx
+   also keeps it below the displays. One scene at a time: who is speaking
+   and her voice, what she says (it scrolls if long), her choices (always
+   in view). A thin line of her blue light runs along its top edge. */
+.nova-panel {
   position: absolute;
-  bottom: 52%;
-  inset-inline-end: calc(100% - 0.75rem);
-  width: min(22rem, calc(100vw - 100% - 2rem));
-  padding: 1.1rem 1.25rem 1.2rem;
+  bottom: 4%;
+  inset-inline-end: calc(100% - 1rem);
+  display: flex;
+  flex-direction: column;
+  width: min(36rem, calc(100vw - 100% - 1.5rem));
+  max-height: calc(100svh - var(--header-h) - 9rem);
   border-radius: 1.1rem;
   pointer-events: auto;
+  cursor: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
   text-align: start;
-  animation: nova-bubble-in 0.45s var(--ease-arrive) both;
+  animation: nova-panel-in 0.45s var(--ease-arrive) both;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 1.4rem;
+    top: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(215 230 242 / 0.75), transparent);
+  }
   /* The tail: a small rotated square whose two gold edges form the point. */
   &::after {
     --edge: 1px solid color-mix(in oklab, var(--color-gold) 35%, transparent);
     content: "";
     position: absolute;
-    bottom: 1.4rem;
+    bottom: 1.6rem;
     inset-inline-end: -0.45rem;
     width: 0.85rem;
     height: 0.85rem;
     rotate: 45deg;
-    background: inherit;
+    background: color-mix(in oklab, var(--color-night) 82%, transparent);
     border-top: var(--edge);
     border-right: var(--edge);
   }
@@ -1070,7 +1087,8 @@ html:lang(ar) {
   @media (orientation: portrait) {
     bottom: calc(100% + 0.5rem);
     inset-inline-end: 0;
-    width: min(20rem, calc(100vw - 2rem));
+    width: min(21rem, calc(100vw - 1.5rem));
+    max-height: calc(100svh - var(--header-h) - min(15svh, 10rem) - 9.5rem);
     &::after,
     &:dir(rtl)::after {
       bottom: -0.45rem;
@@ -1082,40 +1100,217 @@ html:lang(ar) {
   }
 }
 
-.nova-bubble-close {
-  position: absolute;
-  top: 0.45rem;
-  inset-inline-end: 0.45rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  color: var(--color-ivory-dim);
-  font-size: 1.35rem;
-  line-height: 1;
-  transition: color 0.25s;
-  &:hover {
-    color: var(--color-gold-light);
+.nova-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+  padding-block: 0.2rem;
+  padding-inline: 1.25rem 0.35rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--color-gold) 20%, transparent);
+}
+
+/* Her name, in her blue light, then where the visitor is in the scene. */
+.nova-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  font-size: clamp(0.72rem, 0.8vw, 0.85rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  & > .font-latin {
+    font-weight: 600;
+    color: var(--color-ice);
   }
-  &:focus-visible {
-    outline: 2px solid var(--color-gold-light);
-    outline-offset: 1px;
+  & > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
-/* Enable sound, then mute / unmute: a small gold-rimmed pill in the bubble. */
-.nova-sound {
+/* Voice and minimise: two small round controls at the end of her top line. */
+.nova-icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  color: var(--color-ivory-dim);
+  transition: color 0.25s;
+  &:hover,
+  &[data-active] {
+    color: var(--color-gold-light);
+  }
+  &[data-active] {
+    background: rgb(215 230 242 / 0.08);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: -2px;
+  }
+}
+
+.nova-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(201 154 91 / 0.45) transparent;
+  padding: 0.6rem 1.25rem 0.1rem;
+}
+
+.nova-panel-note {
+  flex: none;
+  padding: 0 1.25rem 0.9rem;
+}
+
+/* Under the dome (upright screens, main hall): away from her, so no tail. */
+.nova-panel[data-dome]::after {
+  display: none;
+}
+
+/* The six steps of the guided tour: a segment lights up for each hall visited. */
+.nova-progress {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.3rem;
+  margin-block: 0.15rem 0.55rem;
+  & > span {
+    height: 2px;
+    border-radius: 1px;
+    background: rgb(215 230 242 / 0.18);
+    transition: background-color 0.5s var(--ease-arrive);
+  }
+  & > [data-done] {
+    background: var(--color-ice);
+  }
+}
+
+/* Her choices: gold-rimmed pills; the main one (into the hall) in gold. */
+.nova-choices {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.6rem 1.25rem 0.8rem;
+}
+
+.nova-choice {
   display: inline-flex;
   align-items: center;
-  gap: 0.5em;
-  margin-top: 0.9rem;
-  padding: 0.5em 1em;
-  min-height: 2.5rem;
+  gap: 0.55em;
+  min-height: 2.25rem;
+  padding: 0.4em 1em;
   border: 1px solid rgb(201 154 91 / 0.55);
   border-radius: 999px;
+  background: rgb(4 7 16 / 0.35);
   color: var(--color-ivory);
-  font-size: clamp(0.85rem, 0.9vw, 0.95rem);
+  font-size: clamp(0.88rem, 0.95vw, 1rem);
+  line-height: 1.2;
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background-color 0.25s;
+  &:hover {
+    color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+    background: rgb(215 230 242 / 0.06);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+  }
+}
+
+/* ‹ › : round, the arrow alone (named by aria-label). */
+.nova-choice-icon {
+  justify-content: center;
+  width: 2.25rem;
+  padding: 0;
+}
+
+.nova-choice-main {
+  border-color: transparent;
+  color: #1b150d;
+  font-weight: 600;
+  background: linear-gradient(180deg, #f3d9a8 0%, #dcb57a 45%, #c4955a 100%);
+  &:hover {
+    color: #1b150d;
+    border-color: transparent;
+    background: linear-gradient(180deg, #f3d9a8 0%, #dcb57a 45%, #c4955a 100%);
+    filter: brightness(1.07);
+  }
+}
+
+/* A list of halls or of exhibitions: one framed line each, its number in gold. */
+.nova-list {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.15rem;
+}
+
+.nova-list-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid rgb(201 154 91 / 0.28);
+  border-radius: 0.75rem;
+  background: rgb(4 7 16 / 0.3);
+  color: var(--color-ivory);
+  text-align: start;
+  transition:
+    color 0.25s,
+    border-color 0.25s,
+    background-color 0.25s;
+  &:is(a, button):hover {
+    color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+    background: rgb(215 230 242 / 0.06);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+  }
+  &[aria-current] {
+    border-color: rgb(215 230 242 / 0.45);
+  }
+}
+
+.nova-list-number {
+  flex: none;
+  min-width: 1.8em;
+  color: var(--color-gold);
+  letter-spacing: 0.1em;
+}
+
+/* Minimised: a small button with her face, where she stood. */
+.nova-pill {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.3rem 1.05rem;
+  border: 1px solid rgb(201 154 91 / 0.55);
+  border-radius: 999px;
+  background: rgb(4 7 16 / 0.7);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 22px -8px rgb(215 230 242 / 0.5);
+  color: var(--color-ivory);
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  pointer-events: auto;
+  animation: nova-panel-in 0.45s var(--ease-arrive) both;
   transition:
     color 0.25s,
     border-color 0.25s;
@@ -1125,20 +1320,44 @@ html:lang(ar) {
   }
   &:focus-visible {
     outline: 2px solid var(--color-gold-light);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
 
-@keyframes nova-bubble-in {
+.nova-pill-face {
+  width: 2.1rem;
+  height: 2.1rem;
+  flex: none;
+}
+
+/* No double-tap zoom delay on her controls. */
+:is(.nova-choice, .nova-list-item, .nova-icon-button, .nova-pill) {
+  touch-action: manipulation;
+}
+
+/* The display NOVA is presenting lights up as if pointed at. */
+.hall-display[data-nova]::after {
+  opacity: 1;
+}
+
+.hall-display[data-nova] .hall-display-sign {
+  color: var(--color-gold-light);
+}
+
+@keyframes nova-panel-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem) scale(0.96);
+    transform: translateY(0.5rem) scale(0.97);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nova-bubble {
+  .nova-panel,
+  .nova-pill {
     animation: none;
+  }
+  .nova-progress > span {
+    transition: none;
   }
 }
 

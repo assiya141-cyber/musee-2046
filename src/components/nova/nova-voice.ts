@@ -1,6 +1,6 @@
 /**
- * NOVA's voice: the browser's own speech synthesis (Web Speech API), for a
- * fixed welcome only. No microphone, no recognition, nothing recorded.
+ * NOVA's voice: the browser's own speech synthesis (Web Speech API), reading
+ * what she shows in her panel. No microphone, no recognition, nothing recorded.
  * Independent of the ambient sound (Web Audio): neither one controls the other.
  */
 
@@ -71,7 +71,12 @@ const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
  * online voice can take a few seconds to start: it is fetched from the
  * network). Only a "not-allowed" error means the browser wants a click first.
  */
-function attempt(text: string, voice: SpeechSynthesisVoice, waitMs: number): Promise<VoiceOutcome | "late" | "failed"> {
+function attempt(
+  text: string,
+  voice: SpeechSynthesisVoice,
+  waitMs: number,
+  onEnd?: () => void,
+): Promise<VoiceOutcome | "late" | "failed"> {
   const synth = window.speechSynthesis;
   const u = new SpeechSynthesisUtterance(text);
   u.voice = voice;
@@ -94,12 +99,15 @@ function attempt(text: string, voice: SpeechSynthesisVoice, waitMs: number): Pro
     u.onend = () => {
       if (current === u) current = null;
       settle("spoken");
+      onEnd?.();
     };
     u.onerror = (e) => {
       if (current === u) current = null;
       if (e.error === "not-allowed") settle("blocked");
-      else if (e.error === "interrupted" || e.error === "canceled") settle("spoken");
-      else settle("failed");
+      else if (e.error === "interrupted" || e.error === "canceled") {
+        settle("spoken");
+        onEnd?.();
+      } else settle("failed");
     };
     const watchdog = window.setTimeout(() => settle(synth.speaking ? "spoken" : "late"), waitMs);
     // A paused engine (Chrome after a hidden tab) would never start: resume it first.
@@ -113,8 +121,9 @@ function attempt(text: string, voice: SpeechSynthesisVoice, waitMs: number): Pro
  * voice (usually an online one) does not start or fails, falls back to a
  * voice installed on the device. Resolves "blocked" when the browser wants
  * a click first (autoplay rules), "unsupported" when no voice can speak.
+ * `onEnd` is called once the reading is over (finished or stopped).
  */
-export async function speak(text: string, lang: string): Promise<VoiceOutcome> {
+export async function speak(text: string, lang: string, onEnd?: () => void): Promise<VoiceOutcome> {
   if (!voiceSupported()) return "unsupported";
   const synth = window.speechSynthesis;
   let ranked = rankVoices(await loadVoices(), lang);
@@ -129,7 +138,7 @@ export async function speak(text: string, lang: string): Promise<VoiceOutcome> {
   }
 
   const best = ranked[0];
-  const first = await attempt(text, best, best.localService ? 2500 : 8000);
+  const first = await attempt(text, best, best.localService ? 2500 : 8000, onEnd);
   if (first === "spoken" || first === "blocked") return first;
 
   // The online voice was too slow or failed: try a voice installed on the device.
@@ -138,7 +147,7 @@ export async function speak(text: string, lang: string): Promise<VoiceOutcome> {
   if (!local) return first === "late" ? "blocked" : "unsupported";
   synth.cancel();
   await sleep(80);
-  const second = await attempt(text, local, 2500);
+  const second = await attempt(text, local, 2500, onEnd);
   if (second === "spoken" || second === "blocked") return second;
   synth.cancel();
   return second === "late" ? "blocked" : "unsupported";
