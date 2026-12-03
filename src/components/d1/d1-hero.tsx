@@ -6,7 +6,7 @@ import { GlobeSlot } from "@/components/globe/globe-slot";
 import { ArrowIcon } from "@/components/icons";
 import { JourneyLink } from "@/components/journey/journey-link";
 import type { Locale } from "@/i18n/config";
-import type { Dictionary, HallId } from "@/i18n/types";
+import { hallIds, type Dictionary, type HallId } from "@/i18n/types";
 
 import { d1Text } from "./text";
 
@@ -47,8 +47,26 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <p className="mt-8">
             <Link href={`/${locale}/visite`} className="d1-btn-outline">
               {hero.tourCta}
+              <kbd aria-hidden className="d1-kbd">
+                G
+              </kbd>
             </Link>
           </p>
+          {/* Quick access: each hall in one click (and one Tab). */}
+          <nav aria-label={t.quick.label} className="mt-6">
+            <p aria-hidden className="d1-strong d1-steel">
+              {t.quick.label}
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {hallIds.map((id) => (
+                <li key={id}>
+                  <Link href={`/${locale}/salle/${id}`} className="d1-chip">
+                    {t.quick.halls[id]}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
         {/* The Earth, lit from one side, then the summary capsule. */}

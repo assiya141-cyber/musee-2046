@@ -390,13 +390,30 @@ html[data-intro] .d1 .intro {
   color: var(--d1-porcelain);
   text-shadow: none;
 }
-.d1 .intro-year[data-glitch] {
-  animation: d1-intro-glitch 0.18s steps(2) infinite;
+/* The trip's caption, over a bar that fills from 2046 to 2026. */
+.d1 .intro-trip {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
 }
-@keyframes d1-intro-glitch {
-  50% {
-    translate: -1px 0;
-    text-shadow: 2px 0 0 rgb(255 121 27 / 0.5);
+.d1 .intro-travel {
+  font-family: var(--d1-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--d1-steel);
+}
+.d1 .intro-bar {
+  display: block;
+  width: min(16rem, 60vw);
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--d1-graphite);
+  overflow: hidden;
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--d1-porcelain);
+    transform-origin: 0 0;
   }
 }
 .d1 .intro-text {
@@ -510,4 +527,183 @@ html[data-intro] .d1 .intro {
 }
 .d1-footer-bottom {
   border-top: 1px solid var(--d1-hairline);
+}
+[dir="rtl"] .d1 .intro-bar > span {
+  transform-origin: 100% 0;
+}
+
+/* Quick access to a hall: a small outline pill (DESIGN1 §6.4, 14px). */
+.d1-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-family: var(--d1-font);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  transition: box-shadow 0.2s var(--d1-ease-ui), background-color 0.2s var(--d1-ease-ui);
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+    background: rgb(245 245 247 / 0.06);
+  }
+}
+/* The key that starts the tour, shown on its button. */
+.d1-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  margin-inline-start: 0.25rem;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-family: var(--d1-font);
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+/* ── Header tools' panels (pop-up menus, DESIGN1 §5.1: glass on a veil) ── */
+
+.d1 .tool-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(22rem, calc(100vw - 24px));
+  max-height: calc(100svh - 7rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 28px;
+  color: var(--d1-porcelain);
+  background: rgb(29 29 31 / 0.94);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.35),
+    inset 0 -2px 6px rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+  font-family: var(--d1-font);
+  text-align: start;
+  white-space: normal;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .d1 .tool-panel {
+    background: var(--d1-ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+.d1 .tool-panel-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.24;
+}
+.d1 .tool-panel-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--d1-control);
+  color: var(--d1-porcelain);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.d1 .tool-panel-text {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.47;
+  color: rgb(245 245 247 / 0.78); /* ≥ 7:1 on #1d1d1f */
+}
+.d1 .tool-panel-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.d1 .tool-panel-small {
+  font-size: 0.8125rem;
+  color: rgb(245 245 247 / 0.78);
+  font-variant-numeric: tabular-nums;
+}
+.d1 .tool-panel-link {
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  color: var(--d1-link);
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.d1 .tool-panel-big {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.d1 .tool-meter {
+  flex: 1;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--d1-control);
+  overflow: hidden;
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--d1-orange);
+    transform-origin: 0 0;
+  }
+}
+[dir="rtl"] .d1 .tool-meter > span {
+  transform-origin: 100% 0;
+}
+/* A memory: orange dot and its title when restored, a grey "faded" otherwise. */
+.d1 .tool-memory {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: rgb(245 245 247 / 0.78);
+  &[data-back] {
+    color: var(--d1-porcelain);
+  }
+}
+.d1 .tool-memory-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  translate: 0 -1px;
+  [data-back] > & {
+    background: var(--d1-orange);
+    box-shadow: none;
+  }
+}
+/* Text size: three choices, the chosen one outlined in porcelain. */
+.d1 .tool-size {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.25rem;
+  min-height: 6rem;
+  padding: 0.75rem 0.25rem;
+  border-radius: 20px;
+  background: var(--d1-black);
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  &[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--d1-porcelain);
+  }
+}
+.d1 .tool-size-a {
+  font-weight: 600;
+  line-height: 1;
+}
+.d1 .header-tool-value {
+  margin-inline-start: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+/* The counter is a button now: it shows it on hover. */
+.d1 button.memory-count {
+  cursor: pointer;
 }

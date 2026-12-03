@@ -5,9 +5,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Dictionary } from "@/i18n/types";
 
 /**
- * The homepage's intro (reference/DESIGN.md §4.1): six seconds on the
- * abyss. A year counter races down from 2046 to 2026 with a light gold
- * glitch, then: « Vous revenez de 2046. Vos souvenirs s'effacent déjà… ».
+ * The homepage's intro (reference/DESIGN.md §4.1): five seconds on black.
+ * A year counter goes back from 2046 to 2026, captioned "Journey back:
+ * from 2046 to today" over a bar that fills on the way, so a year caught in
+ * between (2043) reads as a moment of the trip. Then: « Vous revenez de
+ * 2046. Vos souvenirs s'effacent déjà… ». Nothing flashes.
  *
  * It plays once per visitor, never with reduced motion, and never without
  * JavaScript: an inline script in the layout sets `html[data-intro]` before
@@ -19,9 +21,9 @@ import type { Dictionary } from "@/i18n/types";
 
 export const INTRO_KEY = "musee2046:intro";
 
-const RACE = 3200;
-const TEXT_AT = 3500;
-const END = 6000;
+const RACE = 2400;
+const TEXT_AT = 2600;
+const END = 5200;
 
 export function Intro({ t }: { t: Dictionary["intro"] }) {
   const [year, setYear] = useState(2046);
@@ -71,9 +73,15 @@ export function Intro({ t }: { t: Dictionary["intro"] }) {
 
   return (
     <div className="intro" role="region" aria-label={t.label} data-done={phase === "done" ? "" : undefined}>
-      <p aria-hidden className="intro-year" data-glitch={phase === "race" ? "" : undefined}>
+      <p aria-hidden className="intro-year">
         {year}
       </p>
+      <div aria-hidden className="intro-trip">
+        <p className="intro-travel">{t.travel}</p>
+        <span className="intro-bar">
+          <span style={{ transform: `scaleX(${(2046 - year) / 20})` }} />
+        </span>
+      </div>
       {phase !== "race" ? <p className="intro-text">{t.text}</p> : <p className="sr-only">{t.text}</p>}
       <button type="button" onClick={() => skip.current()} className="hall-corner intro-skip">
         {t.skip}

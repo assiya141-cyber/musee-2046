@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import type { HallId } from "@/i18n/types";
 
 /**
  * The DESIGN1 homepage's own sentences (the rest comes from the common
@@ -11,6 +12,8 @@ type D1Text = {
   summary: string;
   /** Label of the two memory cards floating near the Earth. */
   floatingLabel: string;
+  /** Straight to a hall, from the stage. */
+  quick: { label: string; halls: Record<HallId, string> };
   metrics: {
     heading: string;
     intro: string;
@@ -55,6 +58,10 @@ const fr = {
   trust: ["Gratuit", "Sans compte", "Utilisable au clavier", "Version accessible"],
   summary: "30 pièces · 5 salles · 2006 → 2046",
   floatingLabel: "Deux pièces du musée",
+  quick: {
+    label: "Aller directement à une salle",
+    halls: { ai: "IA", space: "Espace", medicine: "Médecine", environment: "Environnement", "future-inventions": "Inventions du futur" },
+  },
   metrics: {
     heading: "Le musée en chiffres",
     intro: "Vingt ans de réussites bien réelles, vingt ans de souvenirs rapportés du futur.",
@@ -114,6 +121,10 @@ const ar = {
   trust: ["مجاني", "بلا حساب", "يعمل بلوحة المفاتيح", "نسخة ميسّرة"],
   summary: "30 قطعة · 5 قاعات · من 2006 إلى 2046",
   floatingLabel: "قطعتان من المتحف",
+  quick: {
+    label: "اذهب مباشرة إلى قاعة",
+    halls: { ai: "الذكاء الاصطناعي", space: "الفضاء", medicine: "الطب", environment: "البيئة", "future-inventions": "اختراعات المستقبل" },
+  },
   metrics: {
     heading: "المتحف بالأرقام",
     intro: "عشرون عامًا من إنجازات حقيقية، وعشرون عامًا من ذكريات عدنا بها من المستقبل.",
@@ -173,6 +184,10 @@ const en = {
   trust: ["Free", "No account", "Works with a keyboard", "Accessible version"],
   summary: "30 pieces · 5 halls · 2006 → 2046",
   floatingLabel: "Two pieces from the museum",
+  quick: {
+    label: "Go straight to a hall",
+    halls: { ai: "AI", space: "Space", medicine: "Medicine", environment: "Environment", "future-inventions": "Future inventions" },
+  },
   metrics: {
     heading: "The museum in numbers",
     intro: "Twenty years of very real achievements, twenty years of memories brought back from the future.",

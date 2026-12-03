@@ -139,6 +139,7 @@ const en = {
     label: "Introduction",
     text: "You are back from 2046. Your memories are already fading…",
     skip: "Skip",
+    travel: "Journey back: from 2046 to today, 2026",
   },
   timeline: {
     label: "Year",

@@ -2017,3 +2017,17 @@ body:has(.tour-controls) .piece-card {
 .timeline-handle {
   background: var(--porcelain) !important;
 }
+
+/* prefers-reduced-motion (DESIGN1 §7): everything that still moves after the
+   rules above is cut to an instant change; scrolling jumps. The 3D scenes
+   read the same preference themselves (no camera flight, no turning). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

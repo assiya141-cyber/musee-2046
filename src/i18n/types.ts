@@ -130,6 +130,8 @@ export type Dictionary = {
     label: string;
     text: string;
     skip: string;
+    /** Under the year: where the year counter is going (2046 → 2026). */
+    travel: string;
   };
   /** The year slider 2006 → 2046 at the foot of the 3D halls (reference/DESIGN.md §5). */
   timeline: {

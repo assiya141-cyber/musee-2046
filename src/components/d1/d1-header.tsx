@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { HeaderTools } from "@/components/header-tools";
+import { toolsText } from "@/components/header-tools-text";
+import { memoryIndex } from "@/components/memories/memory-index";
 import { TempleIcon } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
@@ -82,7 +84,13 @@ export function D1Bars({
           <p lang="en" className="d1-card-title hidden shrink-0 whitespace-nowrap !text-[1.3125rem] lg:block">
             Museum 2046
           </p>
-          <HeaderTools locale={locale} t={tools} className="-my-1 ms-auto overflow-x-auto py-1" />
+          <HeaderTools
+            locale={locale}
+            t={tools}
+            memories={memoryIndex(locale)}
+            text={toolsText(locale)}
+            className="-my-1 ms-auto overflow-x-auto py-1"
+          />
         </div>
       </div>
     </>
