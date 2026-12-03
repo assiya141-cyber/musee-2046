@@ -1,5 +1,6 @@
 import { D1Bars } from "@/components/d1/d1-header";
 import type { Locale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/get-dictionary";
 import type { Dictionary } from "@/i18n/types";
 
 import { HeaderSpacer } from "./header-spacer";
@@ -11,8 +12,11 @@ import { HeaderSpacer } from "./header-spacer";
  * sur la page en cours), puis les outils communs (souvenirs, visite guidée, A+…).
  * Elles sont posées au-dessus de la page ; HeaderSpacer leur garde exactement leur place
  * (hauteur mesurée), pour que le contenu commence toujours dessous.
+ *
+ * `tools` est facultatif : sans lui, les textes des outils viennent du dictionnaire commun
+ * (la page Construire l'avenir, gérée par une autre membre, ne le passe pas).
  */
-export function PageHeader({
+export async function PageHeader({
   locale,
   path,
   labels,
@@ -29,9 +33,10 @@ export function PageHeader({
     collections: string;
     current: string;
   };
-  tools: Dictionary["header"]["tools"];
+  tools?: Dictionary["header"]["tools"];
 }) {
   const home = `/${locale}`;
+  const toolTexts = tools ?? (await getDictionary(locale)).header.tools;
   return (
     <>
       <D1Bars
@@ -41,7 +46,7 @@ export function PageHeader({
         homeLabel={labels.homeLabel}
         navLabel={labels.navLabel}
         languageLabel={labels.languageLabel}
-        tools={tools}
+        tools={toolTexts}
         items={[
           { href: home, label: labels.home },
           { href: `${home}/collections`, label: labels.collections },

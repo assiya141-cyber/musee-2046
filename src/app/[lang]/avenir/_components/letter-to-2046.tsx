@@ -54,27 +54,27 @@ export function LetterTo2046({ t, intlLocale, max }: { t: LetterTexts; intlLocal
   };
 
   const fieldClass =
-    "type-body mt-2 w-full rounded-xl border border-graphite bg-gallery-black/60 px-4 py-3 text-porcelain transition-colors hover:border-steel focus-visible:border-sky-link aria-[invalid=true]:border-porcelain";
+    "type-body mt-2 w-full rounded-xl border border-gold/45 bg-abyss/60 px-4 py-3 text-ivory transition-colors hover:border-gold/70 focus-visible:border-gold-light aria-[invalid=true]:border-gold-light";
 
   return (
     <>
       <form onSubmit={(e) => e.preventDefault()} className="print:hidden" noValidate>
-        <div className="bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] rounded-[28px] p-[clamp(1.25rem,2.5vw,2.25rem)]">
-          <p className="type-eyebrow text-porcelain">{t.promptsLabel}</p>
-          <ul className="type-body mt-4 grid gap-2 text-steel">
+        <div className="glass-panel rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)]">
+          <p className="type-eyebrow text-gold">{t.promptsLabel}</p>
+          <ul className="type-body mt-4 grid gap-2 text-ivory-dim">
             {t.prompts.map((p) => (
               <li key={p} className="flex gap-3">
-                <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-steel" />
+                <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-gold" />
                 {p}
               </li>
             ))}
           </ul>
 
           <div className="mt-8">
-            <label htmlFor={ids.idea} className="type-tagline text-porcelain">
+            <label htmlFor={ids.idea} className="type-tagline text-ivory">
               {t.ideaLabel}
             </label>
-            <p id={ids.hint} className="type-small mt-1 text-steel">
+            <p id={ids.hint} className="type-small mt-1 text-muted">
               {t.ideaHint}
             </p>
             <textarea
@@ -95,20 +95,20 @@ export function LetterTo2046({ t, intlLocale, max }: { t: LetterTexts; intlLocal
               className={`${fieldClass} min-h-40 resize-y`}
             />
             <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1">
-              <p id={ids.error} aria-live="polite" className="type-small font-semibold text-porcelain">
+              <p id={ids.error} aria-live="polite" className="type-small font-semibold text-gold-light">
                 {error ? t.emptyError : ""}
               </p>
-              <p id={ids.count} className="type-small ms-auto text-steel">
+              <p id={ids.count} className="type-small ms-auto text-muted">
                 {t.counter.replace("{count}", String(idea.length)).replace("{max}", String(max))}
               </p>
             </div>
           </div>
 
           <div className="mt-6 max-w-[28rem]">
-            <label htmlFor={ids.sig} className="type-ui text-porcelain">
+            <label htmlFor={ids.sig} className="type-ui text-ivory">
               {t.signatureLabel}
             </label>
-            <p id={ids.sigHint} className="type-small mt-1 text-steel">
+            <p id={ids.sigHint} className="type-small mt-1 text-muted">
               {t.signatureHint}
             </p>
             <input
@@ -132,15 +132,15 @@ export function LetterTo2046({ t, intlLocale, max }: { t: LetterTexts; intlLocal
             <button
               type="button"
               onClick={print}
-              className="type-ui rounded-full border border-graphite px-5 py-2.5 text-porcelain transition-colors hover:border-porcelain hover:text-porcelain"
+              className="type-ui rounded-full border border-gold/55 px-5 py-2.5 text-ivory transition-colors hover:border-gold-light hover:text-gold-light"
             >
               {t.print}
             </button>
           </div>
-          <p aria-live="polite" className="type-small mt-4 text-porcelain">
+          <p aria-live="polite" className="type-small mt-4 text-gold-light">
             {status}
           </p>
-          <p className="type-small mt-4 text-steel">{t.privacy}</p>
+          <p className="type-small mt-4 text-muted">{t.privacy}</p>
         </div>
       </form>
 
