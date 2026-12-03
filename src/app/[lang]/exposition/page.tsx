@@ -99,6 +99,7 @@ export default async function ExpositionPage() {
     const participants = t.timeline.participants(number.format(editions[year].participants));
     return {
       year,
+      count: editions[year].participants,
       edition: <EditionLabel n={n} t={t.timeline.edition} />,
       body: editionBody(year),
       participants,
@@ -188,6 +189,7 @@ export default async function ExpositionPage() {
           }}
           years={tunnelYears}
           portal={{ title: t.tonight.title, text: t.tonight.text, cta: t.outro.avenir, href: `${home}/avenir` }}
+          rtl={locale === "ar"}
           t={t.tunnel}
         />
 

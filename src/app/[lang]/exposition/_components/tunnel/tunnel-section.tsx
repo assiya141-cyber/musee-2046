@@ -1,17 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { useReducedMotion } from "@/app/[lang]/collection-insolite/_components/cabinet/scene-boundary";
+import { SceneBoundary, useOnClient, useReducedMotion } from "@/app/[lang]/collection-insolite/_components/cabinet/scene-boundary";
 import { ArrowIcon, MouseIcon } from "@/components/icons";
 
 import type { ExpoTexts } from "../../i18n/types";
-import { indexAt, PORTAL, stopS, TRACK_SVH } from "./layout";
+import { columnOf, indexAt, PORTAL, stopS, TRACK_SVH } from "./layout";
+import type { TunnelBridge } from "./tunnel-scene";
+
+/** three.js n'est chargé que dans le navigateur, après le texte. */
+const TunnelCanvas = dynamic(() => import("./tunnel-canvas").then((m) => m.TunnelCanvas), { ssr: false });
 
 /** Ce que la carte affiche d'une édition (préparé par la page, côté serveur). */
 export type TunnelYear = {
   year: number;
+  /** Nombre de participants : la hauteur de la colonne. */
+  count: number;
   /** « 14e édition » (avec exposant), pour l'affichage. */
   edition: ReactNode;
   /** Le résumé du thème, ou le slogan officiel (2007, 2008). */
@@ -45,19 +52,32 @@ export function TunnelSection({
   hero,
   years,
   portal,
+  rtl,
   t,
 }: {
   hero: { eyebrow: string; title: string; intro: string; banner: ReactNode };
   years: TunnelYear[];
   portal: { title: string; text: string; cta: string; href: string };
+  /** Arabe : les colonnes commencent à droite. */
+  rtl: boolean;
   t: ExpoTexts["tunnel"];
 }) {
   const still = useReducedMotion();
+  const onClient = useOnClient();
+  const [failed, setFailed] = useState(false);
+  /** Partagé avec la scène : où en est le visiteur (lu à chaque image, sans nouveau rendu). */
+  const bridge = useRef<TunnelBridge>({ s: 0 });
+  /** Hauteur de chaque colonne (échelle linéaire depuis zéro ; la plus haute = le maximum). */
+  const heights = useMemo(() => {
+    const max = Math.max(...years.map((y) => y.count));
+    return years.map((y, i) => columnOf(i, y.count, max, rtl).h);
+  }, [years, rtl]);
   // -1 : l'entrée ; 0–18 : une année ; 19 : le portail 2026.
   const [index, setIndex] = useState(-1);
   const [announce, setAnnounce] = useState("");
   const track = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   /** Où en est le visiteur sur la piste (0 → 1). */
   const progress = () => {
@@ -70,7 +90,14 @@ export function TunnelSection({
   // Avec mouvement : c'est le défilement qui choisit l'année.
   useEffect(() => {
     if (still) return;
-    const onScroll = () => setIndex(indexAt(progress()));
+    const onScroll = () => {
+      const s = progress();
+      bridge.current.s = s;
+      setIndex(indexAt(s));
+      // Tant que l'écran n'est pas collé en haut (sous l'en-tête du site), les boutons remontent d'autant.
+      const el = stage.current;
+      if (el) el.style.setProperty("--lift", `${Math.max(0, el.getBoundingClientRect().top)}px`);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
@@ -95,6 +122,17 @@ export function TunnelSection({
     window.scrollTo({ top: top + stopS(i) * run, behavior: "smooth" });
   };
 
+  // La scène ne se dessine que lorsqu'elle est à l'écran.
+  const frame = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [failed]);
+
   const current = index >= 0 && index < PORTAL ? years[index] : null;
 
   return (
@@ -102,7 +140,8 @@ export function TunnelSection({
       <div ref={track} className="relative motion-safe:h-(--track)" style={{ ["--track" as string]: `${TRACK_SVH}svh` }}>
         {/* L'entrée : le titre et l'introduction (avec mouvement, ils partent avec le premier écran). */}
         <div className="wrap pointer-events-none relative z-10 motion-safe:absolute motion-safe:inset-x-0 motion-safe:top-0 motion-safe:flex motion-safe:h-svh motion-safe:flex-col motion-safe:justify-center motion-safe:pb-[clamp(5rem,14svh,9rem)]">
-          <div className="pointer-events-auto max-w-[36rem] pt-[clamp(2rem,5vw,4rem)] motion-safe:pt-0">
+          {/* Sur petit écran, le texte passe devant le couloir : un fond sombre le garde lisible. */}
+          <div className="pointer-events-auto max-w-[36rem] pt-[clamp(2rem,5vw,4rem)] motion-safe:pt-0 max-lg:motion-safe:-mx-3 max-lg:motion-safe:rounded-[1.25rem] max-lg:motion-safe:bg-night/80 max-lg:motion-safe:p-3">
             <p className="type-eyebrow text-gold">{hero.eyebrow}</p>
             <h1 id="page-titre" className="type-section mt-5 text-balance text-ivory-sheen">
               {hero.title}
@@ -122,8 +161,22 @@ export function TunnelSection({
         </div>
 
         {/* L'écran du tunnel : la scène, la carte de l'année, les boutons. */}
-        <div className="relative h-[clamp(28rem,85svh,46rem)] overflow-hidden motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
-          <div className="wrap pointer-events-none relative flex h-full flex-col pb-[clamp(0.75rem,2svh,1.5rem)]">
+        <div ref={stage} className="relative h-[clamp(28rem,85svh,46rem)] overflow-hidden motion-safe:sticky motion-safe:top-0 motion-safe:h-svh">
+          {!failed && (
+            <div
+              ref={frame}
+              role="img"
+              aria-label={t.sceneLabel}
+              className="absolute inset-0 motion-reduce:[mask-image:linear-gradient(to_bottom,black_75%,transparent)]"
+            >
+              {onClient && (
+                <SceneBoundary onFail={() => setFailed(true)}>
+                  <TunnelCanvas active={onScreen} still={still} bridge={bridge} heights={heights} index={index} rtl={rtl} />
+                </SceneBoundary>
+              )}
+            </div>
+          )}
+          <div className="wrap pointer-events-none relative flex h-full flex-col pb-[calc(clamp(0.75rem,2svh,1.5rem)+var(--lift,0px))]">
             {/* La carte de l'année, côté fin de lecture. */}
             <div className="flex flex-1 items-end justify-end py-4 lg:items-center">
               {current && (
