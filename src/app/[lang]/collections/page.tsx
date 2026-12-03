@@ -12,7 +12,7 @@ import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds } from "@/i18n/types";
 
-import { hallPath } from "./_salle/slugs";
+import { hallHref } from "../salle/hall-data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -31,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * "Explore the Museum": the 2046 hall (ph.png), the destination of the
  * journey from the homepage. One screen: the hall in 3D, seen in first
  * person, with the five exhibition displays in its curved wall; the visitor
- * looks around by dragging, and walks into a hall's room by choosing it
- * (/[lang]/collections/<hall>). The title
+ * looks around by dragging, and walks into a hall by choosing it: its
+ * corridor of pieces (/[lang]/salle/<id>, via hallHref). The title
  * is inscribed above the middle display and each display is a link to its
  * hall (MuseumRoom lays them onto the 3D architecture). NOVA, the guide,
  * stands beside the visitor in a lower corner (NovaRobot). Two small
@@ -62,7 +62,7 @@ export default async function CollectionsPage() {
           title={t.title}
           description={`${t.subtitle} ${t.intro.join(" ")}`}
           hallsLabel={t.cardsLabel}
-          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}${hallPath(id)}` }))}
+          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: hallHref(locale, id) }))}
           lookHint={t.lookHint}
           recenter={t.recenter}
           finale={t.finale}

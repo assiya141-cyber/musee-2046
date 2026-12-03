@@ -41,6 +41,7 @@ const fr = {
     howNoLens: "Ouvrez une archive et choisissez « Voir en 2046 ».",
     keyboard: "Au clavier : Tab va d’une pièce à l’autre, Entrée ouvre sa fiche.",
     simple: "Version accessible",
+    texts: "Lire les expositions de la salle, en texte",
   },
   exit: {
     eyebrow: "Fin de la salle",

@@ -45,6 +45,8 @@ export type SalleText = {
     howNoLens: string;
     keyboard: string;
     simple: string;
+    /** Link to the hall's written exhibitions (AI and medicine). */
+    texts: string;
   };
   /** At the far end of the hall, in 2046. */
   exit: {

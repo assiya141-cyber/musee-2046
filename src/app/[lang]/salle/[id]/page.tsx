@@ -8,7 +8,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds, type Dictionary, type HallId } from "@/i18n/types";
 
-import { hallHref, hallPieces, hasPieces, pieceHallOf } from "../hall-data";
+import { hallHref, hallPieces, hasPieces, pieceHallOf, textsHref } from "../hall-data";
 import { salleText } from "../i18n";
 
 /** The five halls, prerendered in every language. */
@@ -86,6 +86,7 @@ export default async function SallePage({ params }: PageProps<"/[lang]/salle/[id
           t={t}
           eras={{ today: dict.timeline.today }}
           backHref={`${home}/collections`}
+          textsHref={textsHref(locale, id)}
           otherHalls={hallIds.filter((h) => h !== id).map((h) => ({ id: h, title: dict.halls.items[h].title, href: hallHref(locale, h) }))}
           rank={{ n: hallIds.indexOf(id) + 1, total: hallIds.length }}
           next={nextHall(id, locale, dict)}

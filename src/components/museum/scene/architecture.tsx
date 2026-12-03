@@ -269,7 +269,7 @@ function Balconies() {
       <mesh geometry={geo.metal} material={m.champagne} />
       <mesh geometry={geo.lines} material={m.warmLight} />
       <mesh geometry={geo.plaque}>
-        <meshStandardMaterial color="#04060c" metalness={0.6} roughness={0.15} side={THREE.BackSide} />
+        <meshStandardMaterial color="#050505" metalness={0.6} roughness={0.15} side={THREE.BackSide} />
       </mesh>
       <mesh geometry={geo.rails} material={m.glass} renderOrder={2} />
     </group>
@@ -321,7 +321,7 @@ function Dome() {
   return (
     <group>
       <mesh geometry={glass} renderOrder={1}>
-        <meshBasicMaterial color="#9fb8ff" transparent opacity={0.035} side={THREE.BackSide} depthWrite={false} />
+        <meshBasicMaterial color="#f5f5f7" transparent opacity={0.03} side={THREE.BackSide} depthWrite={false} />
       </mesh>
       <mesh geometry={ribs} material={m.steel} />
     </group>

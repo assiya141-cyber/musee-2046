@@ -17,7 +17,7 @@ import { DEG, light, materials, seeded } from "./common";
 
 /* ── Floor ────────────────────────────────────────────────────────────── */
 
-/** Dark blue-black marble with fine pale veins, drawn once on a canvas. */
+/** Black marble with fine pale veins (DESIGN1: Gallery Black), drawn once on a canvas. */
 function marble() {
   const size = 1024;
   const canvas = document.createElement("canvas");
@@ -25,7 +25,7 @@ function marble() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const random = seeded(12);
-  ctx.fillStyle = "#0e1424";
+  ctx.fillStyle = "#0a0a0a";
   ctx.fillRect(0, 0, size, size);
   // Soft clouds of lighter stone.
   for (let i = 0; i < 70; i++) {
@@ -33,8 +33,8 @@ function marble() {
     const y = random() * size;
     const r = 60 + random() * 220;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(60, 70, 95, ${0.05 + random() * 0.08})`);
-    g.addColorStop(1, "rgba(60, 70, 95, 0)");
+    g.addColorStop(0, `rgba(80, 80, 84, ${0.05 + random() * 0.08})`);
+    g.addColorStop(1, "rgba(80, 80, 84, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
@@ -101,14 +101,14 @@ export function Floor({ reflect }: { reflect: boolean }) {
             roughness={0.22}
             metalness={0.55}
             depthScale={0}
-            color="#3a4c78"
+            color="#2a2a2e"
           />
         ) : (
-          <meshStandardMaterial map={map ?? undefined} color="#3a4c78" metalness={0.55} roughness={0.22} />
+          <meshStandardMaterial map={map ?? undefined} color="#2a2a2e" metalness={0.55} roughness={0.22} />
         )}
       </mesh>
       <mesh geometry={inlays}>
-        <meshStandardMaterial color="#d8b77a" metalness={1} roughness={0.25} emissive="#5a4220" />
+        <meshStandardMaterial color="#c99a5b" metalness={1} roughness={0.3} emissive="#3a2a14" />
       </mesh>
     </group>
   );

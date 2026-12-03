@@ -44,9 +44,9 @@ const TINT: Record<HallId, string> = {
 };
 
 const room = {
-  wall: new THREE.MeshStandardMaterial({ color: "#121a2b", metalness: 0.3, roughness: 0.6 }),
-  floor: new THREE.MeshStandardMaterial({ color: "#0b111e", metalness: 0.5, roughness: 0.2 }),
-  front: new THREE.MeshBasicMaterial({ color: "#05070c" }),
+  wall: new THREE.MeshStandardMaterial({ color: "#111111", metalness: 0.3, roughness: 0.6 }),
+  floor: new THREE.MeshStandardMaterial({ color: "#0a0a0a", metalness: 0.5, roughness: 0.2 }),
+  front: new THREE.MeshBasicMaterial({ color: "#050505" }),
   glassCase: new THREE.MeshStandardMaterial({ color: "#cfe2ff", metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false }),
   white: new THREE.MeshStandardMaterial({ color: "#dfe4ee", metalness: 0.6, roughness: 0.3 }),
 };

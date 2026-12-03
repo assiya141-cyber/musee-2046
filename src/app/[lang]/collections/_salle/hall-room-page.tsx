@@ -14,8 +14,8 @@ import { iaContent } from "../ia/i18n";
 import { medecineContent } from "../medecine/i18n";
 import { hallPath } from "./slugs";
 
-/** What each hall has to read, in this language (approved texts only). */
-function hallText(id: HallId, locale: Locale): HallText {
+/** What each hall has to read, in this language (approved texts only). Also used by /salle/<id>/textes. */
+export function hallText(id: HallId, locale: Locale): HallText {
   if (id === "ai") {
     const data = iaContent[locale];
     return data ? { kind: "document", data } : { kind: "pending" };
