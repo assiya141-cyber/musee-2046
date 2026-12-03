@@ -100,10 +100,8 @@ const en = {
     },
   },
   cabinet: {
-    heading: "Step into the cabinet",
-    intro:
-      "Seven display cases, seven objects shaped like memories: each one recalls a true story. Move closer to the one that intrigues you.",
-    hint: "Drag with the mouse or your finger to walk around the cases. Choose an object, in the scene or with the buttons, to move closer to it.",
+    heading: "Step up to a display case",
+    hint: "Drag with the mouse or your finger to walk around the cases. Choose an object, in the scene or with the buttons below, to move closer to it.",
     sceneLabel:
       "A dark room where seven glass display cases stand in a circle on golden pedestals, each lit by a spotlight. Each case holds an object that recalls a label from the collection.",
     listLabel: "The seven display cases",

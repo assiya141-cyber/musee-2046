@@ -56,8 +56,8 @@ export type InsoliteTexts = {
   items: Record<ItemId, ItemTexts>;
   /** Le cabinet des curiosités en 3D, au-dessus des cartels. */
   cabinet: {
+    /** Titre de la zone sous la scène (boutons et petit cartel). */
     heading: string;
-    intro: string;
     /** Comment manipuler la scène (souris, doigt, boutons). */
     hint: string;
     /** Texte alternatif de toute la scène 3D. */

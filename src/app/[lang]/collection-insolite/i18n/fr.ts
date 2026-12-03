@@ -100,10 +100,8 @@ const fr = {
     },
   },
   cabinet: {
-    heading: "Entrez dans le cabinet",
-    intro:
-      "Sept vitrines, sept objets façonnés comme des souvenirs : chacun évoque une histoire vraie. Approchez-vous de celui qui vous intrigue.",
-    hint: "Faites glisser la souris ou le doigt pour tourner autour des vitrines. Choisissez un objet, dans la scène ou avec les boutons, pour vous en approcher.",
+    heading: "Approchez-vous d’une vitrine",
+    hint: "Faites glisser la souris ou le doigt pour tourner autour des vitrines. Choisissez un objet, dans la scène ou avec les boutons ci-dessous, pour vous en approcher.",
     sceneLabel:
       "Une pièce sombre où sept vitrines en verre sont posées en cercle sur des socles dorés, chacune éclairée par un projecteur. Chaque vitrine abrite un objet qui évoque un cartel de la collection.",
     listLabel: "Les sept vitrines",

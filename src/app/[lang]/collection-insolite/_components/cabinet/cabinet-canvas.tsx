@@ -4,7 +4,6 @@ import { Canvas } from "@react-three/fiber";
 import type { ComponentProps } from "react";
 
 import { CabinetScene } from "./cabinet-scene";
-import { OVERVIEW } from "./layout";
 
 /**
  * La toile WebGL du cabinet, chargée à part (three.js est lourd) : le texte
@@ -20,7 +19,7 @@ export function CabinetCanvas({ active, still, ...scene }: ComponentProps<typeof
       aria-hidden
       frameloop={!active ? "never" : still ? "demand" : "always"}
       dpr={[1, 1.5]}
-      camera={{ fov: 45, near: 0.1, far: 60, position: OVERVIEW.position }}
+      camera={{ fov: 42, near: 0.1, far: 90, position: [0, 6, 14] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.domElement.dataset.ready = "";
