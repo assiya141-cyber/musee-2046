@@ -56,18 +56,18 @@ type D1Text = {
 
 const fr = {
   trust: ["Gratuit", "Sans compte", "Utilisable au clavier", "Version accessible"],
-  summary: "30 pièces · 5 salles · 2006 → 2046",
+  summary: "30 pièces · 6 salles · 2006 → 2046",
   floatingLabel: "Deux pièces du musée",
   quick: {
     label: "Aller directement à une salle",
-    halls: { ai: "IA", space: "Espace", medicine: "Médecine", environment: "Environnement", "future-inventions": "Inventions du futur" },
+    halls: { ai: "IA", space: "Espace", medicine: "Médecine", environment: "Environnement", "future-inventions": "Inventions du futur", humanity: "Humanité et société" },
   },
   metrics: {
     heading: "Le musée en chiffres",
     intro: "Vingt ans de réussites bien réelles, vingt ans de souvenirs rapportés du futur.",
     items: [
       { value: "30", label: "pièces exposées, réelles et imaginées" },
-      { value: "5", label: "salles thématiques" },
+      { value: "6", label: "salles thématiques" },
       { value: "40", label: "ans d’inventions, de 2006 à 2046" },
       { value: "15", label: "souvenirs du futur à restaurer", future: true },
     ],
@@ -119,18 +119,18 @@ const fr = {
 
 const ar = {
   trust: ["مجاني", "بلا حساب", "يعمل بلوحة المفاتيح", "نسخة ميسّرة"],
-  summary: "30 قطعة · 5 قاعات · من 2006 إلى 2046",
+  summary: "30 قطعة · 6 قاعات · من 2006 إلى 2046",
   floatingLabel: "قطعتان من المتحف",
   quick: {
     label: "اذهب مباشرة إلى قاعة",
-    halls: { ai: "الذكاء الاصطناعي", space: "الفضاء", medicine: "الطب", environment: "البيئة", "future-inventions": "اختراعات المستقبل" },
+    halls: { ai: "الذكاء الاصطناعي", space: "الفضاء", medicine: "الطب", environment: "البيئة", "future-inventions": "اختراعات المستقبل", humanity: "الإنسانية والمجتمع" },
   },
   metrics: {
     heading: "المتحف بالأرقام",
     intro: "عشرون عامًا من إنجازات حقيقية، وعشرون عامًا من ذكريات عدنا بها من المستقبل.",
     items: [
       { value: "30", label: "قطعة معروضة، حقيقية ومتخيَّلة" },
-      { value: "5", label: "قاعات موضوعية" },
+      { value: "6", label: "قاعات موضوعية" },
       { value: "40", label: "عامًا من الاختراعات، من 2006 إلى 2046" },
       { value: "15", label: "ذكرى من المستقبل تنتظر الاستعادة", future: true },
     ],
@@ -182,18 +182,18 @@ const ar = {
 
 const en = {
   trust: ["Free", "No account", "Works with a keyboard", "Accessible version"],
-  summary: "30 pieces · 5 halls · 2006 → 2046",
+  summary: "30 pieces · 6 halls · 2006 → 2046",
   floatingLabel: "Two pieces from the museum",
   quick: {
     label: "Go straight to a hall",
-    halls: { ai: "AI", space: "Space", medicine: "Medicine", environment: "Environment", "future-inventions": "Future inventions" },
+    halls: { ai: "AI", space: "Space", medicine: "Medicine", environment: "Environment", "future-inventions": "Future inventions", humanity: "Humanity & society" },
   },
   metrics: {
     heading: "The museum in numbers",
     intro: "Twenty years of very real achievements, twenty years of memories brought back from the future.",
     items: [
       { value: "30", label: "pieces on show, real and imagined" },
-      { value: "5", label: "themed halls" },
+      { value: "6", label: "themed halls" },
       { value: "40", label: "years of inventions, from 2006 to 2046" },
       { value: "15", label: "memories of the future to restore", future: true },
     ],

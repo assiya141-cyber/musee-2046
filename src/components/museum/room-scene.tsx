@@ -2,103 +2,38 @@
 
 import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
-import { bays, EYE, landingCircle, roomCamera, skyStarDirection } from "./room-frame";
-import { easeCamera } from "../hall/ease";
-import { finishFlight, flightEnd, publishPose, roomFlight, roomTarget, setRoomKick } from "./room-camera";
+import { bays, landingCircle, roomCamera, skyStarDirection } from "./room-frame";
 import { markFrame } from "./room-progress";
 import { Architecture } from "./scene/architecture";
 import { seeded } from "./scene/common";
 import { EraDriver } from "./scene/era-driver";
 import { Glow } from "./scene/effects";
 import { Exhibits } from "./scene/exhibits";
-import { Floor, Plants, Pools, Visitors } from "./scene/floor-people";
+import { Floor, Pools, Visitors } from "./scene/floor-people";
+import { Steles } from "./scene/steles";
 import { City, Sky, Traffic } from "./scene/sky-city";
 
 /**
  * The 2046 hall (ph.png), built in code: a round hall under a glass dome.
- * Facing the visitor, a wide curved wall holds the five exhibition
+ * Facing the visitor, a wide curved wall holds the six exhibition
  * displays, each a framed opening onto a lit room. Above, the balconies,
  * the dome's steel ribs, and through the glass a night city of tall towers.
  * A polished marble floor mirrors it all.
  *
- * Stage A: static. A fixed first-person view, no motion; the canvas renders
- * on demand only.
+ * Nothing in it moves: the visitor only looks around (the camera is set by
+ * room-runtime, from the page). The canvas draws on demand only.
  */
 
 export type RoomQuality = { glow: boolean; reflect: boolean };
-
-/**
- * The visitor's eye (room-camera.ts): at rest, the fixed first-person view
- * of the hall; it leans towards a display the visitor points at, and flies
- * through one to enter its hall. It asks for frames only while it moves.
- */
-function CameraRig() {
-  const get = useThree((s) => s.get);
-  const width = useThree((s) => s.size.width);
-  const height = useThree((s) => s.size.height);
-  const invalidate = useThree((s) => s.invalidate);
-  const now = useRef({ yaw: 0, forward: 0 });
-
-  useEffect(() => {
-    setRoomKick(invalidate);
-    return () => setRoomKick(() => {});
-  }, [invalidate]);
-  // A new size: draw the view again.
-  useLayoutEffect(() => invalidate(), [width, height, invalidate]);
-
-  useFrame((_, dt) => {
-    const { camera } = get();
-    if (!(camera instanceof THREE.PerspectiveCamera)) return;
-    const view = roomCamera(width, height);
-    if (camera.fov !== view.fov) {
-      camera.fov = view.fov;
-      camera.near = 0.1;
-      camera.far = 4000;
-      camera.updateProjectionMatrix();
-    }
-    camera.rotation.order = "YXZ";
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const flight = roomFlight();
-    if (flight) {
-      const k = Math.min(1, (performance.now() - flight.start) / FLY_MS);
-      const e = easeCamera(k);
-      const end = flightEnd(flight.bay, EYE);
-      const from = now.current;
-      camera.position.set(end.x * e, EYE, view.z - from.forward + (end.z - (view.z - from.forward)) * e);
-      camera.rotation.set(view.pitch * (1 - e), from.yaw + (end.yaw - from.yaw) * e, 0);
-      publishPose({ yaw: from.yaw, forward: from.forward, fly: e });
-      if (k >= 1) finishFlight();
-      else invalidate();
-      return;
-    }
-    // The lean: eased (about .4s), none with reduced motion.
-    const target = reduced ? { yaw: 0, forward: 0 } : roomTarget();
-    const c = now.current;
-    const k = 1 - Math.exp(-Math.min(dt, 0.1) * 9);
-    c.yaw += (target.yaw - c.yaw) * k;
-    c.forward += (target.forward - c.forward) * k;
-    if (Math.abs(target.yaw - c.yaw) < 1e-4 && Math.abs(target.forward - c.forward) < 1e-3) {
-      c.yaw = target.yaw;
-      c.forward = target.forward;
-    } else invalidate();
-    camera.position.set(0, EYE, view.z - c.forward);
-    camera.rotation.set(view.pitch, c.yaw, 0);
-    publishPose({ yaw: c.yaw, forward: c.forward, fly: null });
-  });
-  return null;
-}
-
-const FLY_MS = 1200;
 
 /** Tells the loading screen when a complete picture of the hall has been drawn. */
 function FrameReporter() {
   useFrame(() => markFrame());
   return null;
 }
-
 /** The sky, with the Earth's point of light exactly where the journey leaves it. */
 function NightSky() {
   const width = useThree((s) => s.size.width);
@@ -191,7 +126,6 @@ export function RoomScene({ rtl, quality, finale = false }: { rtl: boolean; qual
   const list = useMemo(() => bays(rtl), [rtl]);
   return (
     <>
-      <CameraRig />
       <FrameReporter />
       {/* The finale holds the sky at full Aurore. */}
       <EraDriver override={finale ? 2046 : null} />
@@ -206,9 +140,9 @@ export function RoomScene({ rtl, quality, finale = false }: { rtl: boolean; qual
       <Traffic />
       <Architecture list={list} />
       <Exhibits list={list} />
+      <Steles list={list} rtl={rtl} />
       <Floor reflect={quality.reflect} />
       <Pools list={list} />
-      <Plants list={list} />
       <Visitors />
       {finale && !reduced ? <GoldRain /> : null}
       {quality.glow ? <Glow /> : null}

@@ -3,7 +3,7 @@ import { hallIds, type Dictionary } from "@/i18n/types";
 import { HallVisual } from "./hall-visuals";
 
 /**
- * The five halls, one after the other: the targets of the hero cards and
+ * The six halls, one after the other: the targets of the hero cards and
  * of the "Collections" menu. Hall numbers stay in Western digits.
  */
 export function HallsSection({ t }: { t: Dictionary["halls"] }) {

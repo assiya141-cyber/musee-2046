@@ -5,14 +5,14 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-import { FASCIA, WALL_R, type Bay } from "../room-frame";
+import { WALL_R, type Bay } from "../room-frame";
 import { DEG, light, materials, seeded } from "./common";
 
 /**
- * The hall's floor, its plants and its visitors (ph.png): wide polished
- * dark marble that mirrors the lit displays, with gold inlaid rings; planted
- * beds on the first balcony and two trees at the far corners; and a few
- * visitors, life-size silhouettes, standing or walking at the displays.
+ * The hall's floor and its visitors (ph.png): wide polished dark marble
+ * that mirrors the lit displays, with gold inlaid rings; and a few
+ * visitors, life-size silhouettes, standing or walking between the
+ * displays (by the pillars), so that none hides a display's picture.
  */
 
 /* ── Floor ────────────────────────────────────────────────────────────── */
@@ -114,62 +114,6 @@ export function Floor({ reflect }: { reflect: boolean }) {
   );
 }
 
-/* ── Plants ───────────────────────────────────────────────────────────── */
-
-export function Plants({ list }: { list: Bay[] }) {
-  const { leaves, wood } = useMemo(() => {
-    const random = seeded(46);
-    const matrices: THREE.Matrix4[] = [];
-    const colors: THREE.Color[] = [];
-    const q = new THREE.Quaternion();
-    const bush = (x: number, y: number, z: number, size: number, blobs: number, tall = 1) => {
-      for (let b = 0; b < blobs; b++) {
-        const s = size * (0.12 + random() * 0.16);
-        const a = random() * Math.PI * 2;
-        const r = Math.sqrt(random()) * size * 1.2;
-        const h = (random() - 0.35) * size * tall;
-        matrices.push(
-          new THREE.Matrix4().compose(
-            new THREE.Vector3(x + Math.cos(a) * r, y + size * 0.4 + h, z + Math.sin(a) * r),
-            q.setFromEuler(new THREE.Euler(random() * 3, random() * 3, random() * 3)),
-            new THREE.Vector3(s, s * 0.7, s),
-          ),
-        );
-        const warmth = Math.max(0, 0.3 - h / (size * tall)) * 0.12;
-        colors.push(new THREE.Color().setHSL(0.27 + random() * 0.07 - warmth * 0.4, 0.5, 0.09 + random() * 0.09 + warmth));
-      }
-    };
-    // Planted along the first balcony, just behind its glass rail.
-    for (let i = 0; i < 90; i++) {
-      const a = (i / 90) * Math.PI * 2 + random() * 0.03;
-      const r = FASCIA.r + 0.75;
-      bush(Math.sin(a) * r, FASCIA.top, -Math.cos(a) * r, 0.42, 6, 0.5);
-    }
-    // Two trees at the far corners of the curved wall, beyond the outer displays.
-    const outer = Math.max(...list.map((b) => Math.abs(b.angle))) + 17;
-    const trees = [outer, -outer].map((a) => [Math.sin(a * DEG) * 14.2, -Math.cos(a * DEG) * 14.2] as const);
-    for (const [x, z] of trees) bush(x, 2.6, z, 1.1, 260, 1.7);
-    const wood = mergeGeometries(
-      trees.flatMap(([x, z]) => [
-        new THREE.CylinderGeometry(0.12, 0.2, 3.4, 8).translate(x, 1.7, z).toNonIndexed(),
-        new THREE.CylinderGeometry(1.25, 1.35, 0.55, 32).translate(x, 0.275, z).toNonIndexed(),
-      ]),
-    );
-    const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8, metalness: 0 }), matrices.length);
-    matrices.forEach((matrix, i) => {
-      mesh.setMatrixAt(i, matrix);
-      mesh.setColorAt(i, colors[i]);
-    });
-    return { leaves: mesh, wood };
-  }, [list]);
-  return (
-    <group>
-      <primitive object={leaves} />
-      <mesh geometry={wood} material={materials().planter} />
-    </group>
-  );
-}
-
 /* ── Visitors ─────────────────────────────────────────────────────────── */
 
 /** A standing figure, 1 m tall (scaled per visitor), feet at the origin, facing −z. */
@@ -190,17 +134,23 @@ function figure(stride: number) {
   return mergeGeometries(parts.map((g) => g.toNonIndexed()));
 }
 
-/** Where visitors stand: [angle of the display they face (deg), distance from the centre, height (m), turn (deg), walking]. */
+/**
+ * Where visitors stand: [angle (deg), distance from the centre, height (m), turn (deg), walking].
+ * Displays are centred near ±13°, ±35.5° and ±55.7°; the pillars between
+ * them near ±25° and ±46°. Standing visitors gather by the pillars and look
+ * at a display from the side; walkers cross the middle of the hall, low in
+ * the view, under the pictures.
+ */
 const VISITORS: [number, number, number, number, boolean][] = [
-  [-41, 11.6, 1.74, 6, false],
-  [-38, 11.9, 1.62, -10, false],
-  [-21, 10.4, 1.8, 30, true],
-  [8, 12.6, 1.68, -8, false],
-  [5, 12.2, 1.58, 4, false],
-  [27, 9.6, 1.83, -70, true],
-  [43, 12.0, 1.71, -4, false],
-  [-9, 9.8, 1.77, 160, true],
-  [19, 9.4, 1.65, 120, true],
+  [-46.5, 12.6, 1.74, 28, false],
+  [-45, 12.0, 1.62, -32, false],
+  [-25.5, 12.4, 1.68, -26, false],
+  [-24, 10.2, 1.8, 30, true],
+  [25, 12.5, 1.68, 24, false],
+  [26.5, 11.9, 1.58, -30, false],
+  [46, 12.3, 1.71, -28, false],
+  [-1, 9.6, 1.77, 160, true],
+  [30, 9.2, 1.83, -70, true],
 ];
 
 export function Visitors() {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { hallPieces } from "@/app/[lang]/salle/hall-data";
+import { hallHref, hallPieces } from "@/app/[lang]/salle/hall-data";
 import { salleText } from "@/app/[lang]/salle/i18n";
 import { GlobeSlot } from "@/components/globe/globe-slot";
 import { ArrowIcon } from "@/components/icons";
@@ -60,7 +60,7 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <ul className="mt-3 flex flex-wrap gap-2">
               {hallIds.map((id) => (
                 <li key={id}>
-                  <Link href={`/${locale}/salle/${id}`} className="d1-chip">
+                  <Link href={hallHref(locale, id)} className="d1-chip">
                     {t.quick.halls[id]}
                   </Link>
                 </li>

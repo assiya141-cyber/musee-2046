@@ -1,7 +1,15 @@
-import { hallIds, type Dictionary } from "@/i18n/types";
+import type { Dictionary, HallId } from "@/i18n/types";
 
 import { HallVisual } from "./hall-visuals";
 import { ArrowIcon } from "./icons";
+
+/**
+ * The hero's row of five cards keeps the five original halls: the row is
+ * part of the hero's composition (five columns). The sixth hall, Humanity &
+ * Society, is reached from the Collections menu, the halls section and the
+ * museum.
+ */
+const heroHalls: readonly HallId[] = ["ai", "space", "medicine", "environment", "future-inventions"];
 
 /**
  * The five glass hall cards along the foot of the hero. Each one is a
@@ -11,7 +19,7 @@ export function HallCards({ t }: { t: Dictionary["halls"] }) {
   return (
     <nav aria-label={t.heading}>
       <ul className="grid grid-cols-1 gap-[clamp(0.75rem,1.1vw,1.25rem)] sm:grid-cols-2 lg:grid-cols-5">
-        {hallIds.map((id) => (
+        {heroHalls.map((id) => (
           <li key={id}>
             <a
               href={`#hall-${id}`}

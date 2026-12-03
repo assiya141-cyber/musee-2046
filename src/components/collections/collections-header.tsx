@@ -14,7 +14,7 @@ export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabe
   navLabel: string;
   languageLabel: string;
   tools: Dictionary["header"]["tools"];
-  /** This page, after the language (the language links stay on it). */
+  /** Page the language switch keeps the visitor on (default: the 2046 hall). */
   path?: string;
   /** Whether this page is the Collections page itself. */
   current?: boolean;

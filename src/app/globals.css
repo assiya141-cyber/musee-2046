@@ -541,7 +541,7 @@ html:lang(ar) {
 }
 
 @utility type-coll-intro {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(0.95rem, min(1.15vw, 2.05svh), 1.3rem);
   line-height: 1.35;
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
@@ -564,7 +564,7 @@ html:lang(ar) {
 }
 
 @utility type-coll-card-text {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(0.9rem, min(1vw, 1.95svh), 1.12rem);
   line-height: 1.3;
   text-wrap: balance;
@@ -576,7 +576,7 @@ html:lang(ar) {
 /* Icon menu of the hall header; the current page is gold and underlined. */
 @utility coll-nav-link {
   position: relative;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(1rem, 1.08vw, 1.2rem);
   color: var(--color-ivory);
   padding-block: 0.4em;
@@ -599,9 +599,9 @@ html:lang(ar) {
    the footer at the foot. The middle (the Earth, the cards) stays clear. */
 @utility room-shade {
   background:
-    radial-gradient(48% 22% at 50% 19%, color-mix(in srgb, var(--space) 45%, transparent) 0%, transparent 100%),
-    linear-gradient(to bottom, color-mix(in srgb, var(--space) 72%, transparent) 0%, color-mix(in srgb, var(--space) 25%, transparent) 18%, transparent 30%),
-    linear-gradient(to top, color-mix(in srgb, var(--space) 90%, transparent) 0%, color-mix(in srgb, var(--space) 55%, transparent) 7%, transparent 15%);
+    radial-gradient(48% 22% at 50% 19%, rgb(3 6 14 / 0.45) 0%, transparent 100%),
+    linear-gradient(to bottom, rgb(3 6 14 / 0.72) 0%, rgb(3 6 14 / 0.25) 18%, transparent 30%),
+    linear-gradient(to top, rgb(3 6 14 / 0.9) 0%, rgb(3 6 14 / 0.55) 7%, transparent 15%);
 }
 
 /*
@@ -696,14 +696,14 @@ html:lang(ar) {
   height: 100%;
   overflow: hidden;
   border-radius: clamp(0.9rem, 1.1vw, 1.3rem);
-  border: 1.5px solid color-mix(in srgb, var(--gold-soft) 80%, transparent);
+  border: 1.5px solid rgb(246 214 160 / 0.8);
   /* Opaque enough to read on the hall. No backdrop blur: over a live 3D
      canvas it would re-blur the scene behind every card on every frame. */
-  background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, var(--space) 80%, var(--ice) 12%) 88%, transparent) 0%, color-mix(in srgb, var(--space) 97%, transparent) 58%);
+  background: linear-gradient(180deg, rgb(20 30 54 / 0.88) 0%, rgb(6 10 22 / 0.97) 58%);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--gold-soft) 12%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--gold-soft) 30%, transparent),
-    0 0 30px -4px color-mix(in srgb, var(--gold) 50%, transparent),
+    inset 0 0 0 1px rgb(255 236 200 / 0.12),
+    inset 0 1px 0 rgb(255 240 215 / 0.3),
+    0 0 30px -4px rgb(240 180 100 / 0.5),
     0 30px 60px -30px rgb(0 0 0 / 0.9);
   transition:
     transform 0.5s var(--ease-arrive),
@@ -714,10 +714,10 @@ html:lang(ar) {
   &:hover,
   &:focus-visible {
     transform: translateY(-6px);
-    border-color: color-mix(in srgb, var(--gold-soft) 95%, transparent);
+    border-color: rgb(246 222 180 / 0.95);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--gold-soft) 30%, transparent),
-      0 0 40px -6px color-mix(in srgb, var(--gold) 65%, transparent),
+      inset 0 1px 0 rgb(255 240 215 / 0.3),
+      0 0 40px -6px rgb(240 190 120 / 0.65),
       0 36px 70px -30px rgb(0 0 0 / 0.95);
   }
 }
@@ -737,9 +737,9 @@ html:lang(ar) {
   align-items: center;
   gap: 0.6em;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--gold-soft) 70%, transparent);
+  border: 1px solid rgb(240 211 160 / 0.7);
   padding: 0.55em 1.7em;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-size: clamp(0.9rem, min(1vw, 1.9svh), 1.12rem);
   line-height: 1;
   color: var(--color-ivory);
@@ -749,7 +749,7 @@ html:lang(ar) {
     color 0.3s;
   :where(.group):hover &,
   :where(.group):focus-visible & {
-    background: color-mix(in srgb, var(--gold-soft) 16%, transparent);
+    background: rgb(240 211 160 / 0.16);
     border-color: var(--color-gold-light);
     color: var(--color-gold-light);
   }
@@ -758,12 +758,12 @@ html:lang(ar) {
 /* "Placeholder image": marks the temporary stand-ins until final art arrives. */
 @utility placeholder-tag {
   z-index: 1;
-  border: 1px dashed color-mix(in srgb, var(--ice) 70%, transparent);
+  border: 1px dashed rgb(215 230 242 / 0.7);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--space) 70%, transparent);
+  background: rgb(4 8 18 / 0.7);
   padding: 0.2em 0.65em;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-family: var(--font-serif);
+  font-size: 0.72rem;
   line-height: 1.2;
   letter-spacing: 0.04em;
   color: var(--color-ice);
@@ -793,7 +793,7 @@ html:lang(ar) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--space) 82%, transparent) 0%, color-mix(in srgb, var(--space) 45%, transparent) 9%, transparent 17%);
+  background: linear-gradient(to bottom, rgb(3 6 14 / 0.82) 0%, rgb(3 6 14 / 0.45) 9%, transparent 17%);
 }
 
 /* The title, inscribed in gold on the balcony front above the middle display. */
@@ -816,8 +816,8 @@ html:lang(ar) {
   white-space: nowrap;
   color: var(--color-gold-light);
   text-shadow:
-    0 0 0.5em color-mix(in srgb, var(--gold-soft) 60%, transparent),
-    0 1px 0 color-mix(in srgb, var(--gold-deep) 30%, rgb(0 0 0 / 0.8));
+    0 0 0.5em rgb(255 214 160 / 0.6),
+    0 1px 0 rgb(40 26 8 / 0.8);
   &:lang(ar) {
     letter-spacing: 0;
     font-weight: 700;
@@ -847,13 +847,17 @@ html:lang(ar) {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    box-shadow: inset 0 0 calc(var(--w, 100px) * 0.06) color-mix(in srgb, var(--gold-soft) 35%, transparent);
+    box-shadow: inset 0 0 calc(var(--w, 100px) * 0.06) rgb(255 214 160 / 0.35);
     opacity: 0;
     transition: opacity 0.35s;
   }
   &:hover::after,
   &:focus-visible::after {
     opacity: 1;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
   }
 }
 
@@ -867,20 +871,23 @@ html:lang(ar) {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45em;
-  padding-inline: 5%;
+  gap: 0.5em;
+  /* Museum signage: larger, calmer type, generous margins; every title fits in two lines. */
+  padding-inline: 6%;
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: calc(var(--w, 100px) * 0.062);
-  line-height: 1.02;
+  font-weight: 500;
+  font-size: calc(var(--w, 100px) * min(0.077, 2.15 / var(--chars, 20)));
+  line-height: 1.12;
+  letter-spacing: 0.015em;
   text-align: center;
   text-wrap: balance;
   color: var(--color-ivory);
-  text-shadow: 0 0 0.5em color-mix(in srgb, var(--gold-soft) 35%, transparent);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
   transition: color 0.3s;
   &:lang(ar) {
     font-weight: 700;
-    line-height: 1.25;
+    letter-spacing: 0;
+    line-height: 1.3;
   }
 }
 
@@ -905,18 +912,566 @@ html:lang(ar) {
   translate: -0.15em 0;
 }
 
+/* The hall can be looked around: grab it (mouse) or drag it (finger). No
+   scrolling, zooming or text selection on it, and links are not dragged
+   away as links. */
+.hall-stage {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+  &[data-dragging] .hall-display {
+    cursor: grabbing;
+  }
+  & a {
+    -webkit-user-drag: none;
+  }
+  /* Walking into a hall: the signs stay on their displays (they move with
+     them), the controls fade, nothing more can be chosen. */
+  &[data-entering] .hall-look {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+  &[data-entering] :is(.hall-display, .hall-look) {
+    pointer-events: none;
+  }
+}
+
+/* Off screen behind the visitor: not clickable. */
+.hall-display:not([data-placed]) {
+  pointer-events: none;
+}
+
+/* Under the hall, centred above the corner controls: how to look around,
+   then the way back to the arrival view. */
+.hall-look {
+  position: absolute;
+  left: 50%;
+  bottom: calc(clamp(0.9rem, 2.4svh, 1.6rem) + 3.4rem);
+  translate: -50% 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  @media (width >= 48rem) {
+    bottom: clamp(0.9rem, 2.4svh, 1.6rem);
+  }
+  & > * {
+    pointer-events: auto;
+  }
+}
+
+/* In the rotunda the year slider holds the bottom of the screen: the hint sits above it, level with the corner links. */
+.hall-look-timeline {
+  bottom: calc(24px + 76px + 1.75rem + 3.4rem);
+  @media (width >= 48rem) {
+    bottom: calc(24px + 76px + 1.75rem);
+  }
+}
+
+.hall-look-hint {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  background: rgb(4 7 16 / 0.55);
+  backdrop-filter: blur(6px);
+  color: var(--color-ivory);
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  animation: hall-hint 2.4s ease-in-out 1.2s infinite;
+}
+
+@keyframes hall-hint {
+  0%, 100% { translate: 0 0; }
+  30% { translate: -0.35rem 0; }
+  60% { translate: 0.35rem 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hall-look-hint {
+    animation: none;
+  }
+}
+
+/* NOVA, the guide, beside the visitor: the lower inline-end corner, over
+   the floor, below the displays and above the corner controls (and above
+   the look hint on narrow screens, where it is raised). Her canvas is
+   transparent; only the button over her body takes the pointer. */
+.nova {
+  position: absolute;
+  z-index: 15;
+  inset-inline-end: clamp(0.25rem, 1.6vw, 2rem);
+  /* Above the corner links, which stand above the year slider (24px + 76px + 1.75rem). */
+  bottom: calc(24px + 76px + 1.75rem + 6rem);
+  height: min(24svh, 16rem);
+  width: calc(min(24svh, 16rem) * 0.75);
+  pointer-events: none;
+  transition: opacity 0.4s ease-out;
+  @media (width >= 48rem) {
+    bottom: calc(24px + 76px + 1.75rem + 2.6rem);
+  }
+  /* Upright screens: the displays come lower, so she is smaller. */
+  @media (orientation: portrait) {
+    height: min(15svh, 10rem);
+    width: calc(min(15svh, 10rem) * 0.75);
+  }
+}
+
+.nova-hit {
+  position: absolute;
+  inset: 14% 24% 10%;
+  border-radius: 45% 45% 35% 35%;
+  pointer-events: auto;
+  cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+  }
+}
+
+/* NOVA's welcome: a speech bubble beside her, toward the hall, its tail
+   pointing at her. On upright screens it sits above her instead. */
+.nova-bubble {
+  position: absolute;
+  bottom: 52%;
+  inset-inline-end: calc(100% - 0.75rem);
+  width: min(22rem, calc(100vw - 100% - 2rem));
+  padding: 1.1rem 1.25rem 1.2rem;
+  border-radius: 1.1rem;
+  pointer-events: auto;
+  text-align: start;
+  animation: nova-bubble-in 0.45s var(--ease-arrive) both;
+  /* The tail: a small rotated square whose two gold edges form the point. */
+  &::after {
+    --edge: 1px solid color-mix(in oklab, var(--color-gold) 35%, transparent);
+    content: "";
+    position: absolute;
+    bottom: 1.4rem;
+    inset-inline-end: -0.45rem;
+    width: 0.85rem;
+    height: 0.85rem;
+    rotate: 45deg;
+    background: inherit;
+    border-top: var(--edge);
+    border-right: var(--edge);
+  }
+  &:dir(rtl)::after {
+    border: 0;
+    border-bottom: var(--edge);
+    border-left: var(--edge);
+  }
+  @media (orientation: portrait) {
+    bottom: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    width: min(20rem, calc(100vw - 2rem));
+    &::after,
+    &:dir(rtl)::after {
+      bottom: -0.45rem;
+      inset-inline-end: 1.6rem;
+      border: 0;
+      border-bottom: var(--edge);
+      border-right: var(--edge);
+    }
+  }
+}
+
+.nova-bubble-close {
+  position: absolute;
+  top: 0.45rem;
+  inset-inline-end: 0.45rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--color-ivory-dim);
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: color 0.25s;
+  &:hover {
+    color: var(--color-gold-light);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 1px;
+  }
+}
+
+/* Enable sound, then mute / unmute: a small gold-rimmed pill in the bubble. */
+.nova-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 0.9rem;
+  padding: 0.5em 1em;
+  min-height: 2.5rem;
+  border: 1px solid rgb(201 154 91 / 0.55);
+  border-radius: 999px;
+  color: var(--color-ivory);
+  font-size: clamp(0.85rem, 0.9vw, 0.95rem);
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+  &:hover {
+    color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes nova-bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nova-bubble {
+    animation: none;
+  }
+}
+
+/* Ambient sound: a small round glass button on the start edge, mid-height,
+   opening a panel toward the page. Hidden during the time-travel journey. */
+.ambient {
+  position: fixed;
+  z-index: 40;
+  inset-inline-start: clamp(0.4rem, 1vw, 1rem);
+  top: 50%;
+  translate: 0 -50%;
+  transition: opacity 0.4s;
+  /* Small screens: low in the start corner, beside the hall's hint, clear of the displays' titles. */
+  @media (width < 48rem) {
+    top: auto;
+    bottom: calc(clamp(0.9rem, 2.4svh, 1.6rem) + 3.55rem);
+    translate: none;
+    .ambient-panel {
+      top: auto;
+      bottom: 0;
+      translate: none;
+    }
+  }
+}
+html[data-journey] .ambient {
+  opacity: 0;
+  pointer-events: none;
+}
+.ambient-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid rgb(201 154 91 / 0.45);
+  border-radius: 999px;
+  background: rgb(4 7 16 / 0.55);
+  backdrop-filter: blur(6px);
+  color: var(--color-ivory-dim);
+  transition:
+    color 0.25s,
+    border-color 0.25s;
+  &:hover,
+  &[aria-expanded="true"],
+  &[data-on] {
+    color: var(--color-gold-light);
+    border-color: rgb(240 211 160 / 0.7);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 2px;
+  }
+}
+.ambient-panel {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  inset-inline-start: calc(100% + 0.6rem);
+  width: min(17rem, calc(100vw - 4.5rem));
+  padding: 1rem 1.1rem 1.1rem;
+  border-radius: 1rem;
+  &[hidden] {
+    display: none;
+  }
+}
+.ambient-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.25rem;
+  border-radius: 999px;
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
+  }
+}
+.ambient-switch-track {
+  position: relative;
+  width: 2.6rem;
+  height: 1.4rem;
+  border: 1px solid rgb(201 154 91 / 0.6);
+  border-radius: 999px;
+  background: rgb(4 7 16 / 0.6);
+  transition: background 0.25s;
+}
+.ambient-switch-thumb {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0.2rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--color-ivory-dim);
+  transition:
+    inset-inline-start 0.25s,
+    background 0.25s;
+}
+.ambient-switch[aria-checked="true"] {
+  .ambient-switch-track {
+    background: rgb(201 154 91 / 0.35);
+  }
+  .ambient-switch-thumb {
+    inset-inline-start: calc(100% - 1.15rem);
+    background: var(--color-gold-light);
+  }
+}
+.ambient-range {
+  display: block;
+  width: 100%;
+  accent-color: var(--color-gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient,
+  .ambient-switch-track,
+  .ambient-switch-thumb {
+    transition: none;
+  }
+}
+
+/* Walking into a hall: she stays behind. */
+main:has(.hall-stage[data-entering]) .nova {
+  opacity: 0;
+}
+
+/* ── A hall's room (its page): the room in 3D, its text version below ── */
+
+/* Inside a room a vertical swipe scrolls the page (to the text version);
+   a sideways drag still looks around. */
+.room-visit {
+  touch-action: pan-y;
+  /* Walking in or out: the controls step aside. */
+  &[data-entering] :is(.room-name, .room-controls, .steles) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Which hall this is: under the header, at the start side. */
+.room-name {
+  position: absolute;
+  z-index: 10;
+  inset-inline-start: clamp(1.25rem, 4vw, 4rem);
+  top: clamp(8.5rem, 22vw, 10.5rem);
+  max-width: min(30rem, calc(100% - 2.5rem));
+  padding: 0.8rem 1.2rem 0.9rem;
+  border-radius: 1rem;
+  background: rgb(4 7 16 / 0.55);
+  backdrop-filter: blur(6px);
+  transition: opacity 0.35s ease-out;
+  @media (width >= 64rem) {
+    top: clamp(6.5rem, 9vw, 8.5rem);
+  }
+}
+
+/* Back to the main hall, and the text version: the lower corners, as in the hall. */
+.room-controls {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  bottom: clamp(0.9rem, 2.4svh, 1.6rem);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  pointer-events: none;
+  transition: opacity 0.35s ease-out;
+  & > * {
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-name,
+  .room-controls {
+    transition: none;
+  }
+}
+
+/* ── Hall 1's steles: their words, laid onto their glass panes ── */
+
+.steles {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  transition: opacity 0.35s ease-out;
+}
+
+/* Sized and placed by the page (room-visit.tsx); type scales with the pane's width (--w). */
+.stele {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--w, 300px) * 0.07) calc(var(--w, 300px) * 0.075) calc(var(--w, 300px) * 0.06);
+  border: 1px solid rgb(201 154 91 / 0.5);
+  border-radius: calc(var(--w, 300px) * 0.025);
+  background: linear-gradient(180deg, rgb(18 41 43 / 0.58), rgb(5 14 16 / 0.74));
+  color: var(--color-ivory);
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.25s ease-out,
+    border-color 0.25s ease-out;
+  &:not([data-placed]) {
+    visibility: hidden;
+  }
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-gold-light);
+    background: linear-gradient(180deg, rgb(29 59 61 / 0.7), rgb(5 14 16 / 0.8));
+  }
+}
+
+.stele-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stele-kind {
+  font-size: calc(var(--w, 300px) * 0.044);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.stele-date {
+  margin-top: calc(var(--w, 300px) * 0.03);
+  font-size: calc(var(--w, 300px) * 0.11);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-gold);
+}
+
+.stele-title {
+  margin-top: calc(var(--w, 300px) * 0.035);
+  font-size: calc(var(--w, 300px) * 0.07);
+  line-height: 1.15;
+  color: var(--color-ivory);
+}
+
+.stele-intro {
+  margin-top: calc(var(--w, 300px) * 0.04);
+  font-size: calc(var(--w, 300px) * 0.056);
+  line-height: 1.38;
+  color: var(--color-ivory-dim);
+}
+
+.stele-note {
+  margin-top: calc(var(--w, 300px) * 0.03);
+  font-size: calc(var(--w, 300px) * 0.044);
+  color: var(--color-gold-light);
+}
+
+.stele-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--w, 300px) * 0.02);
+  margin-top: auto;
+  padding-top: calc(var(--w, 300px) * 0.03);
+  font-size: calc(var(--w, 300px) * 0.046);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+  &:lang(ar) {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+/* The panel a stele opens: the exhibition in full. */
+.stele-dialog {
+  width: min(56rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: min(88svh, 64rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgb(201 154 91 / 0.45);
+  border-radius: 1.25rem;
+  background: var(--color-night);
+  color: var(--color-ivory);
+  overflow: auto;
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: rgb(5 14 16 / 0.74);
+  }
+}
+
+.stele-dialog-inner {
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(1.75rem, 4vw, 3rem);
+}
+
+.stele-dialog-close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: clamp(1rem, 2.4vw, 1.5rem) 0.5rem;
+  background: linear-gradient(180deg, var(--color-night) 70%, transparent);
+}
+
+html:has(.stele-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steles,
+  .stele {
+    transition: none;
+  }
+}
+
 /* The two small controls in the lower corners. */
 .hall-corner {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
   padding: 0.55em 1.1em;
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border: 1px solid rgb(201 154 91 / 0.55);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--space) 55%, transparent);
+  background: rgb(4 7 16 / 0.55);
   backdrop-filter: blur(6px);
   color: var(--color-ivory);
-  font-size: clamp(0.875rem, 0.9vw, 0.95rem);
+  font-size: clamp(0.8rem, 0.9vw, 0.95rem);
   letter-spacing: 0.04em;
   transition:
     color 0.25s,
@@ -924,6 +1479,10 @@ html:lang(ar) {
   &:hover {
     color: var(--color-gold-light);
     border-color: var(--color-gold-light);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold-light);
+    outline-offset: 3px;
   }
 }
 
@@ -1241,7 +1800,7 @@ html[data-journey="arrive"] .journey-page {
 /* The night between the two eras: 2026 teal deepening into 2046 space blue. */
 .journey-backdrop {
   background:
-    radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, color-mix(in srgb, var(--space) 88%, var(--ice) 7%) 90%, transparent) 0%, transparent 100%),
+    radial-gradient(60% 60% at 50% 50%, rgb(14 26 44 / 0.9) 0%, transparent 100%),
     linear-gradient(to bottom, var(--color-abyss), var(--color-space));
 }
 
@@ -1267,7 +1826,7 @@ html[data-journey="arrive"] .journey-page {
     height: 7px;
     translate: -50% 0;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--ivory) 30%, transparent);
+    background: rgb(244 237 225 / 0.3);
     transition:
       background-color 0.3s,
       box-shadow 0.3s;
@@ -1277,7 +1836,7 @@ html[data-journey="arrive"] .journey-page {
   }
   &[data-reached]::before {
     background: var(--color-gold-light);
-    box-shadow: 0 0 10px color-mix(in srgb, var(--gold-soft) 80%, transparent);
+    box-shadow: 0 0 10px rgb(240 211 160 / 0.8);
   }
 }
 
@@ -1301,7 +1860,7 @@ html {
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-serif);
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -1315,18 +1874,11 @@ body {
 /* §2.1 / §10: one keyboard ring for every control, ivory on any background.
    The transparent outline still shows in Windows high-contrast mode. */
 :focus-visible {
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  box-shadow: var(--focus) !important;
+  outline: 2px solid var(--color-gold-light);
+  outline-offset: 3px;
 }
 
 /* §3: paragraphs never run wider than 62 characters. */
-@layer base {
-  p {
-    max-width: 62ch;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1824,7 +2376,6 @@ html[data-intro] .intro {
 .intro-text {
   min-height: 3.4em;
   max-width: 32ch;
-  /* A sentence: Inter, as every paragraph (§11). */
   font-family: var(--font-sans);
   font-size: clamp(1.2rem, 2vw, 1.6rem);
   line-height: 1.45;

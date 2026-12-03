@@ -37,7 +37,7 @@ export function fontsOf(rtl: boolean) {
     /** Years and Latin display text: always Cormorant (as the wordmark). */
     year: serif,
     display: rtl ? `${read("--font-amiri", "serif")}, ${serif}` : serif,
-    text: rtl ? `${read("--font-plex-arabic", "sans-serif")}, ${read("--font-inter", "sans-serif")}` : read("--font-inter", "sans-serif"),
+    text: rtl ? `${read("--font-naskh", "serif")}, ${serif}` : serif,
   };
 }
 

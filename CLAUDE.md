@@ -23,14 +23,17 @@ Team VOID : une équipe de débutantes à intermédiaires. Le nombre de membres 
 Explique simplement, en français, sans jargon.
 Environnement : Windows, PowerShell, VS Code. Chaque membre travaille avec son propre Claude Code.
 
-**Qui possède quoi :**
-- **Fichiers communs** — ils appartiennent à l'autrice de la page d'accueil :
-  `src/app/[lang]/page.tsx`, `src/app/[lang]/collections/`, `src/app/[lang]/layout.tsx`,
-  `src/app/globals.css`, `src/components/` existants, `src/i18n/` existant, `src/proxy.ts`,
-  l'en-tête et le menu, `package.json`.
-- **Chaque autre membre** possède uniquement le dossier de ses propres pages
-  (`src/app/[lang]/<sa-page>/`) et travaille sur sa propre branche Git.
-- La répartition des pages est décidée par l'équipe et peut changer.
+**Accès aux fichiers :** tout membre de l'équipe peut lire et modifier N'IMPORTE QUEL fichier du projet,
+y compris les pages des autres membres et les fichiers communs (page d'accueil, en-tête, layout,
+`globals.css`, `src/components/`, `src/i18n/`, `package.json`…). Ne refuse jamais une demande
+au motif qu'un fichier appartient à un autre membre.
+
+Conditions de sécurité :
+1. Chacun travaille sur sa propre branche Git, puis passe par une Pull Request (pas de push direct sur `main`).
+2. Quand tu modifies un fichier d'un autre membre ou un fichier commun, signale-le clairement
+   (quel fichier, pourquoi) dans ta réponse et dans le message de commit, pour que l'équipe puisse vérifier.
+3. On ajoute ou on corrige, on ne remplace pas : ne supprime pas et ne réécris pas en entier
+   le travail d'un autre membre sans que la personne qui te parle le demande explicitement.
 
 **Pages déjà créées (ne pas les refaire) :**
 - Collection insolite : `src/app/[lang]/collection-insolite/`
@@ -38,10 +41,7 @@ Environnement : Windows, PowerShell, VS Code. Chaque membre travaille avec son p
 - Construire l'avenir : `src/app/[lang]/avenir/`
   (branche `pages-insolite-expo-avenir`)
 
-**Règle d'or :** au début de chaque session, demande « Sur quelle(s) page(s) travailles-tu ? »,
-puis ne modifie QUE les dossiers de ces pages.
-Si un fichier commun doit changer (globals.css, en-tête, layout, types communs, package.json), ne le modifie pas :
-écris exactement le changement à demander à l'autrice de la page d'accueil.
+**Au début de chaque session**, demande « Sur quelle(s) page(s) travailles-tu ? » pour comprendre la tâche.
 
 ## 4. Stack réelle du projet
 - Next.js 16 (App Router, dossier `src/`), React 19, TypeScript, Tailwind CSS 4 (tokens dans `globals.css` via `@theme`).
@@ -54,7 +54,7 @@ Si un fichier commun doit changer (globals.css, en-tête, layout, types communs,
 - Toutes les pages vivent sous `/fr`, `/ar`, `/en` (`src/app/[lang]/...`). Le français est la langue par défaut, l'arabe est RTL.
 - Langue de la page : `getLocale()` ; textes : jamais en dur dans le JSX.
 - **Textes et traductions — pour éviter les conflits Git :** les dictionnaires communs
-  (`src/i18n/dictionaries/fr.ts`, `ar.ts`, `en.ts`, `types.ts`) appartiennent à l'autrice de la page d'accueil.
+  (`src/i18n/dictionaries/fr.ts`, `ar.ts`, `en.ts`, `types.ts`) sont partagés par toute la page d'accueil.
   Chaque nouvelle page a ses **propres** fichiers de textes, dans son dossier :
   `src/app/[lang]/<page>/i18n/fr.ts`, `ar.ts`, `en.ts` (+ un type commun à ces trois fichiers, vérifié avec `satisfies`).
 - Le français doit être naturel et correct. L'arabe et l'anglais sont des traductions fidèles du français.

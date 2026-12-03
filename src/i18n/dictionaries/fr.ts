@@ -4,7 +4,7 @@ const fr = {
   meta: {
     title: "Museum 2046 · Un voyage à travers le temps",
     description:
-      "Museum 2046 : cinq salles, de l’intelligence artificielle aux inventions du futur, pour comprendre les sciences qui dessinent 2046.",
+      "Museum 2046 : six salles, de l’intelligence artificielle à l’humanité et la société, pour comprendre les sciences et les avancées humaines qui dessinent 2046.",
   },
   skipLink: "Aller au contenu",
   header: {
@@ -46,8 +46,8 @@ const fr = {
       "Globe terrestre en 3D, en fil de fer, tournant lentement sur son axe au-dessus de la cour du musée : côtes dorées sur une fine grille de méridiens et de parallèles.",
   },
   halls: {
-    heading: "Les cinq salles",
-    intro: "Cinq salles pour comprendre les sciences qui façonnent notre époque, et celles qui dessineront 2046.",
+    heading: "Les six salles",
+    intro: "Six salles pour comprendre les sciences et les avancées humaines qui façonnent notre époque, et celles qui dessineront 2046.",
     highlightsLabel: "Dans cette salle",
     items: {
       ai: {
@@ -95,32 +95,44 @@ const fr = {
           "Ce que les laboratoires préparent aujourd’hui",
         ],
       },
+      humanity: {
+        title: "Salle Humanité et société",
+        description: "De 2006 à 2046, les progrès humains et sociaux qui ont rendu l’avenir plus juste : un savoir ouvert à tous, un patrimoine protégé, des communautés qui agissent ensemble.",
+        highlights: [
+          "L’éducation et l’accès au savoir, partout",
+          "Préserver la culture et le patrimoine pour les générations futures",
+          "Innovation sociale, coopération et inclusion de tous",
+        ],
+      },
     },
   },
   collections: {
     meta: {
       title: "Explorer le musée",
-      description: "Cinq salles, d’innombrables découvertes : intelligence artificielle, espace, médecine, environnement et inventions du futur, vus depuis 2046.",
+      description: "Six salles, d’innombrables découvertes : intelligence artificielle, espace, médecine, environnement, inventions du futur, humanité et société, vus depuis 2046.",
     },
     nav: { home: "Accueil", collections: "Collections", about: "À propos", visit: "Visiter" },
     title: "Explorer le musée",
-    subtitle: "Cinq salles. D’innombrables découvertes.",
+    subtitle: "Six salles. D’innombrables découvertes.",
     intro: ["Entrez dans un voyage à travers les grandes réalisations humaines,", "des innovations décisives aux futurs visionnaires."],
-    cardsLabel: "Les cinq salles",
+    cardsLabel: "Les six salles",
     teasers: {
       ai: "Explorez l’essor de l’intelligence artificielle.",
       space: "Voyagez au-delà de notre monde.",
       medicine: "Découvrez les innovations qui changent des vies.",
       environment: "Des innovations pour un avenir durable.",
       "future-inventions": "Imaginez ce qui nous attend.",
+      humanity: "Les progrès humains qui construisent un avenir meilleur.",
     },
     explore: "Explorer",
     backHome: "Retour à l’accueil",
     credits: "Sources et crédits",
     footerWords: ["Découvrir", "Apprendre", "Imaginer"],
     sceneLabel:
-      "La salle de 2046, de nuit, vue depuis son sol de marbre poli : un grand mur courbe en métal champagne où s’ouvrent cinq hautes vitrines lumineuses, une par salle, de l’intelligence artificielle aux inventions du futur. Au-dessus, des balcons plantés, un dôme de verre sur nervures d’acier et, au travers, une ville nocturne de hautes tours éclairées, avec avions et voitures volantes. Quelques visiteurs se tiennent devant les vitrines.",
+      "La salle de 2046, de nuit, vue depuis son sol de marbre poli : un grand mur courbe en métal champagne où s’ouvrent six hautes vitrines lumineuses, une par salle, de l’intelligence artificielle à l’humanité et la société, autour d’un pilier central qui porte le nom du musée. Au-dessus, des balcons plantés, un dôme de verre sur nervures d’acier et, au travers, une ville nocturne de hautes tours éclairées, avec avions et voitures volantes. Quelques visiteurs se tiennent devant les vitrines.",
     placeholder: "Image provisoire",
+    lookHint: "Faites glisser pour regarder autour de vous",
+    recenter: "Revenir au centre",
     loading: {
       label: "Chargement du musée",
       lines: [

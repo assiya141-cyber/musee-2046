@@ -7,8 +7,10 @@ it is replaced (see `src/components/collections/assets.ts`).
 | File | Final asset needed |
 |---|---|
 | `placeholder-hall-plate.jpg` | Domed 2046 hall, no text/cards/globe, ≥ 2400 px wide, same framing as `good.jpeg` |
-| `placeholder-hall-ai.jpg` | Humanoid robot, ~800×1000 |
-| `placeholder-hall-space.jpg` | Space telescope above Earth, ~800×1000 |
-| `placeholder-hall-medicine.jpg` | Surgical robot, ~800×1000 |
-| `placeholder-hall-environment.jpg` | Plant under glass, wind turbines, ~800×1000 |
-| `placeholder-hall-future-inventions.jpg` | Light bulb and gears, ~800×1000 |
+
+## Final hall pictures (approved)
+
+`hall-ai.webp`, `hall-space.webp`, `hall-medicine.webp`, `hall-environment.webp`,
+`hall-future-inventions.webp`, `hall-humanity.webp`: AI-generated (Canva for the first four,
+Figma for the last two), approved by the team, cropped to 4:3 and saved as WebP.
+Night, navy and gold style; no text, logos, trees or plants.

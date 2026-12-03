@@ -184,7 +184,7 @@ const cityShader = {
 
 type Tower = { x: number; z: number; w: number; d: number; h: number; turn: number };
 
-/** The skyline: towers around the hall, tallest beyond the five displays. */
+/** The skyline: towers around the hall, tallest beyond the six displays. */
 function towers(): Tower[] {
   const random = seeded(2046);
   const list: Tower[] = [];
@@ -197,7 +197,7 @@ function towers(): Tower[] {
     // How high it rises in the view (degrees above the horizon): a dense band, with spires above.
     const spire = random() < 0.08;
     let elev = spire ? 27 + random() * 8 : 12 + random() ** 1.3 * 14;
-    // Above the middle display the sky stays open: the journey's Earth ends there as a point of light.
+    // Above the central pier the sky stays open: the journey's Earth ends there as a point of light.
     const az = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / DEG;
     if (az < 11) elev = Math.min(elev, 16 + az * 0.6);
     const h = Math.max(60, Math.tan(elev * DEG) * dist + eyeAbove);

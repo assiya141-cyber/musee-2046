@@ -152,7 +152,7 @@ function canvasTexture(w: number, h: number) {
 function whenFontsReady(draw: () => void) {
   draw();
   const css = getComputedStyle(document.documentElement);
-  const families = ["--font-cormorant", "--font-inter", "--font-amiri", "--font-plex-arabic"].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
+  const families = ["--font-cormorant", "--font-amiri", "--font-naskh"].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
   void Promise.all(families.map((f) => document.fonts.load(`600 48px ${f}`).catch(() => null)))
     .then(() => document.fonts.ready)
     .then(draw);
