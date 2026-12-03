@@ -79,7 +79,6 @@ export default async function CollectionInsolitePage() {
           hero={{ eyebrow: t.eyebrow, title: t.title, intro: t.intro }}
           t={t.cabinet}
           surpriseLabel={t.gallery.surpriseLabel}
-          rtl={locale === "ar"}
           pieces={itemIds.map((id, i) => ({
             id,
             num: String(i + 1).padStart(2, "0"),

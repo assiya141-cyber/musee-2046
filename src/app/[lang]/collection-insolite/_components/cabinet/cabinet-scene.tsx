@@ -1,292 +1,329 @@
 "use client";
 
-import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, type ComponentRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 
-import { easeCamera } from "@/components/hall/ease";
-import { light, materials } from "@/components/museum/scene/common";
+import { light, materials, seeded } from "@/components/museum/scene/common";
 
 import type { ItemId } from "../../i18n/types";
 import { CURIOSITIES } from "./curiosities";
-import { angleOf, CABINET, entryPose, focusPose, fovFor, overviewDistance, overviewPose, viewShift, vitrineBase, type Pose } from "./layout";
+import { CAMERA, fovFor, MAIN, placeOf, SLOTS, SMALL } from "./layout";
 
 /**
- * Le cabinet des curiosités en 3D : une pièce ronde et sombre, sept socles
- * en métal champagne sous des vitrines de verre, chacun éclairé par un
- * projecteur doré.
+ * Le cabinet des curiosités en 3D (haut de la page).
  *
- * - À l'arrivée, la caméra entre lentement dans la pièce jusqu'à la vue
- *   d'ensemble (les sept vitrines en entier).
- * - Le visiteur tourne autour avec la souris ou le doigt (pas de zoom à la
- *   molette : la page doit continuer à défiler).
- * - Choisir un objet (ici ou avec les boutons de la section) fait voler la
- *   caméra devant sa vitrine, avec la même courbe que l'entrée des salles
- *   (`easeCamera`).
- * - Mouvement réduit (`still`) : pas d'entrée, pas de rotation automatique,
- *   pas d'amortissement, objets immobiles ; la caméra se place directement.
+ * Au centre, sur un socle élégant, la pièce principale tourne lentement
+ * dans un faisceau de lumière dorée, devant un fin ruban doré qui ondule ;
+ * quelques grains de poussière brillent dans l'air. Les six autres objets,
+ * plus petits, attendent en arc derrière, dans la pénombre.
+ *
+ * Choisir un petit objet (clic ici, ou bouton de la page) l'avance sur le
+ * socle principal ; l'ancienne pièce recule à sa place. La caméra ne bouge pas.
+ *
+ * Mouvement réduit (`still`) : rien ne tourne, le ruban et la poussière sont
+ * figés, les objets changent de place sans glisser.
  */
 
-export type CabinetObject = { id: ItemId; num: string };
+/* ── Matériaux (couleurs de DESIGN.md) ────────────────────────────────── */
 
-const FLIGHT_MS = 1200;
-const ENTRY_MS = 4200;
-
-/* ── Matériaux propres au cabinet (couleurs de DESIGN.md) ─────────────── */
-
-const floorMat = new THREE.MeshStandardMaterial({ color: "#0a1a1d", metalness: 0.35, roughness: 0.32 });
-const wallMat = new THREE.MeshStandardMaterial({ color: "#12292b", metalness: 0.15, roughness: 0.75, side: THREE.BackSide });
-/** Le cône de lumière du projecteur : à peine perceptible. */
+/** Le faisceau du projecteur : visible, mais doux. */
 const beamMat = new THREE.MeshBasicMaterial({
   color: "#f0d3a0",
   transparent: true,
-  opacity: 0.014,
+  opacity: 0.045,
   depthWrite: false,
   blending: THREE.AdditiveBlending,
   side: THREE.DoubleSide,
 });
-/** Le verre des vitrines : très clair, une seule face, pour bien voir l'objet. */
-const glassMat = new THREE.MeshBasicMaterial({ color: "#d7e6f2", transparent: true, opacity: 0.045, depthWrite: false });
 
-/** Le numéro doré d'un socle (« 01 »), dessiné sur une petite toile. */
-function useNumberMaterial(num: string) {
-  const mat = useMemo(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 128;
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const draw = () => {
-      const ctx = canvas.getContext("2d")!;
-      const family = getComputedStyle(document.documentElement).getPropertyValue("--font-cormorant").trim() || "Georgia";
-      ctx.clearRect(0, 0, 256, 128);
-      ctx.font = `500 96px ${family}, Georgia, serif`;
-      ctx.fillStyle = "#c99a5b";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(num, 128, 68);
-      texture.needsUpdate = true;
-    };
-    draw();
-    void document.fonts.ready.then(draw);
-    return new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false });
-  }, [num]);
-  useEffect(
-    () => () => {
-      mat.map?.dispose();
-      mat.dispose();
-    },
-    [mat],
-  );
-  return mat;
+/** Le sol : sombre sous les objets, il se fond dans la page vers les bords. */
+const floorShader = {
+  uniforms: { uColor: { value: new THREE.Color("#050e10") } },
+  vertexShader: /* glsl */ `
+    varying vec2 vPos;
+    void main() {
+      vPos = position.xy;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor;
+    varying vec2 vPos;
+    void main() {
+      float r = length(vPos);
+      gl_FragColor = vec4(uColor, 0.9 * (1.0 - smoothstep(2.5, 7.5, r)));
+    }
+  `,
+};
+
+/** Un fin ruban doré qui ondule (figé avec le mouvement réduit). */
+const ribbonShader = {
+  vertexShader: /* glsl */ `
+    uniform float uTime;
+    uniform float uPhase;
+    varying float vAlpha;
+    void main() {
+      vec3 p = position;
+      float x = p.x;
+      p.y += sin(x * 0.7 + uTime * 0.35 + uPhase) * 0.32 + sin(x * 1.7 - uTime * 0.22 + uPhase) * 0.1;
+      p.z += cos(x * 0.5 + uTime * 0.2 + uPhase) * 0.45;
+      // Le ruban s'éteint à ses deux bouts.
+      vAlpha = smoothstep(0.0, 0.3, uv.x) * smoothstep(1.0, 0.7, uv.x);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor;
+    uniform float uOpacity;
+    varying float vAlpha;
+    void main() {
+      gl_FragColor = vec4(uColor, vAlpha * uOpacity);
+    }
+  `,
+};
+
+/** La poussière lumineuse : de petits grains qui montent lentement. */
+const dustShader = {
+  vertexShader: /* glsl */ `
+    uniform float uTime;
+    uniform float uPixel;
+    attribute float aSeed;
+    varying float vGlow;
+    void main() {
+      vec3 p = position;
+      p.y = mod(p.y + uTime * (0.04 + aSeed * 0.05), 4.2);
+      p.x += sin(uTime * 0.25 + aSeed * 6.28) * 0.12;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_PointSize = (1.5 + aSeed * 2.0) * uPixel * (6.0 / -mv.z);
+      // Les grains naissent et s'éteignent en douceur, en bas et en haut.
+      vGlow = smoothstep(0.0, 0.6, p.y) * smoothstep(4.2, 3.2, p.y) * (0.6 + 0.4 * sin(uTime * 0.8 + aSeed * 20.0));
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor;
+    varying float vGlow;
+    void main() {
+      float d = length(gl_PointCoord - 0.5);
+      gl_FragColor = vec4(uColor, smoothstep(0.5, 0.0, d) * vGlow * 0.55);
+    }
+  `,
+};
+
+/** Change une valeur d'un matériau, image par image (jamais pendant le rendu React). */
+function setUniform(mat: THREE.ShaderMaterial, name: string, value: number) {
+  mat.uniforms[name].value = value;
 }
 
-/* ── La pièce ─────────────────────────────────────────────────────────── */
+/* ── Le décor ─────────────────────────────────────────────────────────── */
 
-function Room() {
+function Floor() {
   const m = materials();
-  const { ROOM, RING, WALL_HEIGHT } = CABINET;
+  const mat = useMemo(() => new THREE.ShaderMaterial({ ...floorShader, transparent: true, depthWrite: false }), []);
+  useEffect(() => () => mat.dispose(), [mat]);
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} material={floorMat}>
-        <circleGeometry args={[ROOM, 96]} />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.001, -1]} material={mat}>
+        <circleGeometry args={[8, 64]} />
       </mesh>
-      {/* Le filet doré au sol, autour des vitrines. */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]} material={m.champagne}>
-        <ringGeometry args={[RING + 0.85, RING + 0.89, 128]} />
-      </mesh>
-      <mesh position={[0, WALL_HEIGHT / 2, 0]} material={wallMat}>
-        <cylinderGeometry args={[ROOM, ROOM, WALL_HEIGHT, 96, 1, true]} />
-      </mesh>
-      {/* Une ligne de lumière chaude en haut du mur, et une plinthe dorée en bas. */}
-      <mesh position={[0, WALL_HEIGHT - 0.4, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.warmSoft}>
-        <torusGeometry args={[ROOM - 0.05, 0.03, 6, 160]} />
-      </mesh>
-      <mesh position={[0, 0.15, 0]} material={m.champagne}>
-        <cylinderGeometry args={[ROOM - 0.03, ROOM - 0.03, 0.3, 96, 1, true]} />
+      {/* Un fin cercle doré autour du socle principal. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]} material={m.champagne}>
+        <ringGeometry args={[1.05, 1.08, 96]} />
       </mesh>
     </group>
   );
 }
 
-/* ── Une vitrine ──────────────────────────────────────────────────────── */
-
-function Vitrine({
-  obj,
-  index,
-  count,
-  rtl,
-  selected,
-  still,
-  onPick,
-}: {
-  obj: CabinetObject;
-  index: number;
-  count: number;
-  rtl: boolean;
-  selected: boolean;
-  still: boolean;
-  onPick: (id: ItemId) => void;
-}) {
+/** Le socle de la pièce principale : un fût champagne, une marche, un filet de lumière. */
+function MainPlinth() {
   const m = materials();
-  const { PLINTH_R, PLINTH_H, OBJECT_Y, GLASS_R, GLASS_H } = CABINET;
-  const number = useNumberMaterial(obj.num);
-  const Curiosity = CURIOSITIES[obj.id];
-  // Le projecteur vise l'objet : sa cible est un point de la vitrine.
+  const { PLINTH_R: R, PLINTH_H: H } = MAIN;
+  return (
+    <group>
+      <mesh position={[0, 0.05, 0]} material={m.champagne}>
+        <cylinderGeometry args={[R + 0.16, R + 0.2, 0.1, 64]} />
+      </mesh>
+      <mesh position={[0, H / 2, 0]} material={m.champagne}>
+        <cylinderGeometry args={[R - 0.04, R, H, 64]} />
+      </mesh>
+      <mesh position={[0, H - 0.025, 0]} material={m.champagne}>
+        <cylinderGeometry args={[R + 0.06, R + 0.06, 0.05, 64]} />
+      </mesh>
+      <mesh position={[0, H + 0.003, 0]} material={m.warmLight}>
+        <cylinderGeometry args={[R + 0.05, R + 0.05, 0.006, 64]} />
+      </mesh>
+    </group>
+  );
+}
+
+function SmallPlinths() {
+  const m = materials();
+  return (
+    <>
+      {SLOTS.slice(1).map((p, i) => (
+        <mesh key={i} position={[p[0], SMALL.PLINTH_H / 2, p[2]]} material={m.champagne}>
+          <cylinderGeometry args={[SMALL.PLINTH_R, SMALL.PLINTH_R + 0.04, SMALL.PLINTH_H, 40]} />
+        </mesh>
+      ))}
+    </>
+  );
+}
+
+/** Le projecteur au-dessus de la pièce principale, et son faisceau. */
+function Beam() {
   const target = useMemo(() => new THREE.Object3D(), []);
-  const spotY = 4.4;
-  const spotZ = 0.6;
+  const top = 6.5;
+  return (
+    <group>
+      <primitive object={target} position={[0, 1.4, 0]} />
+      <spotLight position={[0, top, 0.4]} target={target} color="#f0d3a0" intensity={70} distance={10} decay={1.4} angle={0.28} penumbra={0.8} />
+      <mesh position={[0, top / 2, 0.2]} material={beamMat}>
+        <cylinderGeometry args={[0.12, 1.05, top, 48, 1, true]} />
+      </mesh>
+    </group>
+  );
+}
+
+function Ribbon({ still, phase, y, opacity, color }: { still: boolean; phase: number; y: number; opacity: number; color: string }) {
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        ...ribbonShader,
+        uniforms: {
+          uTime: { value: 0 },
+          uPhase: { value: phase },
+          uOpacity: { value: opacity },
+          uColor: { value: new THREE.Color(color) },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      }),
+    [phase, opacity, color],
+  );
+  useEffect(() => () => mat.dispose(), [mat]);
+  useFrame((state) => {
+    if (!still) setUniform(mat, "uTime", state.clock.elapsedTime);
+  });
+  return (
+    <mesh position={[0, y, -1.7]} rotation={[0, 0, 0.08]} material={mat}>
+      <planeGeometry args={[9, 0.035, 220, 1]} />
+    </mesh>
+  );
+}
+
+function Dust({ still }: { still: boolean }) {
+  const dpr = useThree((s) => s.viewport.dpr);
+  const geometry = useMemo(() => {
+    const rand = seeded(2046);
+    const n = 180;
+    const pos = new Float32Array(n * 3);
+    const seed = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (rand() - 0.5) * 6;
+      pos[i * 3 + 1] = rand() * 4.2;
+      pos[i * 3 + 2] = -3 + rand() * 4.5;
+      seed[i] = rand();
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+    return g;
+  }, []);
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        ...dustShader,
+        uniforms: { uTime: { value: 0 }, uPixel: { value: 1 }, uColor: { value: new THREE.Color("#f0d3a0") } },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      mat.dispose();
+    },
+    [geometry, mat],
+  );
+  useFrame((state) => {
+    setUniform(mat, "uPixel", dpr);
+    if (!still) setUniform(mat, "uTime", state.clock.elapsedTime);
+  });
+  return <points geometry={geometry} material={mat} frustumCulled={false} />;
+}
+
+/* ── Les objets et leurs places ───────────────────────────────────────── */
+
+const _target = new THREE.Vector3();
+
+/** Un objet de la collection, qui glisse vers sa place (principale ou dans l'arc). */
+function Piece({ id, slot, still, onPick }: { id: ItemId; slot: number; still: boolean; onPick: (id: ItemId) => void }) {
+  const group = useRef<THREE.Group>(null);
+  const spin = useRef<THREE.Group>(null);
+  const Curiosity = CURIOSITIES[id];
+  const main = slot === 0;
+  // La place d'arrivée, et la place de départ (pour poser l'objet sans glisser au premier rendu).
+  const [first] = useState(() => placeOf(slot));
+
+  useFrame((_, dt) => {
+    const g = group.current;
+    const s = spin.current;
+    if (!g || !s) return;
+    const place = placeOf(slot);
+    _target.set(...place.position);
+    const k = still ? 1 : 1 - Math.exp(-Math.min(dt, 0.1) * 2.6);
+    g.position.lerp(_target, k);
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, place.scale, k));
+    if (main && !still) s.rotation.y += 0.22 * Math.min(dt, 0.1);
+    else if (!main) s.rotation.y = THREE.MathUtils.lerp(s.rotation.y, Math.round(s.rotation.y / (Math.PI * 2)) * Math.PI * 2, k);
+  });
 
   const onClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
-    // Un glissement pour tourner n'est pas un clic.
-    if (e.delta > 6) return;
-    onPick(obj.id);
+    if (!main) onPick(id);
   };
 
   return (
-    // Le repère local de la vitrine : +z regarde vers l'extérieur du cercle.
-    <group position={vitrineBase(index, count, rtl)} rotation={[0, angleOf(index, count, rtl), 0]}>
+    <group ref={group} position={first.position} scale={first.scale}>
       <group
+        ref={spin}
         onClick={onClick}
         onPointerOver={(e) => {
           e.stopPropagation();
-          document.body.style.cursor = "pointer";
+          if (!main) document.body.style.cursor = "pointer";
         }}
         onPointerOut={() => (document.body.style.cursor = "")}
       >
-        {/* Socle en métal champagne, avec un filet de lumière à son sommet. */}
-        <mesh position={[0, PLINTH_H / 2, 0]} material={m.champagne}>
-          <cylinderGeometry args={[PLINTH_R, PLINTH_R + 0.05, PLINTH_H, 48]} />
-        </mesh>
-        <mesh position={[0, PLINTH_H + 0.006, 0]} material={m.warmLight}>
-          <cylinderGeometry args={[PLINTH_R + 0.01, PLINTH_R + 0.01, 0.012, 48]} />
-        </mesh>
-        {/* L'objet. */}
-        <group position={[0, OBJECT_Y, 0]}>
-          <Curiosity still={still} />
-        </group>
-        {/* La vitrine : un cylindre et un dôme de verre, un anneau doré à leur pied. */}
-        <mesh position={[0, PLINTH_H + GLASS_H / 2 + 0.01, 0]} material={glassMat}>
-          <cylinderGeometry args={[GLASS_R, GLASS_R, GLASS_H, 40, 1, true]} />
-        </mesh>
-        <mesh position={[0, PLINTH_H + GLASS_H + 0.01, 0]} material={glassMat}>
-          <sphereGeometry args={[GLASS_R, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
-        </mesh>
-        <mesh position={[0, PLINTH_H + 0.03, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.champagne}>
-          <torusGeometry args={[GLASS_R, 0.015, 8, 48]} />
-        </mesh>
+        <Curiosity still={still || !main} />
       </group>
-      {/* Le numéro, sur la face avant du socle. */}
-      <mesh position={[0, PLINTH_H * 0.72, PLINTH_R + 0.03]} material={number}>
-        <planeGeometry args={[0.32, 0.16]} />
-      </mesh>
-      {/* Le projecteur doré et son cône de lumière, à peine visible. */}
-      <primitive object={target} position={[0, OBJECT_Y, 0]} />
-      <spotLight
-        position={[0, spotY, spotZ]}
-        target={target}
-        color="#f0d3a0"
-        intensity={selected ? 30 : 20}
-        distance={7}
-        decay={1.5}
-        angle={0.34}
-        penumbra={0.75}
-      />
-      <mesh position={[0, (spotY + PLINTH_H) / 2, spotZ / 2]} rotation={[Math.atan2(spotZ, spotY - PLINTH_H), 0, 0]} material={beamMat}>
-        <cylinderGeometry args={[0.04, 0.6, spotY - PLINTH_H, 32, 1, true]} />
-      </mesh>
     </group>
   );
 }
 
-/* ── Le cadrage : champ de vision et décalage selon l'écran ───────────── */
+/* ── La caméra, la finesse ────────────────────────────────────────────── */
 
-/** Le titre occupe une partie de l'écran : l'image se décale vers l'espace libre. */
-function Framing({ rtl }: { rtl: boolean }) {
+/** La caméra est fixe ; son champ de vision s'adapte à la forme de la toile. */
+function Framing() {
   const last = useRef("");
   useFrame((state) => {
     const cam = state.camera as THREE.PerspectiveCamera;
-    const { width: w, height: h } = state.size;
-    const aspect = w / Math.max(1, h);
+    const aspect = state.size.width / Math.max(1, state.size.height);
     const fov = fovFor(aspect);
-    const shift = viewShift(aspect, rtl);
-    const key = `${w}x${h}:${fov}:${shift.x}:${shift.y}`;
+    const key = `${aspect.toFixed(3)}:${fov.toFixed(2)}`;
     if (key === last.current) return;
     last.current = key;
     cam.fov = fov;
-    cam.aspect = aspect;
-    cam.setViewOffset(w, h, shift.x * w, shift.y * h, w, h);
+    cam.position.set(...CAMERA.position);
+    cam.lookAt(...CAMERA.target);
     cam.updateProjectionMatrix();
     state.invalidate();
   }, -2);
-  return null;
-}
-
-/* ── La caméra : entrée, rotation à la main, vol vers une vitrine ─────── */
-
-type Controls = ComponentRef<typeof OrbitControls>;
-type Flight = { fromP: THREE.Vector3; fromT: THREE.Vector3; toP: THREE.Vector3; toT: THREE.Vector3; start: number; ms: number };
-
-function CameraRig({ selectedIndex, count, rtl, still }: { selectedIndex: number; count: number; rtl: boolean; still: boolean }) {
-  // Les contrôles par défaut (OrbitControls `makeDefault`), lus dans l'état de la scène.
-  const get = useThree((s) => s.get);
-  const ready = useThree((s) => s.controls) != null;
-  // Le format de l'écran, arrondi (un redimensionnement recadre la vue).
-  const aspect = useThree((s) => Math.round((s.size.width / Math.max(1, s.size.height)) * 20) / 20);
-  const flight = useRef<Flight | null>(null);
-  const entered = useRef(false);
-
-  useEffect(() => {
-    const { camera, invalidate } = get();
-    const c = get().controls as Controls | null;
-    if (!c) return;
-    const pose: Pose = selectedIndex >= 0 ? focusPose(selectedIndex, count, rtl, aspect) : overviewPose(aspect);
-    const toP = new THREE.Vector3(...pose.position);
-    const toT = new THREE.Vector3(...pose.target);
-
-    if (still) {
-      // Mouvement réduit : la caméra se place directement.
-      entered.current = true;
-      flight.current = null;
-      camera.position.copy(toP);
-      c.target.copy(toT);
-      c.update();
-      invalidate();
-      return;
-    }
-    if (!entered.current) {
-      // L'arrivée : la caméra part du seuil de la pièce et entre lentement.
-      entered.current = true;
-      const start = entryPose(aspect, rtl);
-      camera.position.set(...start.position);
-      c.target.set(...start.target);
-      flight.current = { fromP: camera.position.clone(), fromT: c.target.clone(), toP, toT, start: performance.now(), ms: ENTRY_MS };
-      return;
-    }
-    flight.current = { fromP: camera.position.clone(), fromT: c.target.clone(), toP, toT, start: performance.now(), ms: FLIGHT_MS };
-  }, [selectedIndex, count, rtl, still, aspect, get, ready]);
-
-  useFrame((state) => {
-    const c = state.controls as Controls | null;
-    if (!c) return;
-    const f = flight.current;
-    // La rotation lente n'a lieu qu'en vue d'ensemble, hors vol, sans mouvement réduit.
-    c.autoRotate = !still && selectedIndex < 0 && !f;
-    if (!f) {
-      c.enabled = true;
-      return;
-    }
-    c.enabled = false;
-    const t = Math.min(1, (performance.now() - f.start) / f.ms);
-    const e = easeCamera(t);
-    state.camera.position.lerpVectors(f.fromP, f.toP, e);
-    c.target.lerpVectors(f.fromT, f.toT, e);
-    c.update();
-    if (t >= 1) flight.current = null;
-  });
-
   return null;
 }
 
@@ -303,63 +340,36 @@ function Quality() {
   );
 }
 
-/** La brume suit la distance de la caméra : les vitrines restent nettes, le mur se perd dans la nuit. */
-function Fog() {
-  const aspect = useThree((s) => Math.round((s.size.width / Math.max(1, s.size.height)) * 10) / 10);
-  const d = overviewDistance(aspect);
-  return <fog attach="fog" args={["#050e10", d + 3, d + 20]} />;
-}
-
-export function CabinetScene({
-  objects,
-  selected,
-  onPick,
-  rtl,
-  still,
-}: {
-  objects: CabinetObject[];
-  selected: ItemId | null;
-  onPick: (id: ItemId) => void;
-  rtl: boolean;
-  still: boolean;
-}) {
-  const selectedIndex = objects.findIndex((o) => o.id === selected);
+export function CabinetScene({ order, onPick, still }: { order: ItemId[]; onPick: (id: ItemId) => void; still: boolean }) {
   useEffect(() => () => void (document.body.style.cursor = ""), []);
+  // Avec le mouvement réduit, la scène ne se redessine que sur demande : un échange de places en est une.
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(() => invalidate(), [order, invalidate]);
+  // Chaque objet garde sa clé : seul son numéro de place change.
+  const slotOf = (id: ItemId) => order.indexOf(id);
+  const ids = useMemo(() => [...order].sort(), [order]);
 
   return (
     <>
       <Quality />
-      <Framing rtl={rtl} />
-      <color attach="background" args={["#050e10"]} />
-      <Fog />
-      <hemisphereLight args={["#1d3b3d", "#050e10", 0.7]} />
-      <ambientLight intensity={0.15} />
-      <pointLight position={[0, 5, 0]} color={light("#ffd6a0", 1)} intensity={6} distance={12} decay={1.5} />
+      <Framing />
+      <fog attach="fog" args={["#0a1a1d", 7.5, 14]} />
+      <hemisphereLight args={["#1d3b3d", "#050e10", 0.45]} />
+      <ambientLight intensity={0.1} />
+      {/* Une faible lumière chaude pour deviner les objets de l'arc. */}
+      <pointLight position={[0, 3.5, -3.5]} color={light("#ffd6a0", 1)} intensity={4} distance={9} decay={1.6} />
 
-      <Room />
-      {objects.map((obj, i) => (
-        <Vitrine
-          key={obj.id}
-          obj={obj}
-          index={i}
-          count={objects.length}
-          rtl={rtl}
-          selected={i === selectedIndex}
-          still={still}
-          onPick={onPick}
-        />
+      <Floor />
+      <MainPlinth />
+      <SmallPlinths />
+      <Beam />
+      <Ribbon still={still} phase={0} y={2.2} opacity={0.55} color="#f0d3a0" />
+      <Ribbon still={still} phase={2.1} y={1.85} opacity={0.28} color="#c99a5b" />
+      <Dust still={still} />
+
+      {ids.map((id) => (
+        <Piece key={id} id={id} slot={slotOf(id)} still={still} onPick={onPick} />
       ))}
-
-      <OrbitControls
-        makeDefault
-        enableZoom={false}
-        enablePan={false}
-        enableDamping={!still}
-        autoRotateSpeed={rtl ? 0.35 : -0.35}
-        minPolarAngle={0.55}
-        maxPolarAngle={1.52}
-      />
-      <CameraRig selectedIndex={selectedIndex} count={objects.length} rtl={rtl} still={still} />
     </>
   );
 }
