@@ -182,7 +182,7 @@ export function D1Halls({
                       <Link
                         href={hallHref(locale, id)}
                         aria-label={d1.enterLabel.replace("{hall}", hall.title)}
-                        className="d1-link d1-label inline-flex items-center gap-1.5"
+                        className="d1-btn-outline d1-btn-sm"
                       >
                         {d1.enter}
                         <ArrowIcon className="size-[0.9em] rtl:-scale-x-100" />
