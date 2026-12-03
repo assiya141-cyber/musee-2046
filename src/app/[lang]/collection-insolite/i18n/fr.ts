@@ -99,6 +99,29 @@ const fr = {
       sources: ["NASA, « Ingenuity Mars Helicopter »", "NASA JPL, « Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter »"],
     },
   },
+  cabinet: {
+    heading: "Entrez dans le cabinet",
+    intro:
+      "Sept vitrines, sept objets façonnés comme des souvenirs : chacun évoque une histoire vraie. Approchez-vous de celui qui vous intrigue.",
+    hint: "Faites glisser la souris ou le doigt pour tourner autour des vitrines. Choisissez un objet, dans la scène ou avec les boutons, pour vous en approcher.",
+    sceneLabel:
+      "Une pièce sombre où sept vitrines en verre sont posées en cercle sur des socles dorés, chacune éclairée par un projecteur. Chaque vitrine abrite un objet qui évoque un cartel de la collection.",
+    listLabel: "Les sept vitrines",
+    choose: "Choisissez une vitrine pour lire son cartel.",
+    overview: "Vue d’ensemble",
+    readCartel: "Lire le cartel complet",
+    announce: "Vitrine ouverte : {title}, {year}.",
+    overviewAnnounce: "Retour à la vue d’ensemble du cabinet.",
+    objects: {
+      voorwerp: "Un nuage de points vert-bleu en spirale, à côté d’une petite galaxie dorée.",
+      foldit: "Une chaîne de protéine dorée, repliée sur elle-même comme un casse-tête.",
+      steak: "Une boîte de laboratoire en verre qui contient une galette faite de fines bandes empilées.",
+      lepine: "Un téléphone dont l’écran montre une goutte dorée, et une médaille posée devant.",
+      chenille: "Une petite chenille posée sur un film de plastique percé de trous.",
+      paperfuge: "Un disque de papier qui tourne très vite entre deux ficelles tenues par deux poignées.",
+      ingenuity: "Un petit hélicoptère à deux hélices superposées, qui porte un minuscule morceau de tissu.",
+    },
+  },
   sources: {
     heading: "Sources",
     intro: "Toutes les informations de cette salle sont réelles. Vous pouvez les vérifier ici.",

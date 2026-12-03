@@ -99,8 +99,31 @@ const en = {
       sources: ["NASA, “Ingenuity Mars Helicopter”", "NASA JPL, “Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter”"],
     },
   },
+  cabinet: {
+    heading: "Step into the cabinet",
+    intro:
+      "Seven display cases, seven objects shaped like memories: each one recalls a true story. Move closer to the one that intrigues you.",
+    hint: "Drag with the mouse or your finger to walk around the cases. Choose an object, in the scene or with the buttons, to move closer to it.",
+    sceneLabel:
+      "A dark room where seven glass display cases stand in a circle on golden pedestals, each lit by a spotlight. Each case holds an object that recalls a label from the collection.",
+    listLabel: "The seven display cases",
+    choose: "Choose a display case to read its label.",
+    overview: "Overview",
+    readCartel: "Read the full label",
+    announce: "Display case open: {title}, {year}.",
+    overviewAnnounce: "Back to the overview of the cabinet.",
+    objects: {
+      voorwerp: "A spiral cloud of blue-green dots, next to a small golden galaxy.",
+      foldit: "A golden protein chain, folded on itself like a puzzle.",
+      steak: "A glass laboratory dish holding a patty made of thin stacked strips.",
+      lepine: "A phone whose screen shows a golden drop, with a medal placed in front of it.",
+      chenille: "A small caterpillar resting on a plastic film full of holes.",
+      paperfuge: "A paper disc spinning very fast between two strings held by two handles.",
+      ingenuity: "A small helicopter with two stacked rotors, carrying a tiny piece of fabric.",
+    },
+  },
   sources: {
-    heading: "Sources",
+    heading:"Sources",
     intro: "Everything in this hall is real. You can check it here.",
     newTab: "(opens in a new tab)",
     languages: { fr: "in French", en: "in English" },

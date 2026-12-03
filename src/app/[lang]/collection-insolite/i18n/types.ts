@@ -54,6 +54,29 @@ export type InsoliteTexts = {
     sourceLink: string;
   };
   items: Record<ItemId, ItemTexts>;
+  /** Le cabinet des curiosités en 3D, au-dessus des cartels. */
+  cabinet: {
+    heading: string;
+    intro: string;
+    /** Comment manipuler la scène (souris, doigt, boutons). */
+    hint: string;
+    /** Texte alternatif de toute la scène 3D. */
+    sceneLabel: string;
+    /** Nom de la liste des sept boutons. */
+    listLabel: string;
+    /** Message du petit cartel quand aucune vitrine n'est choisie. */
+    choose: string;
+    /** Bouton pour revenir à la vue de toute la pièce. */
+    overview: string;
+    /** Lien vers le cartel complet, plus bas dans la page. */
+    readCartel: string;
+    /** Annonce pour les lecteurs d'écran : {title}, {year}. */
+    announce: string;
+    /** Annonce du retour à la vue d'ensemble. */
+    overviewAnnounce: string;
+    /** Ce que montre chaque objet en 3D (texte alternatif). */
+    objects: Record<ItemId, string>;
+  };
   sources: {
     heading: string;
     intro: string;

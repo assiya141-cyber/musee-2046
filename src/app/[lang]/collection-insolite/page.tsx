@@ -5,6 +5,7 @@ import { ArrowIcon } from "@/components/icons";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
+import { CabinetSection } from "./_components/cabinet/cabinet-section";
 import { PageHeader } from "./_components/page-header";
 import { items } from "./data";
 import ar from "./i18n/ar";
@@ -69,6 +70,21 @@ export default async function CollectionInsolitePage() {
           <p className="type-lead mt-6 text-ivory-dim">{t.intro}</p>
           <p className="type-body mt-6 border-s border-gold/50 ps-5 text-muted">{t.memory}</p>
         </header>
+
+        {/* Le cabinet des curiosités en 3D (les cartels HTML restent plus bas) */}
+        <CabinetSection
+          t={t.cabinet}
+          surpriseLabel={t.gallery.surpriseLabel}
+          pieces={itemIds.map((id, i) => ({
+            id,
+            num: String(i + 1).padStart(2, "0"),
+            year: items[id].year,
+            title: t.items[id].title,
+            place: t.items[id].place,
+            surprise: t.items[id].surprise,
+            object: t.cabinet.objects[id],
+          }))}
+        />
 
         {/* Légende des étiquettes */}
         <section aria-labelledby="legende-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
