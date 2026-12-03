@@ -73,4 +73,6 @@ export const archiveUrl = (year: number) => `https://www.nuitdelinfo.com/archive
 export const sources = {
   bulletin: "https://1024.socinfo.fr/2020/04/1024_15_2020_107.pdf",
   index: "https://www.nuitdelinfo.com/nuitinfo/editions_precedentes",
+  /** Bulletin 1024 n° 17 (avril 2021), article du bureau : l'édition 2020 s'est tenue à distance. */
+  pandemic: "https://1024.socinfo.fr/2021/04/1024_17_2021_113.pdf",
 } as const;

@@ -53,6 +53,7 @@ const en = {
     officialTitle: "Official title",
     officialSlogan: "Official slogan",
     source: "Source",
+    pandemic: "Held remotely, during the Covid-19 pandemic.",
     summaries: {
       2009: "Recycling computer equipment through a social network.",
       2010: "Organising car-sharing among students of the same university.",
@@ -83,8 +84,21 @@ const en = {
     intro: "Each year in the timeline links to its official page. The general information comes from these documents:",
     bulletin: "“La Nuit de l’info, le plus fun serious-game regroupant des milliers d’étudiants”, 1024, bulletin of the Société informatique de France, no. 15, April 2020",
     index: "Nuit de l’Info, “Éditions précédentes” (past editions)",
+    pandemic:
+      "“La Nuit de l’info pendant une pandémie…” (the Nuit de l’Info during a pandemic), the Nuit de l’Info committee, 1024, bulletin of the Société informatique de France, no. 17, April 2021",
     newTab: "(opens in a new tab)",
     inFrench: "in French",
+  },
+  tunnel: {
+    scroll: "Scroll to enter the tunnel",
+    skip: "Skip the tunnel and go to the timeline",
+    sceneLabel:
+      "The tunnel of time: a dark corridor lined with 19 columns of light, one for each edition from 2007 to 2025. Their height shows the number of participants: from 202 in 2007 to 6,177 in 2025, with a dip in 2020 (1,308). At the end of the corridor, a glowing portal: 2026, the twentieth edition.",
+    legend: "Column height: number of participants",
+    listLabel: "The editions, year by year",
+    seeInTimeline: "See in the timeline",
+    announce: "{year}, {edition}: {participants}.",
+    portalEyebrow: "2026 · Twentieth edition",
   },
   outro: {
     heading: "The visit continues",
