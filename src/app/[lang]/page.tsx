@@ -1,3 +1,4 @@
+import { D1Footer } from "@/components/d1/d1-footer";
 import { D1Header } from "@/components/d1/d1-header";
 import { D1Hero } from "@/components/d1/d1-hero";
 import { D1Closing, D1Halls, D1Metrics } from "@/components/d1/d1-sections";
@@ -24,6 +25,7 @@ export default async function HomePage() {
         <D1Halls locale={locale} t={dict.halls} />
         <D1Closing locale={locale} />
       </main>
+      <D1Footer locale={locale} />
     </div>
   );
 }

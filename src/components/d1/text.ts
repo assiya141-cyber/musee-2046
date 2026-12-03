@@ -20,6 +20,28 @@ type D1Text = {
     enter: string;
     /** "{hall}": the hall's name, for screen readers. */
     enterLabel: string;
+    /** "{n}": the hall's rank, "{total}": the number of halls. */
+    rank: string;
+    /** The hall's six pieces, as a list that opens. */
+    pieces: string;
+    /** Under the strip: "{a}" archive pieces, "{f}" memories of the future. */
+    legend: string;
+  };
+  footer: {
+    label: string;
+    tagline: string;
+    about: { heading: string; text: string };
+    sources: {
+      heading: string;
+      archive: string;
+      futur: string;
+      all: string;
+      credits: readonly string[];
+    };
+    access: { heading: string; text: string; simple: string };
+    privacy: { heading: string; text: string };
+    languages: string;
+    legal: string;
   };
   closing: {
     heading: string;
@@ -46,6 +68,39 @@ const fr = {
   halls: {
     enter: "Entrer dans la salle",
     enterLabel: "Entrer dans la {hall}",
+    rank: "Salle {n} sur {total}",
+    pieces: "Les six pièces de la salle",
+    legend: "{a} archives · {f} souvenirs du futur",
+  },
+  footer: {
+    label: "Pied de page",
+    tagline: "Le musée des réussites de l’Humanité, de 2006 à 2046.",
+    about: {
+      heading: "À propos du musée",
+      text: "Un musée virtuel imaginé par la Team VOID pendant la Nuit de l’Info 2026, la 20e édition. Une obscure IA nous a montré 2046 ; revenus en 2026, nous exposons ce que nous avons vu avant que le souvenir ne s’efface.",
+    },
+    sources: {
+      heading: "Sources et crédits",
+      archive: "réussite réelle, de 2006 à 2026, toujours accompagnée de sa source.",
+      futur: "imaginée par l’équipe, de 2027 à 2046. C’est un récit, pas une prédiction.",
+      all: "Toutes les sources, pièce par pièce",
+      credits: [
+        "Carte de la Terre : Natural Earth (domaine public)",
+        "3D : three.js et React Three Fiber",
+        "Polices : Inter et IBM Plex Sans Arabic (licence SIL OFL)",
+      ],
+    },
+    access: {
+      heading: "Accessibilité",
+      text: "Le musée vise le niveau AA des règles WCAG : tout fonctionne au clavier, le texte s’agrandit (A+), les animations s’arrêtent si vous le demandez à votre appareil, et chaque scène 3D a un équivalent en texte. Il n’a pas encore été audité par un organisme extérieur.",
+      simple: "Version accessible, sans 3D",
+    },
+    privacy: {
+      heading: "Vie privée",
+      text: "Sans compte, sans cookie et sans mesure d’audience. Seuls trois réglages restent dans votre navigateur : vos souvenirs restaurés, la taille du texte et l’introduction déjà vue.",
+    },
+    languages: "Langue",
+    legal: "Team VOID · Nuit de l’Info 2026",
   },
   closing: {
     heading: "L’avenir se construit maintenant.",
@@ -72,6 +127,39 @@ const ar = {
   halls: {
     enter: "ادخل القاعة",
     enterLabel: "ادخل {hall}",
+    rank: "القاعة {n} من {total}",
+    pieces: "قطع القاعة الست",
+    legend: "{a} قطع أرشيف · {f} ذكريات من المستقبل",
+  },
+  footer: {
+    label: "تذييل الصفحة",
+    tagline: "متحف إنجازات البشرية، من 2006 إلى 2046.",
+    about: {
+      heading: "عن المتحف",
+      text: "متحف افتراضي تخيّله فريق Team VOID خلال «ليلة المعلوماتية» 2026، في دورتها العشرين. أرتنا آلةُ ذكاءٍ اصطناعي غامضة عام 2046؛ وبعد عودتنا إلى 2026 نعرض ما رأيناه قبل أن تتلاشى الذكرى.",
+    },
+    sources: {
+      heading: "المصادر والإسهامات",
+      archive: "إنجاز حقيقي، من 2006 إلى 2026، يرافقه مصدره دائمًا.",
+      futur: "تخيّله الفريق، من 2027 إلى 2046. إنه حكاية، لا تنبّؤ.",
+      all: "كل المصادر، قطعةً قطعة",
+      credits: [
+        "خريطة الأرض: Natural Earth (ملكية عامة)",
+        "الأبعاد الثلاثية: three.js و React Three Fiber",
+        "الخطوط: Inter و IBM Plex Sans Arabic (رخصة SIL OFL)",
+      ],
+    },
+    access: {
+      heading: "إمكانية الوصول",
+      text: "يسعى المتحف إلى مستوى AA من قواعد WCAG: كل شيء يعمل بلوحة المفاتيح، والنص يكبر (A+)، والحركة تتوقف إن طلبتَ ذلك من جهازك، ولكل مشهد ثلاثي الأبعاد نصٌّ مكافئ. لم تدقّقه بعدُ جهةٌ خارجية.",
+      simple: "النسخة الميسّرة، بلا أبعاد ثلاثية",
+    },
+    privacy: {
+      heading: "الخصوصية",
+      text: "بلا حساب، وبلا ملفات تعريف ارتباط، وبلا قياس للزيارات. لا يبقى في متصفحك إلا ثلاثة إعدادات: ذكرياتك المستعادة، وحجم النص، ومشاهدة المقدمة.",
+    },
+    languages: "اللغة",
+    legal: "Team VOID · ليلة المعلوماتية 2026",
   },
   closing: {
     heading: "المستقبل يُبنى الآن.",
@@ -98,6 +186,39 @@ const en = {
   halls: {
     enter: "Enter the hall",
     enterLabel: "Enter the {hall}",
+    rank: "Hall {n} of {total}",
+    pieces: "The hall’s six pieces",
+    legend: "{a} archives · {f} memories of the future",
+  },
+  footer: {
+    label: "Footer",
+    tagline: "The museum of humanity’s achievements, from 2006 to 2046.",
+    about: {
+      heading: "About the museum",
+      text: "A virtual museum imagined by Team VOID during the Nuit de l’Info 2026, its 20th edition. An obscure AI showed us 2046; back in 2026, we exhibit what we saw before the memory fades.",
+    },
+    sources: {
+      heading: "Sources and credits",
+      archive: "a real achievement, from 2006 to 2026, always shown with its source.",
+      futur: "imagined by the team, from 2027 to 2046. It is a story, not a prediction.",
+      all: "Every source, piece by piece",
+      credits: [
+        "Map of the Earth: Natural Earth (public domain)",
+        "3D: three.js and React Three Fiber",
+        "Fonts: Inter and IBM Plex Sans Arabic (SIL OFL licence)",
+      ],
+    },
+    access: {
+      heading: "Accessibility",
+      text: "The museum aims for WCAG level AA: everything works with a keyboard, text can be enlarged (A+), animations stop if you ask your device to, and every 3D scene has a text equivalent. It has not yet been audited by an outside body.",
+      simple: "Accessible version, without 3D",
+    },
+    privacy: {
+      heading: "Privacy",
+      text: "No account, no cookies and no audience measurement. Only three settings stay in your browser: your restored memories, the text size and whether you have seen the intro.",
+    },
+    languages: "Language",
+    legal: "Team VOID · Nuit de l’Info 2026",
   },
   closing: {
     heading: "The future is being built now.",

@@ -412,3 +412,102 @@ html[data-intro] .d1 .intro {
   color: var(--d1-porcelain);
   background: transparent;
 }
+
+/* ── Halls: each one told apart by what it holds ─────────────────────── */
+
+/* The hall's rank, large and quiet, in the corner of its picture. */
+.d1-hall-number {
+  font-size: clamp(2.5rem, 3vw + 1.25rem, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.009em;
+  font-variant-numeric: tabular-nums;
+  color: var(--d1-steel);
+}
+/* Progress through the museum: five short steps. */
+.d1-rank-step {
+  width: 1rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--d1-graphite);
+  &[data-on] {
+    background: var(--d1-porcelain);
+  }
+}
+
+/* The six pieces on 2006 → 2046: archives porcelain, the future orange. */
+.d1-strip {
+  position: relative;
+  height: 14px;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--d1-graphite);
+  }
+}
+.d1-strip-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--d1-steel);
+}
+.d1-strip-dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-inline-start: -5px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--d1-porcelain);
+  &[data-kind="futur"] {
+    background: var(--d1-orange);
+  }
+}
+
+/* The list that opens: a hairline above, a chevron that turns. */
+.d1-details {
+  border-top: 1px solid var(--d1-hairline);
+  padding-top: 1rem;
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    border-radius: 10px;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::after {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      rotate: 45deg;
+      translate: 0 -0.15rem;
+      transition: rotate 0.2s var(--d1-ease-ui);
+    }
+  }
+  &[open] > summary::after {
+    rotate: 225deg;
+    translate: 0 0.1rem;
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+.d1-footer {
+  background: var(--d1-stage);
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+.d1-footer-bottom {
+  border-top: 1px solid var(--d1-hairline);
+}
