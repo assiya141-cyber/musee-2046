@@ -40,7 +40,7 @@ function Diamond() {
   return (
     <span
       aria-hidden
-      className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-gold"
+      className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-steel"
     />
   );
 }
@@ -59,7 +59,7 @@ export default async function CollectionInsolitePage() {
   const origins = Object.keys(t.legend.origins) as ItemOrigin[];
 
   return (
-    <div className="halls-backdrop relative flex-1">
+    <div className="bg-gallery-black relative flex-1">
       <PageHeader
         locale={locale}
         path={PATH}
@@ -71,6 +71,7 @@ export default async function CollectionInsolitePage() {
           collections: dict.collections.nav.collections,
           current: t.navLabel,
         }}
+        tools={dict.header.tools}
       />
 
       <main id="contenu" className="pb-[clamp(4rem,9vw,8rem)]">
@@ -93,29 +94,29 @@ export default async function CollectionInsolitePage() {
 
         <div className="wrap">
           {/* Les souvenirs qui s'effacent (exigence 14) */}
-          <p className="type-body mt-[clamp(2.5rem,5vw,4rem)] max-w-[48rem] border-s border-gold/50 ps-5 text-muted">
+          <p className="type-body mt-[clamp(2.5rem,5vw,4rem)] max-w-[48rem] border-s border-graphite ps-5 text-steel">
             {t.memory}
           </p>
 
           {/* Légende des étiquettes */}
           <section
             aria-labelledby="legende-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]"
+            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
           >
             <h2
               id="legende-titre"
-              className="type-hall-title text-balance text-ivory"
+              className="type-hall-title text-balance text-porcelain"
             >
               {t.legend.heading}
             </h2>
-            <p className="type-body mt-4 max-w-[40rem] text-muted">
+            <p className="type-body mt-4 max-w-[40rem] text-steel">
               {t.legend.intro}
             </p>
 
             <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,16rem)_1fr]">
               <div>
-                <h3 className="type-eyebrow text-gold">{t.legend.kindLabel}</h3>
-                <ul className="type-body mt-4 grid gap-2 text-ivory">
+                <h3 className="type-eyebrow text-porcelain">{t.legend.kindLabel}</h3>
+                <ul className="type-body mt-4 grid gap-2 text-porcelain">
                   {kinds.map((k) => (
                     <li key={k} className="flex gap-3">
                       <Diamond />
@@ -125,7 +126,7 @@ export default async function CollectionInsolitePage() {
                 </ul>
               </div>
               <div>
-                <h3 className="type-eyebrow text-gold">
+                <h3 className="type-eyebrow text-porcelain">
                   {t.legend.originLabel}
                 </h3>
                 <dl className="type-body mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
@@ -133,10 +134,10 @@ export default async function CollectionInsolitePage() {
                     <div key={o} className="flex gap-3">
                       <Diamond />
                       <div>
-                        <dt className="text-ivory">
+                        <dt className="text-porcelain">
                           {t.legend.origins[o].name}
                         </dt>
-                        <dd className="text-muted">
+                        <dd className="text-steel">
                           {t.legend.origins[o].hint}
                         </dd>
                       </div>
@@ -150,11 +151,11 @@ export default async function CollectionInsolitePage() {
           {/* La vitrine : les cartels */}
           <section
             aria-labelledby="vitrine-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]"
+            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
           >
             <h2
               id="vitrine-titre"
-              className="type-hall-title text-balance text-ivory"
+              className="type-hall-title text-balance text-porcelain"
             >
               {t.gallery.heading}
             </h2>
@@ -167,17 +168,17 @@ export default async function CollectionInsolitePage() {
                   <li key={id} id={`cartel-${id}`} className="scroll-mt-6">
                     <article
                       aria-labelledby={`cartel-${id}-titre`}
-                      className="glass-panel flex h-full flex-col rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)]"
+                      className="bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] flex h-full flex-col rounded-[28px] p-[clamp(1.25rem,2.5vw,2.25rem)]"
                     >
-                      <p className="type-small flex flex-wrap items-baseline gap-x-3 gap-y-1 text-muted">
-                        <span aria-hidden className="font-latin text-gold">
+                      <p className="type-small flex flex-wrap items-baseline gap-x-3 gap-y-1 text-steel">
+                        <span aria-hidden className="font-latin text-porcelain">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                         <span>
                           <span className="sr-only">
                             {t.gallery.yearLabel}{" "}
                           </span>
-                          <span className="font-latin text-gold-light">
+                          <span className="font-latin text-porcelain">
                             {item.year}
                           </span>
                         </span>
@@ -192,21 +193,21 @@ export default async function CollectionInsolitePage() {
 
                       <h3
                         id={`cartel-${id}-titre`}
-                        className="type-tagline mt-3 text-balance text-ivory"
+                        className="type-tagline mt-3 text-balance text-porcelain"
                       >
                         {it.title}
                       </h3>
 
                       <dl className="type-small mt-4 flex flex-wrap gap-2">
-                        <div className="flex items-center gap-2 rounded-full border border-gold/45 px-3 py-1">
-                          <dt className="text-muted">{t.legend.kindLabel}</dt>
-                          <dd className="text-gold-light">
+                        <div className="flex items-center gap-2 rounded-full border border-graphite px-3 py-1">
+                          <dt className="text-steel">{t.legend.kindLabel}</dt>
+                          <dd className="text-porcelain">
                             {t.legend.kinds[item.kind]}
                           </dd>
                         </div>
-                        <div className="flex items-center gap-2 rounded-full border border-gold/45 px-3 py-1">
-                          <dt className="text-muted">{t.legend.originLabel}</dt>
-                          <dd className="text-gold-light">
+                        <div className="flex items-center gap-2 rounded-full border border-graphite px-3 py-1">
+                          <dt className="text-steel">{t.legend.originLabel}</dt>
+                          <dd className="text-porcelain">
                             {t.legend.origins[item.origin].name}
                           </dd>
                         </div>
@@ -234,7 +235,7 @@ export default async function CollectionInsolitePage() {
 
                       <a
                         href={`#sources-${id}`}
-                        className="type-ui mt-auto self-start pt-6 text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light"
+                        className="type-ui mt-auto self-start pt-6 text-sky-link underline-offset-4 hover:underline"
                       >
                         {t.gallery.sourceLink}
                         <span className="sr-only"> : {it.title}</span>
@@ -249,15 +250,15 @@ export default async function CollectionInsolitePage() {
           {/* Fin de salle */}
           <section
             aria-labelledby="suite-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]"
+            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
           >
             <h2
               id="suite-titre"
-              className="type-hall-title text-balance text-ivory"
+              className="type-hall-title text-balance text-porcelain"
             >
               {t.outro.heading}
             </h2>
-            <p className="type-lead mt-4 max-w-[40rem] text-ivory-dim">
+            <p className="type-lead mt-4 max-w-[40rem] text-steel">
               {t.outro.text}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -278,21 +279,21 @@ export default async function CollectionInsolitePage() {
           <section
             id="sources"
             aria-labelledby="sources-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]"
+            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
           >
             <h2
               id="sources-titre"
-              className="type-hall-title text-balance text-ivory"
+              className="type-hall-title text-balance text-porcelain"
             >
               {t.sources.heading}
             </h2>
-            <p className="type-body mt-4 text-muted">{t.sources.intro}</p>
+            <p className="type-body mt-4 text-steel">{t.sources.intro}</p>
 
             <ol className="mt-8 grid gap-6 md:grid-cols-2">
               {itemIds.map((id) => (
                 <li key={id} id={`sources-${id}`} className="scroll-mt-6">
-                  <h3 className="type-ui text-ivory">
-                    <a href={`#cartel-${id}`} className="hover:text-gold-light">
+                  <h3 className="type-ui text-porcelain">
+                    <a href={`#cartel-${id}`} className="hover:text-porcelain">
                       {t.items[id].title}
                     </a>
                   </h3>
@@ -306,13 +307,13 @@ export default async function CollectionInsolitePage() {
                             hrefLang={source.lang}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="break-words text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light"
+                            className="break-words text-sky-link underline-offset-4 hover:underline"
                           >
                             {t.items[id].sources[s]}
                             <span className="sr-only"> {t.sources.newTab}</span>
                           </a>
                           {source.lang !== locale && (
-                            <span className="text-muted">
+                            <span className="text-steel">
                               {" "}
                               ({t.sources.languages[source.lang]})
                             </span>

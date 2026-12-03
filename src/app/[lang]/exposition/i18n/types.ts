@@ -47,6 +47,8 @@ export type ExpoTexts = {
     officialTitle: string;
     officialSlogan: string;
     source: string;
+    /** Note de l'édition 2020 (source : `sources.pandemic` de data.ts). */
+    pandemic: string;
     /** Résumé de chaque thème, en langage simple (2007 et 2008 : slogan affiché tel quel). */
     summaries: Record<SummaryYear, string>;
   };
@@ -56,9 +58,25 @@ export type ExpoTexts = {
     intro: string;
     bulletin: string;
     index: string;
+    pandemic: string;
     newTab: string;
     /** Affiché après une source en français, sur les pages AR et EN. */
     inFrench: string;
+  };
+  /** Le tunnel du temps : la scène 3D du haut de la page. */
+  tunnel: {
+    /** Indicateur sous l'introduction. */
+    scroll: string;
+    /** Lien d'évitement vers la frise. */
+    skip: string;
+    /** Description de la scène et de ses données (pour les lecteurs d'écran). */
+    sceneLabel: string;
+    legend: string;
+    listLabel: string;
+    seeInTimeline: string;
+    /** Annonce après le choix d'une année : « {year} », « {edition} », « {participants} ». */
+    announce: string;
+    portalEyebrow: string;
   };
   /** `avenir` : bouton principal, étape suivante de la visite. */
   outro: { heading: string; text: string; avenir: string; insolite: string; collections: string };
