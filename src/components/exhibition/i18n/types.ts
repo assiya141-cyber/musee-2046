@@ -28,4 +28,14 @@ export type ExhibitionUiTexts = {
     /** A hall whose exhibitions are not written yet. */
     preparing: { title: string; text: string };
   };
+  /** The steles of a hall's room (Hall 1), and the panel each one opens. */
+  steles: {
+    /** For screen readers: the group of steles. */
+    label: string;
+    /** The call to open a stele, on it. */
+    discover: string;
+    close: string;
+    /** Shown on a stele and its panel when the texts are only in French. */
+    inFrench: string;
+  };
 };

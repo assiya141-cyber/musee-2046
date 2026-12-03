@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { HallTextVersion, type HallText } from "@/components/exhibition/hall-text-version";
 import { exhibitionUiTexts } from "@/components/exhibition/i18n";
+import { steleCards } from "@/components/exhibition/stele-card";
+import { StelePanels } from "@/components/exhibition/stele-panels";
 import { RoomVisit } from "@/components/museum/room-visit";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -51,6 +53,9 @@ export async function HallRoomPage({ id }: { id: HallId }) {
   const path = hallPath(id);
   const number = hallIds.indexOf(id) + 1;
   const title = dict.halls.items[id].title;
+  // Hall 1's steles: its approved exhibitions (in French while not translated).
+  const steleDoc = id === "ai" ? (iaContent[locale] ?? iaContent.fr) : null;
+  const steleInFrench = id === "ai" && !iaContent[locale];
 
   return (
     <div className="relative isolate flex flex-1 flex-col bg-night">
@@ -76,8 +81,16 @@ export async function HallRoomPage({ id }: { id: HallId }) {
             textLabel={ui.room.textVersion}
             lookHint={dict.collections.lookHint}
             recenter={dict.collections.recenter}
+            steles={steleDoc ? steleCards(steleDoc) : undefined}
+            steleTexts={
+              steleDoc
+                ? { label: ui.steles.label, discover: ui.steles.discover, inFrench: steleInFrench ? ui.steles.inFrench : undefined }
+                : undefined
+            }
           />
         </section>
+
+        {steleDoc && <StelePanels locale={locale} doc={steleDoc} inFrench={steleInFrench} />}
 
         <HallTextVersion locale={locale} hallNumber={number} hallTitle={title} path={path} text={hallText(id, locale)} />
       </main>

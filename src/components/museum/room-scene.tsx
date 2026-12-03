@@ -9,6 +9,7 @@ import { Architecture } from "./scene/architecture";
 import { Glow } from "./scene/effects";
 import { Exhibits } from "./scene/exhibits";
 import { Floor, Pools, Visitors } from "./scene/floor-people";
+import { Steles } from "./scene/steles";
 import { City, Sky, Traffic } from "./scene/sky-city";
 
 /**
@@ -67,6 +68,7 @@ export function RoomScene({ rtl, quality }: { rtl: boolean; quality: RoomQuality
       <Traffic />
       <Architecture list={list} />
       <Exhibits list={list} />
+      <Steles list={list} rtl={rtl} />
       <Floor reflect={quality.reflect} />
       <Pools list={list} />
       <Visitors />

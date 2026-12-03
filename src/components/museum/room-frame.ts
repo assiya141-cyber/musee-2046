@@ -279,7 +279,7 @@ const INSIDE = 1.2;
  * view's width where the screen allows. The hall's other rooms are out of
  * sight behind the walls.
  */
-export function interiorCamera(cam: RoomCamera, bay: Bay): RoomCamera {
+export function interiorCamera(cam: RoomCamera, bay: Bay, options: { pitch?: number; fov?: number } = {}): RoomCamera {
   const lean = roomLean(bay);
   const [x, , z] = onBay(bay, lean * -INSIDE, 0, -INSIDE);
   const pictureY = SILL + (bay.height + 1.0) / 2;
@@ -295,8 +295,8 @@ export function interiorCamera(cam: RoomCamera, bay: Bay): RoomCamera {
     y,
     z,
     yaw: Math.atan2(-(px - x), -(pz - z)),
-    pitch: Math.atan2(pictureY - y, distance),
-    fov,
+    pitch: options.pitch ?? Math.atan2(pictureY - y, distance),
+    fov: options.fov ?? fov,
   };
 }
 
@@ -432,4 +432,79 @@ export function slotBoxFor(circle: Omit<ScreenCircle, "at">) {
   const unit = circleIn({ left: 0, top: 0, width: 1, height: 1 });
   const size = circle.r / unit.r;
   return { left: circle.x - unit.x * size, top: circle.y - unit.y * size, width: size, height: size };
+}
+
+/* ── The steles of a room (Hall 1: "Les souvenirs à rallumer") ─────────── */
+
+/** A room with steles looks only a little up (at them and the picture behind), not up at the picture's middle. */
+export const STELE_PITCH = 4 * deg;
+
+/** A stele's glass pane (m): half its width, its bottom and top above the room's floor (SILL); its emblem's centre above it. */
+export const STELE = { halfWidth: 0.32, bottom: 0.8, top: 1.8, emblemY: 2.06 } as const;
+
+/**
+ * On a narrow (portrait) screen the four steles cannot be read at once:
+ * the view narrows to about one stele's width, and the visitor turns from
+ * one to the next (vertical field of view, degrees).
+ */
+export function narrowSteleFov(aspect: number) {
+  const halfAcross = Math.atan(0.5 / 3.2);
+  return (2 * Math.atan(Math.tan(halfAcross) / aspect)) / deg;
+}
+
+/**
+ * Where each stele stands, seen from the visitor's place inside the room:
+ * its direction (degrees, + to the right of straight ahead) and distance
+ * (m). Four depths, near and far in turn, not a line; spaced so that
+ * their panes do not cover one another from there.
+ */
+const STELE_SPOTS = [
+  { angle: -19, distance: 2.95 },
+  { angle: -6.5, distance: 3.45 },
+  { angle: 7, distance: 3.0 },
+  { angle: 19.5, distance: 3.5 },
+] as const;
+
+export type SteleSpot = {
+  /** Foot of the stele, on the floor. */
+  foot: Vec3;
+  /** Turn (rad) that faces the stele's front (+z) to the visitor. */
+  yaw: number;
+  /** The pane's corners (top-left, top-right, bottom-right, bottom-left), for its HTML face. */
+  corners: [Vec3, Vec3, Vec3, Vec3];
+  /** Distance from the visitor (nearer panes are laid over farther ones). */
+  distance: number;
+  /** How far to turn from straight ahead to face it (rad, + to the left: a view's yaw). */
+  turn: number;
+};
+
+/** The four steles of a room, in reading order (mirrored in Arabic: the first on the right). */
+export function steleSpots(bay: Bay, rtl: boolean): SteleSpot[] {
+  const lean = roomLean(bay);
+  const [ex, , ez] = onBay(bay, lean * -INSIDE, 0, -INSIDE);
+  const [px, , pz] = onBay(bay, lean * -PICTURE_DEPTH, 0, -PICTURE_DEPTH);
+  const ahead = Math.atan2(-(px - ex), -(pz - ez));
+  return STELE_SPOTS.map(({ angle, distance }) => {
+    const yaw = ahead - (rtl ? -angle : angle) * deg;
+    const x = ex - Math.sin(yaw) * distance;
+    const z = ez - Math.cos(yaw) * distance;
+    // Facing the visitor: the front (+z) turned towards the eye.
+    const face = Math.atan2(ex - x, ez - z);
+    // The visitor's right, looking at the stele.
+    const rx = Math.cos(face);
+    const rz = -Math.sin(face);
+    const { halfWidth: h, bottom, top } = STELE;
+    return {
+      foot: [x, SILL, z],
+      yaw: face,
+      distance,
+      turn: yaw - ahead,
+      corners: [
+        [x - rx * h, SILL + top, z - rz * h],
+        [x + rx * h, SILL + top, z + rz * h],
+        [x + rx * h, SILL + bottom, z + rz * h],
+        [x - rx * h, SILL + bottom, z - rz * h],
+      ],
+    };
+  });
 }

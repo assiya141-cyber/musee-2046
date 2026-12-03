@@ -33,4 +33,10 @@ export const ar = {
       text: "معروضات هذه القاعة قيد الكتابة والتحقق.",
     },
   },
+  steles: {
+    label: "اللوحات الأربع في القاعة",
+    discover: "اكتشف",
+    close: "إغلاق",
+    inFrench: "الترجمة قيد الإنجاز: النص بالفرنسية",
+  },
 } satisfies ExhibitionUiTexts;

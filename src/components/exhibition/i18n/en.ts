@@ -33,4 +33,10 @@ export const en = {
       text: "The exhibitions of this hall are being written and checked.",
     },
   },
+  steles: {
+    label: "The hall’s four steles",
+    discover: "Discover",
+    close: "Close",
+    inFrench: "Translation in progress: text in French",
+  },
 } satisfies ExhibitionUiTexts;

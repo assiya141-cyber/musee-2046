@@ -1128,7 +1128,7 @@ main:has(.hall-stage[data-entering]) .nova {
 .room-visit {
   touch-action: pan-y;
   /* Walking in or out: the controls step aside. */
-  &[data-entering] :is(.room-name, .room-controls) {
+  &[data-entering] :is(.room-name, .room-controls, .steles) {
     opacity: 0;
     pointer-events: none;
   }
@@ -1171,6 +1171,149 @@ main:has(.hall-stage[data-entering]) .nova {
 @media (prefers-reduced-motion: reduce) {
   .room-name,
   .room-controls {
+    transition: none;
+  }
+}
+
+/* ── Hall 1's steles: their words, laid onto their glass panes ── */
+
+.steles {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+  transition: opacity 0.35s ease-out;
+}
+
+/* Sized and placed by the page (room-visit.tsx); type scales with the pane's width (--w). */
+.stele {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--w, 300px) * 0.07) calc(var(--w, 300px) * 0.075) calc(var(--w, 300px) * 0.06);
+  border: 1px solid rgb(201 154 91 / 0.5);
+  border-radius: calc(var(--w, 300px) * 0.025);
+  background: linear-gradient(180deg, rgb(18 41 43 / 0.58), rgb(5 14 16 / 0.74));
+  color: var(--color-ivory);
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    background-color 0.25s ease-out,
+    border-color 0.25s ease-out;
+  &:not([data-placed]) {
+    visibility: hidden;
+  }
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-gold-light);
+    background: linear-gradient(180deg, rgb(29 59 61 / 0.7), rgb(5 14 16 / 0.8));
+  }
+}
+
+.stele-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.stele-kind {
+  font-size: calc(var(--w, 300px) * 0.044);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+}
+
+.stele-date {
+  margin-top: calc(var(--w, 300px) * 0.03);
+  font-size: calc(var(--w, 300px) * 0.11);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-gold);
+}
+
+.stele-title {
+  margin-top: calc(var(--w, 300px) * 0.035);
+  font-size: calc(var(--w, 300px) * 0.07);
+  line-height: 1.15;
+  color: var(--color-ivory);
+}
+
+.stele-intro {
+  margin-top: calc(var(--w, 300px) * 0.04);
+  font-size: calc(var(--w, 300px) * 0.056);
+  line-height: 1.38;
+  color: var(--color-ivory-dim);
+}
+
+.stele-note {
+  margin-top: calc(var(--w, 300px) * 0.03);
+  font-size: calc(var(--w, 300px) * 0.044);
+  color: var(--color-gold-light);
+}
+
+.stele-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--w, 300px) * 0.02);
+  margin-top: auto;
+  padding-top: calc(var(--w, 300px) * 0.03);
+  font-size: calc(var(--w, 300px) * 0.046);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-gold-light);
+  &:lang(ar) {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+
+/* The panel a stele opens: the exhibition in full. */
+.stele-dialog {
+  width: min(56rem, calc(100% - 2rem));
+  max-width: none;
+  max-height: min(88svh, 64rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgb(201 154 91 / 0.45);
+  border-radius: 1.25rem;
+  background: var(--color-night);
+  color: var(--color-ivory);
+  overflow: auto;
+  overscroll-behavior: contain;
+  &::backdrop {
+    background: rgb(5 14 16 / 0.74);
+  }
+}
+
+.stele-dialog-inner {
+  padding: 0 clamp(1.25rem, 4vw, 3rem) clamp(1.75rem, 4vw, 3rem);
+}
+
+.stele-dialog-close {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  padding-block: clamp(1rem, 2.4vw, 1.5rem) 0.5rem;
+  background: linear-gradient(180deg, var(--color-night) 70%, transparent);
+}
+
+html:has(.stele-dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steles,
+  .stele {
     transition: none;
   }
 }

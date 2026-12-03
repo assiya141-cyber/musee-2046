@@ -10,7 +10,20 @@ import type { Object3D } from "three";
  * hall itself never changes.
  */
 const pieces = new Map<string, Object3D>();
+/** What only shows inside a room (its steles): seen there, never from the hall. */
+const interiors = new Map<string, Object3D>();
 let inside: string | null = null;
+
+/** The room the visitor stands in, if any. */
+export const insideRoom = () => inside;
+
+/** scene/steles.tsx: what a room shows only to a visitor inside it (null: taken down). */
+export function registerInterior(id: string, group: Object3D | null) {
+  if (group) {
+    interiors.set(id, group);
+    group.visible = id === inside;
+  } else interiors.delete(id);
+}
 
 /** exhibits.tsx: a room's pieces, as they are built (null: taken down). */
 export function registerPieces(id: string, group: Object3D | null) {
@@ -24,4 +37,5 @@ export function registerPieces(id: string, group: Object3D | null) {
 export function showInside(id: string | null) {
   inside = id;
   for (const [key, group] of pieces) group.visible = key !== id;
+  for (const [key, group] of interiors) group.visible = key === id;
 }

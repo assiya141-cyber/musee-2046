@@ -16,7 +16,7 @@ export type HallText =
   /** Not written yet. */
   | { kind: "preparing" };
 
-type Ui = (typeof exhibitionUiTexts)[Locale];
+export type Ui = (typeof exhibitionUiTexts)[Locale];
 
 /**
  * The accessible text version of a hall, right under its 3D room on the
@@ -124,10 +124,23 @@ function DocumentArticle({ ex, ui }: { ex: ExhibitDocument; ui: Ui }) {
         <p className="type-small mt-4 text-muted">{ex.meta}</p>
       </header>
 
+      <DocumentBody ex={ex} ui={ui} level={4} />
+    </article>
+  );
+}
+
+/**
+ * An exhibition's parts and sources, as written (approved text, verbatim):
+ * in the text version (headings h4), and in the panel a stele opens (h3).
+ */
+export function DocumentBody({ ex, ui, level }: { ex: ExhibitDocument; ui: Ui; level: 3 | 4 }) {
+  const Heading = level === 3 ? "h3" : "h4";
+  return (
+    <>
       <div className="mt-10 max-w-[50rem] space-y-12">
         {ex.sections.map((section, i) => (
           <section key={i}>
-            <h4 className="type-tagline text-gold-light">{section.title}</h4>
+            <Heading className="type-tagline text-gold-light">{section.title}</Heading>
             <div className="mt-5 space-y-4">
               {section.blocks.map((block, j) => (
                 <DocBlockView key={j} block={block} />
@@ -137,8 +150,8 @@ function DocumentArticle({ ex, ui }: { ex: ExhibitDocument; ui: Ui }) {
         ))}
       </div>
 
-      <Sources sources={ex.sources} ui={ui} />
-    </article>
+      <Sources sources={ex.sources} ui={ui} level={level} />
+    </>
   );
 }
 
@@ -311,11 +324,12 @@ function Items({ items }: { items: ExhibitItem[] }) {
   );
 }
 
-function Sources({ sources, ui }: { sources: { label: string; href: string }[]; ui: Ui }) {
+function Sources({ sources, ui, level = 4 }: { sources: { label: string; href: string }[]; ui: Ui; level?: 3 | 4 }) {
+  const Heading = level === 3 ? "h3" : "h4";
   return (
     <details className="glass-panel group mt-12 max-w-[58rem] rounded-2xl">
       <summary className="type-ui flex cursor-pointer list-none items-center justify-between gap-4 p-[clamp(1.1rem,2vw,1.6rem)] text-ivory hover:text-gold-light [&::-webkit-details-marker]:hidden">
-        <h4>{ui.sections.sources(sources.length)}</h4>
+        <Heading>{ui.sections.sources(sources.length)}</Heading>
         <span aria-hidden className="text-gold transition-transform duration-300 group-open:rotate-45 motion-reduce:transition-none">
           +
         </span>

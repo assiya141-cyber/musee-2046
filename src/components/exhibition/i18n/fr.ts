@@ -33,4 +33,10 @@ export const fr = {
       text: "Les expositions de cette salle sont en cours d’écriture et de vérification.",
     },
   },
+  steles: {
+    label: "Les quatre stèles de la salle",
+    discover: "Découvrir",
+    close: "Fermer",
+    inFrench: "Texte en français",
+  },
 } satisfies ExhibitionUiTexts;

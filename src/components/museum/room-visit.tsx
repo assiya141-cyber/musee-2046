@@ -4,17 +4,35 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { RichText } from "@/components/exhibition/rich-text";
+import { steleDialogId, type SteleCard } from "@/components/exhibition/stele-card";
 import { ArrowIcon, DocumentIcon } from "@/components/icons";
 import type { HallId } from "@/i18n/types";
 
 import { LookController } from "./look-controller";
-import { bays, entryCamera, interiorCamera, roomCamera, roomLookLimits, type RoomCamera } from "./room-frame";
+import {
+  bays,
+  entryCamera,
+  interiorCamera,
+  pin,
+  project,
+  quadMatrix,
+  roomCamera,
+  roomLookLimits,
+  STELE,
+  narrowSteleFov,
+  STELE_PITCH,
+  steleSpots,
+  type RoomCamera,
+} from "./room-frame";
 import { noteReturn } from "./room-return";
 
 /** Walking in through the opening, and back out to it (ms). */
 const IN_MS = 1400;
 const OUT_MS = 1100;
 const deg = Math.PI / 180;
+/** A stele's pane, width over height. */
+const PANE_ASPECT = (STELE.halfWidth * 2) / (STELE.top - STELE.bottom);
 
 /**
  * One hall's room, seen from inside: the hall's page (/[lang]/collections/<hall>).
@@ -29,6 +47,10 @@ const deg = Math.PI / 180;
  *
  * The 3D is never the only way in: "Accessible text version" leads to the
  * hall's full texts as HTML, right below on the same page (#texte).
+ *
+ * Hall 1 has its four steles ("Les souvenirs à rallumer", scene/steles.tsx):
+ * their words are real buttons laid onto their glass panes (as the hall's
+ * signs are), each opening its exhibition's panel (stele-panels.tsx).
  */
 export function RoomVisit({
   hallId,
@@ -41,6 +63,8 @@ export function RoomVisit({
   textLabel,
   lookHint,
   recenter,
+  steles,
+  steleTexts,
 }: {
   hallId: HallId;
   rtl: boolean;
@@ -53,6 +77,9 @@ export function RoomVisit({
   textLabel: string;
   lookHint: string;
   recenter: string;
+  /** Hall 1: its four steles, and their words. */
+  steles?: SteleCard[];
+  steleTexts?: { label: string; discover: string; inFrench?: string };
 }) {
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
@@ -69,12 +96,50 @@ export function RoomVisit({
   const setWalking = useCallback((on: boolean) => stage.current?.toggleAttribute("data-entering", on), []);
 
   const bay = useMemo(() => bays(rtl).find((b) => b.id === hallId)!, [rtl, hallId]);
+  const hasSteles = Boolean(steles?.length);
+  const spots = useMemo(() => (hasSteles ? steleSpots(bay, rtl) : []), [hasSteles, bay, rtl]);
+  const steleEls = useRef<(HTMLButtonElement | null)[]>([]);
+  /** Each stele's element size, fixed while the view moves (re-measured when it rests). */
+  const steleSized = useRef<({ width: number; height: number } | null)[]>([]);
 
-  const onView = useCallback((view: RoomCamera) => {
-    setView.current?.(view);
-    const off = look.current?.offset();
-    if (off) setTurned(Math.abs(off.yaw) > 3 * deg || Math.abs(off.pitch) > 3 * deg);
-  }, []);
+  /** Lays each stele's words onto its pane, as seen from `view`. */
+  const placeSteles = useCallback(
+    (view: RoomCamera, resize: boolean) => {
+      const s = sizeRef.current;
+      if (!s) return;
+      spots.forEach((spot, i) => {
+        const el = steleEls.current[i];
+        if (!el) return;
+        const points = spot.corners.map((c) => project(view, s.w, s.h, c));
+        if (points.some((p) => !p)) {
+          el.removeAttribute("data-placed");
+          return;
+        }
+        if (resize || !steleSized.current[i]) {
+          const p = pin(view, s.w, s.h, spot.corners, PANE_ASPECT);
+          if (!p) return;
+          steleSized.current[i] = { width: p.width, height: p.height };
+          el.style.width = `${p.width}px`;
+          el.style.height = `${p.height}px`;
+          el.style.setProperty("--w", `${p.width}px`);
+        }
+        const box = steleSized.current[i]!;
+        el.style.transform = quadMatrix(box.width, box.height, points as Parameters<typeof quadMatrix>[2]);
+        el.setAttribute("data-placed", "");
+      });
+    },
+    [spots],
+  );
+
+  const onView = useCallback(
+    (view: RoomCamera, settled: boolean) => {
+      setView.current?.(view);
+      placeSteles(view, settled);
+      const off = look.current?.offset();
+      if (off) setTurned(Math.abs(off.yaw) > 3 * deg || Math.abs(off.pitch) > 3 * deg);
+    },
+    [placeSteles],
+  );
 
   // The room's size.
   useEffect(() => {
@@ -95,17 +160,31 @@ export function RoomVisit({
   useEffect(() => {
     if (!size || !size.w || !size.h) return;
     const hall = roomCamera(size.w, size.h);
-    const inside = interiorCamera(hall, bay);
+    const narrow = hall.aspect < 1;
+    const inside = interiorCamera(hall, bay, hasSteles ? (narrow ? { pitch: 0, fov: narrowSteleFov(hall.aspect) } : { pitch: STELE_PITCH }) : {});
     if (look.current) {
       look.current.setBase(inside);
+      placeSteles(look.current.view(), true);
       return;
     }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const controller = new LookController(inside, onView, still, roomLookLimits);
     look.current = controller;
     if (still) setWalking(false);
-    else controller.enter(inside, IN_MS, () => setWalking(false), entryCamera(hall, bay));
-  }, [size, bay, onView, setWalking]);
+    else
+      controller.enter(
+        inside,
+        IN_MS,
+        () => {
+          setWalking(false);
+          // Inside: the steles' words re-measured at their resting size (sharp).
+          placeSteles(controller.view(), true);
+          // Narrow screen: one stele at a time, starting with the first.
+          if (narrow && spots[0]) controller.turnTo(spots[0].turn, 0);
+        },
+        entryCamera(hall, bay),
+      );
+  }, [size, bay, onView, setWalking, hasSteles, placeSteles, spots]);
 
   // Leaving (Next may keep the page, hidden, for a return): the view is let go,
   // so coming back walks in again.
@@ -256,6 +335,47 @@ export function RoomVisit({
           {title}
         </h1>
       </div>
+
+      {steles && steleTexts && (
+        <ul aria-label={steleTexts.label} className="steles">
+          {steles.map((stele, i) => (
+            <li key={stele.id}>
+              <button
+                ref={(el) => {
+                  steleEls.current[i] = el;
+                }}
+                type="button"
+                className="stele"
+                // Nearer panes over farther ones.
+                style={{ zIndex: Math.round(10 - (spots[i]?.distance ?? 0) * 2) }}
+                aria-haspopup="dialog"
+                // Reached with the keyboard (not a click or a tap): the view turns to it.
+                onFocus={(e) => {
+                  const spot = spots[i];
+                  if (spot && e.currentTarget.matches(":focus-visible") && !look.current?.entering) look.current?.turnTo(spot.turn, 0);
+                }}
+                onClick={() => (document.getElementById(steleDialogId(stele.id)) as HTMLDialogElement | null)?.showModal()}
+              >
+                <span className="stele-words" lang={steleTexts.inFrench ? "fr" : undefined} dir={steleTexts.inFrench ? "ltr" : undefined}>
+                  <span className="stele-kind">
+                    {stele.number} · {stele.kind}
+                  </span>
+                  <span className="stele-date">{stele.date}</span>
+                  <span className="stele-title">{stele.title}</span>
+                  <span className="stele-intro">
+                    <RichText text={stele.intro} />
+                  </span>
+                </span>
+                {steleTexts.inFrench && <span className="stele-note">{steleTexts.inFrench}</span>}
+                <span className="stele-cta">
+                  {steleTexts.discover}
+                  <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="hall-look">
         {!looked ? (
