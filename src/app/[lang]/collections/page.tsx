@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { ArrowIcon, DocumentIcon } from "@/components/icons";
 import { MuseumRoom } from "@/components/museum/museum-room";
+import { RoomLoader } from "@/components/museum/room-loader";
+import { Timeline } from "@/components/timeline/timeline";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds } from "@/i18n/types";
@@ -43,6 +45,7 @@ export default async function CollectionsPage() {
         homeLabel={dict.header.homeLabel}
         navLabel={dict.header.navLabel}
         languageLabel={dict.header.languageLabel}
+        tools={dict.header.tools}
       />
 
       <main id="contenu" className="absolute inset-0">
@@ -52,11 +55,12 @@ export default async function CollectionsPage() {
           title={t.title}
           description={`${t.subtitle} ${t.intro.join(" ")}`}
           hallsLabel={t.cardsLabel}
-          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}#hall-${id}` }))}
+          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}/salle/${id}` }))}
+          finale={t.finale}
         />
       </main>
 
-      <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[clamp(0.9rem,2.4svh,1.6rem)]">
+      <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
         <Link href={home} className="hall-corner pointer-events-auto">
           <ArrowIcon className="size-[1.1em] -scale-x-100 rtl:scale-x-100" />
           {t.backHome}
@@ -66,6 +70,10 @@ export default async function CollectionsPage() {
           {t.credits}
         </Link>
       </footer>
+
+      <Timeline t={dict.timeline} />
+
+      <RoomLoader label={t.loading.label} lines={t.loading.lines} />
     </div>
   );
 }

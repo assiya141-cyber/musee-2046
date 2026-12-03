@@ -3,6 +3,7 @@ import Link from "next/link";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
+import { HeaderTools } from "../header-tools";
 import { CalendarIcon, CubeIcon, HomeIcon, InfoIcon, TempleIcon } from "../icons";
 
 /**
@@ -11,17 +12,22 @@ import { CalendarIcon, CubeIcon, HomeIcon, InfoIcon, TempleIcon } from "../icons
  * stays on this page. Same metal and type as the homepage header, so the
  * identity carries across the journey.
  */
-export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabel }: {
+export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabel, tools, path = "/collections", current = true }: {
   locale: Locale;
   t: Dictionary["collections"]["nav"];
   homeLabel: string;
   navLabel: string;
   languageLabel: string;
+  tools: Dictionary["header"]["tools"];
+  /** This page, after the language (the language links stay on it). */
+  path?: string;
+  /** Whether this page is the Collections page itself. */
+  current?: boolean;
 }) {
   const home = `/${locale}`;
   const items = [
     { href: home, label: t.home, Icon: HomeIcon },
-    { href: `/${locale}/collections`, label: t.collections, Icon: CubeIcon, current: true },
+    { href: `/${locale}/collections`, label: t.collections, Icon: CubeIcon, current },
     { href: `${home}#about`, label: t.about, Icon: InfoIcon },
     { href: `${home}#visit`, label: t.visit, Icon: CalendarIcon },
   ];
@@ -60,7 +66,7 @@ export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabe
               <li key={l} className="flex items-center">
                 {i > 0 && <span aria-hidden className="mx-3 h-4 w-px bg-ivory/35" />}
                 <Link
-                  href={`/${l}/collections`}
+                  href={`/${l}${path}`}
                   hrefLang={l}
                   lang={l}
                   aria-current={l === locale ? "true" : undefined}
@@ -74,6 +80,7 @@ export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabe
           </ul>
         </nav>
       </div>
+      <HeaderTools locale={locale} t={tools} className="mt-3" />
     </header>
   );
 }

@@ -105,6 +105,8 @@ export type RoomCamera = {
   /** Vertical field of view (degrees). */
   fov: number;
   aspect: number;
+  /** The lean towards a display (room-camera.ts): a turn (radians, + to the left). */
+  yaw?: number;
 };
 
 /** The outer corners of the outermost displays, the ones the view must hold. */
@@ -158,8 +160,13 @@ export function roomCamera(width: number, height: number): RoomCamera {
 
 /** A world point on screen (client px), or null behind the visitor. */
 export function project(cam: RoomCamera, width: number, height: number, [px, py, pz]: Vec3) {
+  // The turn first (three.js order YXZ), then the tilt.
+  const yaw = cam.yaw ?? 0;
+  const dx0 = px;
+  const dz0 = pz - cam.z;
+  const dx = dx0 * Math.cos(yaw) - dz0 * Math.sin(yaw);
+  const dz = dx0 * Math.sin(yaw) + dz0 * Math.cos(yaw);
   const dy = py - EYE;
-  const dz = pz - cam.z;
   const cos = Math.cos(cam.pitch);
   const sin = Math.sin(cam.pitch);
   const y = cos * dy + sin * dz;
@@ -167,7 +174,7 @@ export function project(cam: RoomCamera, width: number, height: number, [px, py,
   if (z > -0.05) return null;
   const tanHalf = Math.tan((cam.fov / 2) * deg);
   return {
-    x: width / 2 + (px / -z / (tanHalf * cam.aspect)) * (width / 2),
+    x: width / 2 + (dx / -z / (tanHalf * cam.aspect)) * (width / 2),
     y: height / 2 - (y / -z / tanHalf) * (height / 2),
   };
 }

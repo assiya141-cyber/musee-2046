@@ -25,12 +25,21 @@ const en = {
     cta: "Explore",
     menuOpen: "Menu",
     menuClose: "Close",
+    tools: {
+      memories: "Memories restored",
+      memoriesValue: "{n} of {total}",
+      accessible: "Accessible version",
+      textSize: "Text size",
+      textSizeValue: "{n}%",
+      tour: "Guided tour",
+    },
   },
   hero: {
     eyebrow: ["Explore", "Discover", "Learn"],
     title: "Museum",
     tagline: ["A journey through time,", "into the future."],
-    primaryCta: "Explore Collections",
+    primaryCta: "Enter the museum",
+    tourCta: "Guided tour",
     trailer: "Watch Trailer",
     scroll: "Scroll to explore",
     sceneLabel:
@@ -112,6 +121,30 @@ const en = {
     sceneLabel:
       "The 2046 hall at night, seen from its polished marble floor: a wide curved wall in champagne metal with five tall lit exhibition displays, one for each hall, from artificial intelligence to future inventions. Above, balconies with plants, a glass dome on steel ribs, and through it a night city of tall lit towers with aircraft and flying cars. A few visitors stand at the displays.",
     placeholder: "Placeholder image",
+    loading: {
+      label: "Loading the museum",
+      lines: [
+        "You are back from 2046. Your memories are already fading…",
+        "An obscure AI, a prompt typed at random, and twenty years crossed.",
+        "In 2046, humanity found a way to live intelligently.",
+        "The museum gathers what you saw, before it all fades away.",
+      ],
+    },
+    finale: {
+      message: "You remember everything. Now it is up to you to build 2046.",
+      close: "Close the message",
+    },
+  },
+  intro: {
+    label: "Introduction",
+    text: "You are back from 2046. Your memories are already fading…",
+    skip: "Skip",
+  },
+  timeline: {
+    label: "Year",
+    today: "Today",
+    eras: { aube: "Dawn", jour: "Day", crepuscule: "Dusk", aurore: "Aurora" },
+    valueText: "{year}, {era} era",
   },
   journey: {
     travelling: "Travelling to 2046",

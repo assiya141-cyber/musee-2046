@@ -44,6 +44,20 @@ export type Dictionary = {
     cta: string;
     menuOpen: string;
     menuClose: string;
+    /** The header's tools, on every page (reference/PROMPT-redesign.md, phases 5–6). */
+    tools: {
+      /** "Souvenirs restaurés": the memories of the future the visitor has restored. */
+      memories: string;
+      /** "{n} sur {total}". */
+      memoriesValue: string;
+      /** Link to /[lang]/simple. */
+      accessible: string;
+      /** The A+ button's name, and its value ("{n} %"). */
+      textSize: string;
+      textSizeValue: string;
+      /** Link to /[lang]/visite (also the G key). */
+      tour: string;
+    };
   };
   hero: {
     eyebrow: readonly [string, string, string];
@@ -52,6 +66,8 @@ export type Dictionary = {
     /** Two lines, broken as in the reference. */
     tagline: readonly [string, string];
     primaryCta: string;
+    /** Second hero button (gold outline): /[lang]/visite. */
+    tourCta: string;
     trailer: string;
     scroll: string;
     /** Text alternative for the 3D Earth. */
@@ -95,6 +111,35 @@ export type Dictionary = {
     sceneLabel: string;
     /** Tag on images that are still temporary stand-ins. */
     placeholder: string;
+    /** Loading screen shown until the 3D hall is complete (reference/DESIGN.md §9). */
+    loading: {
+      /** Accessible name of the progress bar. */
+      label: string;
+      /** Lines of the story shown one after another while the hall loads. */
+      lines: readonly [string, string, string, string];
+    };
+    /** The finale, once every memory is restored (reference/DESIGN.md §6). */
+    finale: {
+      message: string;
+      close: string;
+    };
+  };
+  /** The 6-second intro of the homepage (reference/DESIGN.md §4.1). */
+  intro: {
+    /** Accessible name of the intro's region. */
+    label: string;
+    text: string;
+    skip: string;
+  };
+  /** The year slider 2006 → 2046 at the foot of the 3D halls (reference/DESIGN.md §5). */
+  timeline: {
+    /** Accessible name of the slider. */
+    label: string;
+    /** Above the dashed line at 2026. */
+    today: string;
+    eras: Record<"aube" | "jour" | "crepuscule" | "aurore", string>;
+    /** What a screen reader says for the value: "{year}" and "{era}" are replaced. */
+    valueText: string;
   };
   /** The time-travel sequence between the homepage (2026) and the 2046 hall. */
   journey: {
