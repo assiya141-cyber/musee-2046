@@ -194,13 +194,14 @@
 .avenir-card {
   border-radius: 28px;
   background: linear-gradient(180deg, var(--d1-ink) 0%, var(--d1-black) 55%);
-  box-shadow: inset 0 1px 0 var(--d1-hairline), inset 0 0 0 1px rgb(245 245 247 / 0.06);
+  /* Seulement le filet de lumière du haut (DESIGN1 §4.3) : pas de contour clair sur les côtés. */
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
   transition:
     box-shadow 200ms var(--d1-ease-ui),
     translate 200ms var(--d1-ease-ui);
 }
 .avenir-card:hover {
-  box-shadow: inset 0 1px 0 rgb(245 245 247 / 0.2), inset 0 0 0 1px rgb(245 245 247 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(245 245 247 / 0.24);
 }
 @media (prefers-reduced-motion: no-preference) {
   .avenir-card:hover,
@@ -211,10 +212,10 @@
     transition: translate 200ms var(--d1-ease-ui);
   }
 }
-/* La carte choisie s'illumine : bord porcelaine et halo de lumière bronze. */
+/* La carte choisie s'illumine : bord et halo de lumière bronze (la lumière sur les pièces, DESIGN1 §2.4). */
 .avenir-card[data-mine="true"] {
   box-shadow:
-    inset 0 0 0 1px var(--d1-porcelain),
+    inset 0 0 0 1px rgb(201 154 91 / 0.85),
     0 0 56px -12px rgb(201 154 91 / 0.55);
 }
 .avenir-card-title {
@@ -222,27 +223,23 @@
   line-height: 1.24;
 }
 
-/* La bande visuelle de la carte de vote. */
-.avenir-photo {
-  opacity: 0.85;
-  transition:
-    opacity 400ms var(--d1-ease-arrive),
-    scale 600ms var(--d1-ease-arrive);
+/* La bande du haut de la carte de vote : basse, un cran plus claire (#1d1d1f). */
+.avenir-strip {
+  min-height: 4.25rem;
+  background: var(--d1-ink);
+  border-bottom: 1px solid var(--d1-hairline);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .avenir-vote:hover .avenir-photo {
-    scale: 1.04;
-    opacity: 1;
-  }
+
+/* Le bouton d'écoute des cartes : toujours au même endroit, coin haut de fin
+   (droite en français, gauche en arabe), jamais collé au titre. */
+.avenir-card-listen {
+  position: absolute;
+  top: 1.25rem;
+  inset-inline-end: 1.25rem;
+  z-index: 1;
 }
-.avenir-year {
-  font-family: var(--d1-font);
-  font-size: clamp(3.5rem, 6vw, 5rem);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: rgb(245 245 247 / 0.22);
+.avenir-vote .avenir-card-listen {
+  top: 1.125rem;
 }
 
 /* « Aujourd'hui » : un encadré d'archive (filet Graphite, sans fond). */
@@ -279,4 +276,20 @@
     outline: none;
     box-shadow: var(--focus);
   }
+}
+
+/* ── Réglages propres à cette page (la barre et le compteur sont communs :
+   on ne les modifie pas, on les ajuste seulement ici). ─────────────────── */
+
+/* La barre collante devient opaque : le texte ne se lit plus à travers. */
+.avenir-page .d1-local {
+  background: var(--d1-stage);
+}
+/* Une ancre ou « Descendre » ne cache plus le haut d'une section sous la barre (52 px). */
+.avenir-page :is(section, [id]) {
+  scroll-margin-top: 5rem;
+}
+/* Le compteur « 0 / 15 » n'apparaît qu'à partir du premier souvenir restauré. */
+.avenir-page[data-memories="0"] .memory-count {
+  display: none;
 }

@@ -62,23 +62,25 @@ export function Vote({ t, locale, listen, sdgSource, photos, salles }: Props) {
           const mine = vote === id;
           return (
             <li key={id} className="flex">
-              <article data-mine={mine} className="avenir-card avenir-vote d1-reveal flex w-full flex-col overflow-hidden">
-                {/* Bande visuelle : la salle, et l'année en grand chiffre transparent */}
-                <div className="relative aspect-[16/7] overflow-hidden">
-                  <Image
-                    src={photos[id]}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 384px, (min-width: 768px) 50vw, 100vw"
-                    className="avenir-photo object-cover"
-                  />
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
-                  <span aria-hidden className="avenir-year d1-latin absolute end-4 bottom-1">
-                    {m.year}
+              <article data-mine={mine} className="avenir-card avenir-vote d1-reveal relative flex w-full flex-col overflow-hidden">
+                {/* Bande basse et claire : la salle en petit, puis son nom */}
+                <div className="avenir-strip flex items-center gap-3 py-3 ps-5 pe-16">
+                  <span className="relative size-11 shrink-0 overflow-hidden rounded-[10px]">
+                    <Image src={photos[id]} alt="" fill sizes="44px" className="object-cover" />
                   </span>
+                  <a href={salles[id].href} className="d1-link d1-strong min-w-0">
+                    {salles[id].title}
+                  </a>
                 </div>
+                <ListenButton
+                  locale={locale}
+                  label={listen}
+                  title={item.title}
+                  text={[item.text, `${t.today}. ${item.today}`]}
+                  className="avenir-card-listen"
+                />
 
-                <div className="flex flex-1 flex-col p-6 pt-5">
+                <div className="flex flex-1 flex-col p-5">
                   <p className="flex flex-wrap gap-2">
                     <span className="d1-badge" data-kind="archive">
                       {t.sdgLabel} <span className="d1-latin">{m.sdg}</span>
@@ -88,14 +90,11 @@ export function Vote({ t, locale, listen, sdgSource, photos, salles }: Props) {
                     </span>
                   </p>
 
-                  <div className="mt-4 flex items-start gap-3">
-                    <h3 className="d1-label avenir-card-title flex-1">{item.title}</h3>
-                    <ListenButton locale={locale} label={listen} title={item.title} text={[item.text, `${t.today}. ${item.today}`]} />
-                  </div>
+                  <h3 className="d1-label avenir-card-title mt-3">{item.title}</h3>
                   <p className="d1-body d1-steel mt-2">{item.text}</p>
 
                   {/* Aujourd'hui : le fait réel, avec sa source */}
-                  <div className="avenir-today mt-5 p-4">
+                  <div className="avenir-today mt-4 p-4">
                     <p>
                       <span className="d1-badge" data-kind="archive">
                         {t.today}
@@ -110,10 +109,7 @@ export function Vote({ t, locale, listen, sdgSource, photos, salles }: Props) {
                     </p>
                   </div>
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-                    <a href={salles[id].href} className="d1-link d1-strong">
-                      {salles[id].title}
-                    </a>
+                  <div className="mt-auto pt-5">
                     <button
                       type="button"
                       aria-pressed={mine}

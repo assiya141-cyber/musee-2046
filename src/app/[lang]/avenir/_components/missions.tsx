@@ -45,13 +45,11 @@ function MissionCard({ id, t, href, icon, locale, listen }: CardProps) {
         <article
           inert={flipped}
           data-mine={mine}
-          className="avenir-face avenir-front avenir-card flex flex-col p-7"
+          className="avenir-face avenir-front avenir-card relative flex flex-col p-7"
         >
+          <ListenButton locale={locale} label={listen} title={item.title} text={[item.teaser]} className="avenir-card-listen" />
           <span>{icon}</span>
-          <div className="mt-5 flex items-start gap-3">
-            <h3 className="d1-label avenir-card-title flex-1">{item.title}</h3>
-            <ListenButton locale={locale} label={listen} title={item.title} text={[item.teaser]} />
-          </div>
+          <h3 className="d1-label avenir-card-title mt-5">{item.title}</h3>
           <p className="d1-body d1-steel mt-3">{item.teaser}</p>
           {mine && <p className="d1-label mt-4">{t.chosen}</p>}
           <div className="mt-auto pt-6">
@@ -62,7 +60,7 @@ function MissionCard({ id, t, href, icon, locale, listen }: CardProps) {
           </div>
         </article>
 
-        <article inert={!flipped} className="avenir-face avenir-back avenir-card flex flex-col p-7">
+        <article inert={!flipped} className="avenir-face avenir-back avenir-card relative flex flex-col p-7">
           <h3 className="d1-label avenir-card-title">{item.title}</h3>
           <p className="sr-only">{t.stepsLabel}</p>
           <ol className="d1-body d1-steel mt-4 grid gap-2">

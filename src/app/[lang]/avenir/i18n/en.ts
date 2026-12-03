@@ -10,13 +10,15 @@ const en = {
   listen: "Listen: {title}",
 
   hero: {
-    eyebrow: "Step 1 · Museum exit",
+    eyebrow: "Epilogue · Back to 2026",
     title: "The future starts now",
     sentence: "Back in 2026. What you saw in 2046 is not written yet: it depends on what we do, starting today.",
     timelineLabel: "Timeline: back from 2046 to 2026",
     timelineText: "The timeline goes back from 2046 to 2026. You are in 2026.",
     now: "You are here",
+    seen: "The future you saw",
     scroll: "Scroll down",
+    program: "Coming up",
   },
 
   vote: {

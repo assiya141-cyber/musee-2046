@@ -10,6 +10,7 @@ import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { salleIds, type SalleId } from "../salles/data";
 import { getSallesText } from "../salles/i18n/types";
 import { BuilderIcon, MissionIcon } from "./_components/builder-icons";
+import { AvenirRoot } from "./_components/avenir-root";
 import { HeroTimeline } from "./_components/hero-timeline";
 import { LetterStar } from "./_components/letter-star";
 import { ListenButton } from "./_components/listen";
@@ -77,7 +78,7 @@ export default async function AvenirPage() {
   const links = Object.fromEntries(missionIds.map((id) => [id, missionLinks[id][locale]])) as Record<MissionId, string>;
 
   return (
-    <div className="d1 relative flex-1">
+    <AvenirRoot>
       <D1Bars
         locale={locale}
         path={`/${PATH}`}
@@ -95,14 +96,15 @@ export default async function AvenirPage() {
       <main id="contenu">
         {/* 1. Le retour de 2046 à 2026 */}
         <section aria-labelledby="titre" className="avenir-hero relative overflow-hidden">
-          <div className={`${inner} d1-stage relative flex flex-col items-center justify-center gap-[clamp(2rem,5vh,3.5rem)] py-16 text-center`}>
+          {/* Plus bas que l'écran : on aperçoit le début de la suite (« Au programme ») sous le hero. */}
+          <div className={`${inner} relative flex min-h-[min(calc(100svh-12rem),46rem)] flex-col items-center justify-center gap-[clamp(1.75rem,4vh,2.75rem)] py-14 text-center`}>
             <div>
               <p className="d1-strong d1-steel">{t.hero.eyebrow}</p>
               <h1 id="titre" className="d1-hero mx-auto mt-3 max-w-[18ch] text-balance">
                 {t.hero.title}
               </h1>
             </div>
-            <HeroTimeline label={t.hero.timelineLabel} text={t.hero.timelineText} now={t.hero.now} />
+            <HeroTimeline label={t.hero.timelineLabel} text={t.hero.timelineText} now={t.hero.now} seen={t.hero.seen} />
             <p className="d1-lead d1-steel max-w-[40rem] text-balance">{t.hero.sentence}</p>
             <div className="flex items-center gap-3">
               <ListenButton locale={locale} label={t.listen} title={t.hero.title} text={[t.hero.sentence]} />
@@ -111,9 +113,23 @@ export default async function AvenirPage() {
           </div>
         </section>
 
+        {/* Le début de la suite, visible dès le chargement : les étapes de l'épilogue (visite guidée, exigences 6 et 12). */}
+        <nav aria-label={t.hero.program} className="d1-band border-t border-[var(--d1-hairline)]">
+          <div className={`${inner} py-6`}>
+            <p className="d1-strong d1-steel">{t.hero.program}</p>
+            <ol className="mt-3 flex flex-wrap gap-x-8 gap-y-2">
+              {[t.vote.eyebrow, t.builders.eyebrow, t.missions.eyebrow, t.letter.eyebrow].map((step) => (
+                <li key={step} className="d1-strong">
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </nav>
+
         <RevealContent>
           {/* 2. Quel monde veux-tu en 2046 ? */}
-          <section id="monde" aria-labelledby="monde-titre" className={`avenir-light d1-band scroll-mt-14 ${band}`}>
+          <section id="monde" aria-labelledby="monde-titre" className={`avenir-light d1-band ${band}`}>
             <div className={inner}>
               <div className="grid items-end gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <SectionHead
@@ -144,13 +160,11 @@ export default async function AvenirPage() {
                 {builderIds.map((id) => {
                   const b = t.builders.items[id];
                   return (
-                    <li key={id} className="avenir-card d1-reveal flex flex-col p-7">
+                    <li key={id} className="avenir-card d1-reveal relative flex flex-col p-7">
+                      <ListenButton locale={locale} label={t.listen} title={b.title} text={[b.text]} className="avenir-card-listen" />
                       <BuilderIcon id={id} className="size-8" />
                       <p className="d1-strong d1-steel mt-5">{b.label}</p>
-                      <div className="mt-2 flex items-start gap-3">
-                        <h3 className="d1-label avenir-card-title flex-1">{b.title}</h3>
-                        <ListenButton locale={locale} label={t.listen} title={b.title} text={[b.text]} />
-                      </div>
+                      <h3 className="d1-label avenir-card-title mt-2">{b.title}</h3>
                       <p className="d1-body d1-steel mt-3">{b.text}</p>
                       <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-6">
                         <span className="d1-badge" data-kind="archive">
@@ -266,6 +280,6 @@ export default async function AvenirPage() {
         </div>
         </RevealContent>
       </main>
-    </div>
+    </AvenirRoot>
   );
 }

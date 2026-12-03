@@ -21,7 +21,11 @@ export type AvenirText = {
     /** Lu par les lecteurs d'écran à la place de l'animation. */
     timelineText: string;
     now: string;
+    /** Sous 2046, au départ de la frise. */
+    seen: string;
     scroll: string;
+    /** Nom de la liste des étapes, visible sous le hero avant « Descendre ». */
+    program: string;
   };
 
   vote: {

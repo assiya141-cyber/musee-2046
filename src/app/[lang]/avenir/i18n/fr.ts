@@ -10,13 +10,15 @@ const fr = {
   listen: "Écouter : {title}",
 
   hero: {
-    eyebrow: "Étape 1 · Sortie du musée",
+    eyebrow: "Épilogue · Retour en 2026",
     title: "Le futur commence maintenant",
     sentence: "Retour en 2026. Ce que tu as vu en 2046 n’est pas encore écrit : il dépend de ce que nous ferons dès aujourd’hui.",
     timelineLabel: "Frise du temps : retour de 2046 à 2026",
     timelineText: "La frise revient de 2046 à 2026. Tu es en 2026.",
     now: "Tu es ici",
+    seen: "Le futur aperçu",
     scroll: "Descendre",
+    program: "Au programme",
   },
 
   vote: {
