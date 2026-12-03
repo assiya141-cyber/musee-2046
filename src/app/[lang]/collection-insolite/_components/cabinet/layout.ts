@@ -8,10 +8,10 @@ export type Vec3 = [number, number, number];
 
 /** La pièce principale : son socle, sa taille. */
 export const MAIN = {
-  PLINTH_R: 0.5,
+  PLINTH_R: 0.78,
   PLINTH_H: 1,
   /** Les objets mesurent environ 60 cm ; la pièce principale est agrandie. */
-  SCALE: 2,
+  SCALE: 2.8,
 };
 
 /** Les petites pièces : leur socle bas, leur taille. */

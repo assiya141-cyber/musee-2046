@@ -37,7 +37,7 @@ const wideQuery = "(min-width: 64rem)";
  * glisse dans la pénombre. Sous la pièce : son nom et son année.
  * Téléphone : la scène collée en haut, les cartels défilent dessous.
  *
- * La capsule des chapitres (en bas de l'écran) suit le défilement ; un bouton fait
+ * La capsule des chapitres (en bas de l'écran, seulement pendant les histoires) suit le défilement ; un bouton fait
  * défiler jusqu'à son histoire et place le focus sur son titre.
  *
  * Mouvement réduit (media query CSS, sans saut au chargement) : rien n'est collé,
@@ -68,6 +68,11 @@ export function StorySection({
   const [order, setOrder] = useState<ItemId[]>(() => [FIRST, ...pieces.map((p) => p.id).filter((id) => id !== FIRST)]);
   const [announce, setAnnounce] = useState("");
   const steps = useRef<(HTMLLIElement | null)[]>([]);
+  const bandRef = useRef<HTMLDivElement>(null);
+  // La capsule n'apparaît que pendant les histoires (de la première à la dernière).
+  const [inStory, setInStory] = useState(false);
+  /** Hauteur de la capsule : le haut de l'écran qui reste libre au-dessus d'elle. */
+  const bandHeight = () => bandRef.current?.offsetHeight ?? 0;
 
   const activate = (i: number) => {
     if (i === activeRef.current) return;
@@ -83,12 +88,18 @@ export function StorySection({
     let frame = 0;
     const update = () => {
       frame = 0;
-      const line = window.innerHeight * (window.matchMedia(wideQuery).matches ? 0.5 : 0.72);
+      // La ligne de lecture : au milieu de la place libre au-dessus de la capsule.
+      const free = window.innerHeight - bandHeight();
+      const line = window.matchMedia(wideQuery).matches ? free * 0.5 : window.innerHeight * 0.42 + (free - window.innerHeight * 0.42) * 0.5;
       let index = -1;
       steps.current.forEach((el, i) => {
         if (el && el.getBoundingClientRect().top <= line) index = i;
       });
       activate(index);
+      // Hors des histoires (avant la première, après la dernière) : pas de capsule.
+      // La capsule disparaît dès que le dernier cartel a passé la ligne de lecture.
+      const last = steps.current[steps.current.length - 1]?.getBoundingClientRect();
+      setInStory(index >= 0 && !!last && last.bottom > line);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -115,7 +126,9 @@ export function StorySection({
       const wide = window.matchMedia(wideQuery).matches;
       const r = el.getBoundingClientRect();
       // Ordinateur : le cartel au milieu de l'écran ; téléphone : juste sous la scène collée.
-      const offset = still ? 16 : wide ? Math.max(16, (window.innerHeight - r.height) / 2) : window.innerHeight * 0.45;
+      // Le cartel centré dans la place libre au-dessus de la capsule (ordinateur), ou juste sous la scène (téléphone).
+      const free = window.innerHeight - bandHeight();
+      const offset = still ? 16 : wide ? Math.max(16, (free - r.height) / 2) : window.innerHeight * 0.45;
       window.scrollTo({ top: window.scrollY + r.top - offset, behavior: still ? "instant" : "smooth" });
     }
     document.getElementById(`cartel-${p.id}-titre`)?.focus({ preventScroll: true });
@@ -190,7 +203,7 @@ export function StorySection({
             <div
               ref={frameRef}
               role="img"
-              aria-label={t.cabinet.sceneLabel}
+              aria-label={`${t.cabinet.sceneLabel} ${t.cabinet.objects[light.id]}`}
               className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_8%,black_90%,transparent)]"
             >
               {onClient && (
@@ -221,7 +234,9 @@ export function StorySection({
           {/* Mouvement réduit : les chapitres en haut de la liste (rien n'est collé). */}
           <div className="mb-6 hidden motion-reduce:block">{chapters("inline")}</div>
           <h2 className="type-hall-title text-balance text-porcelain">{t.story.heading}</h2>
-          <ol className="mt-5 grid gap-[clamp(0.75rem,2.5svh,1.5rem)] pb-8 motion-safe:pb-[20svh] motion-safe:lg:pb-4">
+          <ol
+            className="mt-5 grid gap-[clamp(0.75rem,2.5svh,1.5rem)] pb-8 motion-safe:pb-[calc(var(--band)+20svh)] motion-safe:lg:pb-[calc(var(--band)+1rem)]"
+          >
             {pieces.map((p, i) => (
               <li
                 key={p.id}
@@ -238,8 +253,16 @@ export function StorySection({
         </div>
       </div>
 
-      {/* La capsule des chapitres : collée en bas de l'écran pendant les histoires (DESIGN1 §6.16). */}
-      <div className="z-20 pb-2 motion-reduce:hidden motion-safe:sticky motion-safe:bottom-0">
+      {/*
+        La capsule des chapitres (DESIGN1 §6.16) : fixée en bas de l'écran, visible seulement
+        pendant les histoires. Cachée, elle ne reçoit pas le focus (inert). La colonne des
+        cartels réserve sa hauteur : elle ne recouvre jamais le cartel lu.
+      */}
+      <div
+        ref={bandRef}
+        inert={!inStory}
+        className={`fixed inset-x-0 bottom-0 z-20 pb-2 transition-[opacity,translate] duration-300 motion-reduce:hidden ${inStory ? "" : "pointer-events-none translate-y-full opacity-0"}`}
+      >
         <div className="wrap">
           <div className="glass rounded-[36px] [@media(prefers-contrast:more)]:[backdrop-filter:none] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none]">
             <div className="flex h-[calc(var(--band)-0.5rem)] items-center rounded-[36px] bg-charcoal-stage/[0.86] px-3 [@media(prefers-contrast:more)]:border [@media(prefers-contrast:more)]:border-steel [@media(prefers-contrast:more)]:bg-ink-surface [@media(prefers-reduced-transparency:reduce)]:bg-ink-surface">
