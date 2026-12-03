@@ -22,16 +22,16 @@ type ObjectProps = { still: boolean };
 /** Le dessus du socle, dans le repère de l'objet. */
 const FLOOR = -0.41;
 
-/* ── Matériaux (couleurs de DESIGN.md) ────────────────────────────────── */
+/* ── Matériaux (couleurs de DESIGN1.md) ────────────────────────────────── */
 
 const gold = new THREE.MeshStandardMaterial({ color: "#c99a5b", metalness: 0.85, roughness: 0.3 });
-const goldLight = new THREE.MeshStandardMaterial({ color: "#f0d3a0", metalness: 0.6, roughness: 0.35, emissive: "#3a2a10" });
-const bronze = new THREE.MeshStandardMaterial({ color: "#8a5a30", metalness: 0.35, roughness: 0.55 });
-const ivory = new THREE.MeshStandardMaterial({ color: "#f4ede1", metalness: 0, roughness: 0.75 });
-const dark = new THREE.MeshStandardMaterial({ color: "#0a1a1d", metalness: 0.45, roughness: 0.4 });
-const screen = new THREE.MeshBasicMaterial({ color: "#1d3b3d" });
+const goldLight = new THREE.MeshStandardMaterial({ color: "#f5f5f7", metalness: 0.6, roughness: 0.35, emissive: "#1d1d1f" });
+const bronze = new THREE.MeshStandardMaterial({ color: "#c99a5b", metalness: 0.35, roughness: 0.7 });
+const ivory = new THREE.MeshStandardMaterial({ color: "#f5f5f7", metalness: 0, roughness: 0.75 });
+const dark = new THREE.MeshStandardMaterial({ color: "#111111", metalness: 0.45, roughness: 0.4 });
+const screen = new THREE.MeshBasicMaterial({ color: "#1d1d1f" });
 const clearGlass = new THREE.MeshStandardMaterial({
-  color: "#d7e6f2",
+  color: "#f5f5f7",
   metalness: 0.1,
   roughness: 0.1,
   transparent: true,
@@ -73,7 +73,7 @@ function Voorwerp({ still }: ObjectProps) {
   const points = useMemo(
     () =>
       new THREE.PointsMaterial({
-        color: "#9fbcbb",
+        color: "#86868b",
         size: 0.014,
         transparent: true,
         opacity: 0.9,

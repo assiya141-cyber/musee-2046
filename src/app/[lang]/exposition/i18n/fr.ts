@@ -45,6 +45,7 @@ const fr = {
     officialTitle: "Titre officiel",
     officialSlogan: "Slogan officiel",
     source: "Source",
+    pandemic: "Édition à distance, pendant la pandémie de Covid-19.",
     summaries: {
       2009: "Recycler le matériel informatique grâce à un réseau social.",
       2010: "Organiser le covoiturage entre étudiants d’une même université.",
@@ -75,8 +76,21 @@ const fr = {
     intro: "Chaque année de la frise renvoie vers sa page officielle. Les informations générales viennent de ces documents :",
     bulletin: "« La Nuit de l’info, le plus fun serious-game regroupant des milliers d’étudiants », bulletin 1024 de la Société informatique de France, n° 15, avril 2020",
     index: "Nuit de l’Info, « Éditions précédentes »",
+    pandemic:
+      "« La Nuit de l’info pendant une pandémie… », le bureau de la Nuit de l’info, bulletin 1024 de la Société informatique de France, n° 17, avril 2021",
     newTab: "(s’ouvre dans un nouvel onglet)",
     inFrench: "en français",
+  },
+  tunnel: {
+    scroll: "Défiler pour entrer dans le tunnel",
+    skip: "Passer le tunnel et aller à la frise",
+    sceneLabel:
+      "Le tunnel du temps : un couloir sombre bordé de 19 colonnes de lumière, une par édition de 2007 à 2025. Leur hauteur montre le nombre de participants : de 202 en 2007 à 6 177 en 2025, avec un creux en 2020 (1 308). Au bout du couloir, un portail lumineux : 2026, la vingtième édition.",
+    legend: "Hauteur des colonnes : nombre de participants",
+    listLabel: "Les éditions, année par année",
+    seeInTimeline: "Voir dans la frise",
+    announce: "{year}, {edition} : {participants}.",
+    portalEyebrow: "2026 · Vingtième édition",
   },
   outro: {
     heading: "La visite continue",
