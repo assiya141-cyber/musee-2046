@@ -8,11 +8,12 @@ import * as THREE from "three";
 import type { PieceHall } from "@/content/pieces";
 
 import { quadMatrix } from "../museum/room-frame";
-import { light, materials } from "../museum/scene/common";
+import { materials } from "../museum/scene/common";
 import { EraDriver } from "../museum/scene/era-driver";
 import { Sky } from "../museum/scene/sky-city";
 import { CORRIDOR, pictureCorners, viewAt, vitrineCorners, type HallPiece, type Station } from "./corridor-layout";
 import { easeScan, prefersReducedMotion, SCAN_MS } from "./ease";
+import { FloatingFloor, SLAB_Y } from "./floating-floor";
 import { HeroPiece } from "./hero-objects";
 import { drawPieceArt, drawPlate, fontsOf } from "./piece-art";
 
@@ -292,10 +293,9 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
     const fonts = fontsOf(rtl);
     const latin = fontsOf(false);
     return {
-      floor: new THREE.MeshStandardMaterial({ color: "#0b1517", metalness: 0.35, roughness: 0.28, envMapIntensity: 0.6 }),
-      wall: new THREE.MeshStandardMaterial({ color: "#13292b", metalness: 0.2, roughness: 0.7, envMapIntensity: 0.4 }),
-      ceiling: new THREE.MeshStandardMaterial({ color: "#0a1416", metalness: 0.3, roughness: 0.6 }),
-      todayLine: new THREE.MeshBasicMaterial({ color: light("#e9c98f", 1.6) }),
+      // DESIGN1 surfaces: charcoal walls, a black ceiling; the pieces carry the light.
+      wall: new THREE.MeshStandardMaterial({ color: "#151515", metalness: 0.2, roughness: 0.7, envMapIntensity: 0.4 }),
+      ceiling: new THREE.MeshStandardMaterial({ color: "#0a0a0a", metalness: 0.3, roughness: 0.6 }),
       past: textPlane(
         [
           { text: "2006 — 2026", size: 120, font: latin.year, color: "#d4a35a" },
@@ -321,7 +321,6 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
 
   // Between the past and the future: a dashed gold line across the floor.
   const boundary = stations.length > 3 ? (stations[2].z + stations[3].z) / 2 : -20;
-  const dashes = useMemo(() => Array.from({ length: 12 }, (_, i) => -HALF + 0.3 + i * ((HALF * 2 - 0.6) / 11)), [HALF]);
   const pilasters = useMemo(() => {
     const zs: number[] = [];
     for (let z = START_Z - 1.5; z > END_Z; z -= CORRIDOR.SPACING / 2) zs.push(z);
@@ -337,15 +336,7 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, midZ]} material={local.floor}>
-        <planeGeometry args={[HALF * 2, length]} />
-      </mesh>
-      {/* Two champagne inlays along the floor. */}
-      {[-1.2, 1.2].map((x) => (
-        <mesh key={x} position={[x, 0.004, midZ]} rotation={[-Math.PI / 2, 0, 0]} material={m.champagne}>
-          <planeGeometry args={[0.04, length]} />
-        </mesh>
-      ))}
+      {/* The floor is the living, floating slab (floating-floor.tsx). */}
       {/* Walls, with a warm cornice light and a skirting line. */}
       {[-1, 1].map((side) => (
         <group key={side}>
@@ -388,13 +379,8 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
       <mesh position={[-HALF + 0.02, 3.1, futureZ]} rotation={[0, Math.PI / 2, 0]} material={local.future}>
         <planeGeometry args={[3.6, 1.125]} />
       </mesh>
-      {/* Today: the dashed line across the floor, and its name. */}
-      {dashes.map((x) => (
-        <mesh key={x} position={[x, 0.006, boundary]} rotation={[-Math.PI / 2, 0, 0]} material={local.todayLine}>
-          <planeGeometry args={[0.36, 0.05]} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.008, boundary + 0.55]} rotation={[-Math.PI / 2, 0, 0]} material={local.today}>
+      {/* Today: its line is drawn by the floor; here, its name. */}
+      <mesh position={[0, SLAB_Y + 0.006, boundary + 0.55]} rotation={[-Math.PI / 2, 0, 0]} material={local.today}>
         <planeGeometry args={[3.2, 0.4]} />
       </mesh>
       {/* The far end: 2046 in gold on the end wall. */}
@@ -504,7 +490,8 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
     }
     cam.rotation.order = "YXZ";
     cam.position.set(0, CORRIDOR.EYE, view.z);
-    cam.rotation.set(0.04, view.yaw, 0);
+    // Slightly down: the living floor is part of the view.
+    cam.rotation.set(-0.06, view.yaw, 0);
     cam.updateMatrixWorld();
 
     // The memories: faded, scanning, or restored.
@@ -654,12 +641,13 @@ export function CorridorScene({
     <>
       <Quality level={level} onLevel={onLevel} />
       <EraDriver />
-      <color attach="background" args={["#03060f"]} />
+      <color attach="background" args={["#000000"]} />
       <hemisphereLight args={["#3b5596", "#2a1c0e", 0.5]} />
       <ambientLight intensity={0.12} />
       {level === 2 ? <Reflections /> : null}
       <Sky star={[0, 1, 0]} starSize={0.0001} />
       <Shell stations={stations} labels={labels} rtl={rtl} />
+      <FloatingFloor hall={hall} stations={stations} keys={keys} bridgeRef={bridgeRef} level={level} />
       {mats.map((m, i) => (
         <Vitrine key={stations[i].piece.id} st={stations[i]} mats={m} />
       ))}
@@ -667,7 +655,7 @@ export function CorridorScene({
       {hero ? (
         <HeroPiece
           hall={hall}
-          position={[hero.side * (CORRIDOR.HALF - 1.25), 0, hero.z + 2.2]}
+          position={[hero.side * (CORRIDOR.HALF - 1.25), SLAB_Y, hero.z + 2.2]}
           onOpen={() => onOpen(hero.piece.id)}
         />
       ) : null}
