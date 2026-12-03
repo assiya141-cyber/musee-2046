@@ -37,7 +37,6 @@ const en = {
     archiveTag: "Archive",
   },
   gallery: {
-    heading: "The display case",
     yearLabel: "Year",
     placeLabel: "Place",
     surpriseLabel: "Why it is surprising",
@@ -145,14 +144,8 @@ const en = {
   cabinet: {
     explore: "Explore the 7 stories",
     scroll: "Scroll to explore",
-    heading: "Choose a curiosity",
-    hint: "Choose an object, in the scene or with the buttons below: it steps into the light and its label appears.",
     sceneLabel:
       "A room in half-light. In the centre, on a golden pedestal, an object from the collection turns slowly in a beam of light, in front of a thin golden ribbon. Behind it, six smaller objects wait in an arc.",
-    listLabel: "The seven objects of the cabinet",
-    inLight: "In the light",
-    readCartel: "Read the full label",
-    announce: "In the light: {title}, {year}.",
     objects: {
       voorwerp: "A spiral cloud of blue-green dots, next to a small golden galaxy.",
       foldit: "A golden protein chain, folded on itself like a puzzle.",

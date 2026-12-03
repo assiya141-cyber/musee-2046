@@ -5,10 +5,8 @@ import { ArrowIcon } from "@/components/icons";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
-import { CabinetSection } from "./_components/cabinet/cabinet-section";
-import { CartelStory } from "./_components/cartel-story";
 import { PageHeader } from "./_components/page-header";
-import { TermTooltip } from "./_components/term-tooltip";
+import { StorySection } from "./_components/story/story-section";
 import { items } from "./data";
 import ar from "./i18n/ar";
 import en from "./i18n/en";
@@ -69,136 +67,61 @@ export default async function CollectionInsolitePage() {
       />
 
       <main id="contenu" className="pb-[clamp(4rem,9vw,8rem)]">
-        {/* En haut : le cabinet des curiosités en 3D, plein écran, avec le titre (h1) par-dessus ;
-            juste dessous, les sept boutons et le petit cartel. Les cartels HTML restent plus bas. */}
-        <CabinetSection
+        {/* Les histoires se racontent dans le cabinet : le titre (h1), puis les sept cartels courts,
+            à côté de la scène 3D qui reste à l'écran (exigences 5, 8, 15, 18). */}
+        <StorySection
+          locale={locale}
           hero={{ eyebrow: t.eyebrow, title: t.title, intro: t.intro }}
-          t={t.cabinet}
-          essentialLabel={t.gallery.essentialLabel}
-          pieces={itemIds.map((id, i) => ({
-            id,
-            num: String(i + 1).padStart(2, "0"),
-            year: items[id].year,
-            title: t.items[id].title,
-            place: t.items[id].place,
-            essential: t.items[id].essential,
-            object: t.cabinet.objects[id],
-          }))}
+          t={{ cabinet: t.cabinet, story: t.story }}
+          labels={{
+            yearLabel: t.gallery.yearLabel,
+            placeLabel: t.gallery.placeLabel,
+            archiveTag: t.legend.archiveTag,
+            sourceLink: t.gallery.sourceLink,
+            cartel: {
+              essential: t.gallery.essentialLabel,
+              readMore: t.gallery.readMore,
+              readLess: t.gallery.readLess,
+              listen: t.gallery.listen,
+              stop: t.gallery.stop,
+              surprise: t.gallery.surpriseLabel,
+              note: t.gallery.noteLabel,
+            },
+          }}
+          pieces={itemIds.map((id, i) => {
+            const item = items[id];
+            const it = t.items[id];
+            return {
+              id,
+              num: String(i + 1).padStart(2, "0"),
+              year: item.year,
+              title: it.title,
+              short: it.short,
+              place: it.place,
+              essential: it.essential,
+              story: it.story,
+              surprise: it.surprise,
+              note: it.note,
+              kind: { label: t.legend.kindLabel, value: t.legend.kinds[item.kind], hint: t.legend.kindHints[item.kind] },
+              origin: {
+                label: t.legend.originLabel,
+                value: t.legend.origins[item.origin].name,
+                hint: t.legend.origins[item.origin].hint,
+              },
+            };
+          })}
         />
 
         <div className="wrap">
           {/* Les souvenirs qui s'effacent (exigence 14) */}
-          <p className="type-body mt-[clamp(2.5rem,5vw,4rem)] max-w-[48rem] border-s border-graphite ps-5 text-steel">
+          <p className="type-body mt-[clamp(2rem,4vw,3rem)] max-w-[48rem] border-s border-graphite ps-5 text-steel">
             {t.memory}
           </p>
-
-          {/* La vitrine : les cartels */}
-          <section
-            aria-labelledby="vitrine-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
-          >
-            <h2
-              id="vitrine-titre"
-              className="type-hall-title text-balance text-porcelain"
-            >
-              {t.gallery.heading}
-            </h2>
-
-            <ol className="mt-8 grid gap-[clamp(1.25rem,2.5vw,2rem)] lg:grid-cols-2">
-              {itemIds.map((id, i) => {
-                const item = items[id];
-                const it = t.items[id];
-                return (
-                  <li key={id} id={`cartel-${id}`} className="scroll-mt-6">
-                    <article
-                      aria-labelledby={`cartel-${id}-titre`}
-                      className="bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] flex h-full flex-col rounded-[28px] p-[clamp(1.25rem,2.5vw,2.25rem)]"
-                    >
-                      <p className="type-small flex flex-wrap items-baseline gap-x-3 gap-y-1 text-steel">
-                        <span aria-hidden className="font-latin text-porcelain">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
-                        <span>
-                          <span className="sr-only">
-                            {t.gallery.yearLabel}{" "}
-                          </span>
-                          <span className="font-latin text-porcelain">
-                            {item.year}
-                          </span>
-                        </span>
-                        <span aria-hidden>·</span>
-                        <span>
-                          <span className="sr-only">
-                            {t.gallery.placeLabel}{" "}
-                          </span>
-                          {it.place}
-                        </span>
-                      </p>
-
-                      <h3
-                        id={`cartel-${id}-titre`}
-                        className="type-tagline mt-3 text-balance text-porcelain"
-                      >
-                        {it.title}
-                      </h3>
-
-                      {/* Étiquette ARCHIVE (DESIGN1 §2.5), puis Type et Origine : leur explication s'ouvre en info-bulle. */}
-                      <ul className="mt-4 flex flex-wrap items-center gap-2">
-                        <li>
-                          <span className="piece-tag" data-kind="archive">
-                            {t.legend.archiveTag}
-                          </span>
-                        </li>
-                        <li>
-                          <TermTooltip label={t.legend.kindLabel} value={t.legend.kinds[item.kind]} hint={t.legend.kindHints[item.kind]} />
-                        </li>
-                        <li>
-                          <TermTooltip
-                            label={t.legend.originLabel}
-                            value={t.legend.origins[item.origin].name}
-                            hint={t.legend.origins[item.origin].hint}
-                          />
-                        </li>
-                      </ul>
-
-                      {/* L'essentiel, puis l'histoire repliée et la lecture à voix haute (exigence 15). */}
-                      <CartelStory
-                        id={id}
-                        locale={locale}
-                        title={it.title}
-                        essential={it.essential}
-                        story={it.story}
-                        surprise={it.surprise}
-                        note={it.note}
-                        labels={{
-                          essential: t.gallery.essentialLabel,
-                          readMore: t.gallery.readMore,
-                          readLess: t.gallery.readLess,
-                          listen: t.gallery.listen,
-                          stop: t.gallery.stop,
-                          surprise: t.gallery.surpriseLabel,
-                          note: t.gallery.noteLabel,
-                        }}
-                      />
-
-                      <a
-                        href={`#sources-${id}`}
-                        className="type-ui mt-auto self-start pt-6 text-sky-link underline-offset-4 hover:underline"
-                      >
-                        {t.gallery.sourceLink}
-                        <span className="sr-only"> : {it.title}</span>
-                      </a>
-                    </article>
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
 
           {/* Fin de salle */}
           <section
             aria-labelledby="suite-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
+            className="mt-[clamp(2rem,4vw,3.5rem)] border-t border-hairline pt-[clamp(1.5rem,3vw,2.5rem)]"
           >
             <h2
               id="suite-titre"
@@ -227,7 +150,7 @@ export default async function CollectionInsolitePage() {
           <section
             id="sources"
             aria-labelledby="sources-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
+            className="mt-[clamp(2rem,4vw,3.5rem)] border-t border-hairline pt-[clamp(1.5rem,3vw,2.5rem)]"
           >
             <h2
               id="sources-titre"
@@ -237,7 +160,7 @@ export default async function CollectionInsolitePage() {
             </h2>
             <p className="type-body mt-4 text-steel">{t.sources.intro}</p>
 
-            <ol className="mt-8 grid gap-6 md:grid-cols-2">
+            <ol className="mt-6 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:grid-cols-3">
               {itemIds.map((id) => (
                 <li key={id} id={`sources-${id}`} className="scroll-mt-6">
                   <h3 className="type-ui text-porcelain">

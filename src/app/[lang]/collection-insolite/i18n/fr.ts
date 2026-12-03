@@ -37,7 +37,6 @@ const fr = {
     archiveTag: "Archive",
   },
   gallery: {
-    heading: "La vitrine",
     yearLabel: "Année",
     placeLabel: "Lieu",
     surpriseLabel: "Pourquoi c’est surprenant",
@@ -145,14 +144,8 @@ const fr = {
   cabinet: {
     explore: "Explorer les 7 histoires",
     scroll: "Défiler pour explorer",
-    heading: "Choisissez une curiosité",
-    hint: "Choisissez un objet, dans la scène ou avec les boutons ci-dessous : il s’avance dans la lumière et son cartel s’affiche.",
     sceneLabel:
       "Une salle plongée dans la pénombre. Au centre, sur un socle doré, un objet de la collection tourne lentement dans un faisceau de lumière, devant un fin ruban doré. Derrière lui, six autres objets plus petits attendent en arc de cercle.",
-    listLabel: "Les sept objets du cabinet",
-    inLight: "Dans la lumière",
-    readCartel: "Lire le cartel complet",
-    announce: "Dans la lumière : {title}, {year}.",
     objects: {
       voorwerp: "Un nuage de points vert-bleu en spirale, à côté d’une petite galaxie dorée.",
       foldit: "Une chaîne de protéine dorée, repliée sur elle-même comme un casse-tête.",

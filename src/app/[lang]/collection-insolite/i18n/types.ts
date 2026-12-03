@@ -55,7 +55,6 @@ export type InsoliteTexts = {
     archiveTag: string;
   };
   gallery: {
-    heading: string;
     yearLabel: string;
     placeLabel: string;
     surpriseLabel: string;
@@ -79,26 +78,14 @@ export type InsoliteTexts = {
     /** Annonce après le choix d'une histoire : {n}, {title}, {year}. */
     progress: string;
   };
-  /** Le cabinet des curiosités en 3D, en haut de la page. */
+  /** Le cabinet des curiosités en 3D (la scène qui reste à l'écran pendant les histoires). */
   cabinet: {
-    /** Bouton du haut de page : descend vers les cartels. */
+    /** Bouton du haut de page : va à la première histoire. */
     explore: string;
     /** Petit indicateur en bas du haut de page. */
     scroll: string;
-    /** Titre de la zone sous la scène (boutons et petit cartel). */
-    heading: string;
-    /** Comment choisir un objet. */
-    hint: string;
     /** Texte alternatif de toute la scène 3D. */
     sceneLabel: string;
-    /** Nom de la liste des sept boutons. */
-    listLabel: string;
-    /** Sur-titre du petit cartel : l'objet mis en avant. */
-    inLight: string;
-    /** Lien vers le cartel complet, plus bas dans la page. */
-    readCartel: string;
-    /** Annonce pour les lecteurs d'écran : {title}, {year}. */
-    announce: string;
     /** Ce que montre chaque objet en 3D (texte alternatif). */
     objects: Record<ItemId, string>;
   };
