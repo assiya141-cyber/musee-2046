@@ -154,15 +154,15 @@ export function TunnelSection({
         <div className="wrap grid gap-x-[clamp(1.5rem,4vw,4rem)] motion-safe:min-h-(--track) grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]">
           {/* L'entrée : le titre, l'introduction, le bandeau, puis les petites lignes. */}
           <div className="pt-[clamp(1rem,3svh,3rem)] pb-[clamp(1.5rem,4svh,2rem)] lg:col-start-1 lg:row-start-1">
-            <p className="type-eyebrow text-gold">{hero.eyebrow}</p>
-            <h1 id="page-titre" className="type-section mt-[clamp(0.75rem,2svh,1.25rem)] text-balance text-ivory-sheen">
+            <p className="type-eyebrow text-porcelain">{hero.eyebrow}</p>
+            <h1 id="page-titre" className="type-section mt-[clamp(0.75rem,2svh,1.25rem)] text-balance text-porcelain">
               {hero.title}
             </h1>
-            <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-ivory-dim">{hero.intro}</p>
+            <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-steel">{hero.intro}</p>
             {hero.banner}
             <div className="mt-[clamp(1rem,3svh,1.75rem)] flex flex-col items-start gap-[clamp(0.5rem,1.6svh,1rem)]">
-              <p className="type-small text-muted">{t.legend}</p>
-              <span className="type-small hidden items-center gap-2 text-ivory-dim motion-safe:flex">
+              <p className="type-small text-steel">{t.legend}</p>
+              <span className="type-small hidden items-center gap-2 text-steel motion-safe:flex">
                 <MouseIcon className="h-[1.4rem] w-auto shrink-0" />
                 {t.scroll}
               </span>
@@ -180,18 +180,18 @@ export function TunnelSection({
                 <article
                   id="tunnel-carte"
                   aria-labelledby="tunnel-carte-titre"
-                  className="glass-panel col-start-1 row-start-1 w-full max-w-[28rem] self-center rounded-[1.25rem] p-[clamp(1rem,2.5vw,2rem)]"
+                  className="bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] col-start-1 row-start-1 w-full max-w-[28rem] self-center rounded-[28px] p-[clamp(1rem,2.5vw,2rem)]"
                 >
                   <h2 id="tunnel-carte-titre" className="flex flex-wrap items-baseline gap-x-3">
-                    <span className="font-latin type-tagline text-gold-light">{current.year}</span>
-                    <span className="type-small text-muted">{current.edition}</span>
+                    <span className="font-latin type-tagline text-porcelain">{current.year}</span>
+                    <span className="type-small text-steel">{current.edition}</span>
                   </h2>
                   <div className="mt-3">{current.body}</div>
-                  <p className="type-small mt-3 font-latin text-gold-light">{current.participants}</p>
+                  <p className="type-small mt-3 font-latin text-porcelain">{current.participants}</p>
                   {current.note}
                   <a
                     href={`#edition-${current.year}`}
-                    className="type-ui mt-4 inline-block text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light"
+                    className="type-ui mt-4 inline-block text-sky-link underline-offset-4 hover:underline"
                   >
                     {t.seeInTimeline}
                     <span className="sr-only"> : {current.year}</span>
@@ -202,11 +202,11 @@ export function TunnelSection({
               {/* Le portail 2026 : avec mouvement, il s'affiche au bout du couloir ; sinon, toujours. */}
               <div
                 ref={portalRef}
-                className={`glass-panel w-full max-w-[28rem] self-center rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)] motion-safe:col-start-1 motion-safe:row-start-1 motion-reduce:mt-4 ${index === PORTAL ? "" : "motion-safe:hidden"}`}
+                className={`bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] w-full max-w-[28rem] self-center rounded-[28px] p-[clamp(1.25rem,2.5vw,2.25rem)] motion-safe:col-start-1 motion-safe:row-start-1 motion-reduce:mt-4 ${index === PORTAL ? "" : "motion-safe:hidden"}`}
               >
-                <p className="type-eyebrow text-gold">{t.portalEyebrow}</p>
-                <h2 className="type-hall-title mt-4 text-balance text-ivory">{portal.title}</h2>
-                <p className="type-body mt-3 text-ivory-dim">{portal.text}</p>
+                <p className="type-eyebrow text-porcelain">{t.portalEyebrow}</p>
+                <h2 className="type-hall-title mt-4 text-balance text-porcelain">{portal.title}</h2>
+                <p className="type-body mt-3 text-steel">{portal.text}</p>
                 <Link href={portal.href} className="btn-gold mt-6">
                   {portal.cta}
                   <ArrowIcon className="size-[1.1em] rtl:-scale-x-100" />
@@ -234,9 +234,15 @@ export function TunnelSection({
           </div>
         </div>
 
-        {/* La bande des années, seule, collée en bas de l'écran pendant tout le tunnel : une ligne défilable. */}
-        <div className="z-10 border-t border-gold/20 bg-abyss/90 motion-safe:sticky motion-safe:bottom-0">
-          <div className="wrap flex h-(--band) items-center">
+        {/*
+          La bande des années, seule, collée en bas de l'écran pendant tout le tunnel : une ligne
+          défilable. C'est la frise de DESIGN1 (§6.16) : une capsule de verre (36 px) sur un voile
+          sombre ; opaque si le visiteur demande moins de transparence ou plus de contraste.
+        */}
+        <div className="z-10 pb-2 motion-safe:sticky motion-safe:bottom-0">
+          <div className="wrap">
+            <div className="glass rounded-[36px] [@media(prefers-contrast:more)]:[backdrop-filter:none] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none]">
+            <div className="flex h-[calc(var(--band)-0.5rem)] items-center rounded-[36px] bg-charcoal-stage/[0.86] px-3 [@media(prefers-contrast:more)]:border [@media(prefers-contrast:more)]:border-steel [@media(prefers-contrast:more)]:bg-ink-surface [@media(prefers-reduced-transparency:reduce)]:bg-ink-surface">
             <ul
               ref={list}
               aria-label={t.listLabel}
@@ -251,6 +257,8 @@ export function TunnelSection({
                 <YearButton label={2026} pressed={index === PORTAL} onClick={() => choose(PORTAL)} />
               </li>
             </ul>
+            </div>
+            </div>
           </div>
         </div>
       </div>
@@ -269,7 +277,7 @@ function YearButton({ label, pressed, onClick }: { label: number; pressed: boole
       aria-pressed={pressed}
       aria-controls="tunnel-carte"
       onClick={onClick}
-      className="type-ui font-latin rounded-full border border-gold/45 bg-night/70 px-3 py-1.5 text-ivory transition-colors hover:border-gold-light aria-pressed:border-gold-light aria-pressed:bg-gold/20 aria-pressed:text-gold-light"
+      className="type-eyebrow font-latin rounded-full border border-graphite bg-white/[0.04] px-3 py-1.5 tabular-nums text-porcelain transition-colors hover:border-porcelain aria-pressed:border-porcelain aria-pressed:bg-porcelain aria-pressed:text-gallery-black"
     >
       {label}
     </button>

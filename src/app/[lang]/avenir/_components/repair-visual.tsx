@@ -46,13 +46,13 @@ export function RepairVisual({ className = "" }: { className?: string }) {
       <defs>
         {/* userSpaceOnUse : un dégradé en objectBoundingBox ne peint rien sur une ligne droite. */}
         <linearGradient id={`${UID}-stroke`} gradientUnits="userSpaceOnUse" x1="0" y1="8" x2="0" y2="112">
-          <stop offset="0" stopColor="var(--color-gold-light)" />
-          <stop offset="0.55" stopColor="var(--color-gold)" />
+          <stop offset="0" stopColor="var(--color-bronze-light)" />
+          <stop offset="0.55" stopColor="var(--color-bronze-light)" />
           <stop offset="1" stopColor="var(--color-bronze)" />
         </linearGradient>
         <radialGradient id={`${UID}-glow`}>
-          <stop offset="0" stopColor="var(--color-gold-light)" stopOpacity="0.5" />
-          <stop offset="1" stopColor="var(--color-gold-light)" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--color-bronze-light)" stopOpacity="0.5" />
+          <stop offset="1" stopColor="var(--color-bronze-light)" stopOpacity="0" />
         </radialGradient>
       </defs>
 

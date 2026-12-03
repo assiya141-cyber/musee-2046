@@ -169,7 +169,7 @@ export function Dust({
     () =>
       new THREE.ShaderMaterial({
         ...dustShader,
-        uniforms: { uTime: { value: 0 }, uPixel: { value: 1 }, uColor: { value: new THREE.Color("#f0d3a0") } },
+        uniforms: { uTime: { value: 0 }, uPixel: { value: 1 }, uColor: { value: new THREE.Color("#c99a5b") } },
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,

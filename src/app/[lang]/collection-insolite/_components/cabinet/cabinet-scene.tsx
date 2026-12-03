@@ -26,11 +26,11 @@ import { CAMERA, fovFor, MAIN, placeOf, SLOTS, SMALL } from "./layout";
  * figés, les objets changent de place sans glisser.
  */
 
-/* ── Matériaux (couleurs de DESIGN.md) ────────────────────────────────── */
+/* ── Matériaux (couleurs de DESIGN1.md) ────────────────────────────────── */
 
 /** Le faisceau du projecteur : visible, mais doux. */
 const beamMat = new THREE.MeshBasicMaterial({
-  color: "#f0d3a0",
+  color: "#c99a5b",
   transparent: true,
   opacity: 0.045,
   depthWrite: false,
@@ -40,7 +40,7 @@ const beamMat = new THREE.MeshBasicMaterial({
 
 /** Le sol : sombre sous les objets, il se fond dans la page vers les bords. */
 const floorShader = {
-  uniforms: { uColor: { value: new THREE.Color("#050e10") } },
+  uniforms: { uColor: { value: new THREE.Color("#000000") } },
   vertexShader: /* glsl */ `
     varying vec2 vPos;
     void main() {
@@ -119,7 +119,7 @@ function Beam() {
   return (
     <group>
       <primitive object={target} position={[0, 1.4, 0]} />
-      <spotLight position={[0, top, 0.4]} target={target} color="#f0d3a0" intensity={70} distance={10} decay={1.4} angle={0.28} penumbra={0.8} />
+      <spotLight position={[0, top, 0.4]} target={target} color="#f5e6cf" intensity={70} distance={10} decay={1.4} angle={0.28} penumbra={0.8} />
       <mesh position={[0, top / 2, 0.2]} material={beamMat}>
         <cylinderGeometry args={[0.12, 1.05, top, 48, 1, true]} />
       </mesh>
@@ -209,17 +209,17 @@ export function CabinetScene({ order, onPick, still }: { order: ItemId[]; onPick
     <>
       <Quality />
       <Framing />
-      <fog attach="fog" args={["#0a1a1d", 7.5, 14]} />
-      <hemisphereLight args={["#1d3b3d", "#050e10", 0.45]} />
+      <fog attach="fog" args={["#000000", 7.5, 14]} />
+      <hemisphereLight args={["#1d1d1f", "#000000", 0.45]} />
       <ambientLight intensity={0.1} />
       {/* Une faible lumière chaude pour deviner les objets de l'arc. */}
-      <pointLight position={[0, 3.5, -3.5]} color={light("#ffd6a0", 1)} intensity={4} distance={9} decay={1.6} />
+      <pointLight position={[0, 3.5, -3.5]} color={light("#c99a5b", 1.3)} intensity={4} distance={9} decay={1.6} />
 
       <Floor />
       <MainPlinth />
       <SmallPlinths />
       <Beam />
-      <Ribbon still={still} phase={0} y={2.2} opacity={0.55} color="#f0d3a0" />
+      <Ribbon still={still} phase={0} y={2.2} opacity={0.55} color="#c99a5b" />
       <Ribbon still={still} phase={2.1} y={1.85} opacity={0.28} color="#c99a5b" />
       <Dust still={still} />
 

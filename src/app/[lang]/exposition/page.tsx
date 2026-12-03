@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const linkClass = "text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light";
+const linkClass = "text-sky-link underline-offset-4 hover:underline";
 
 /** Lien vers une source externe (en français), annoncé aux lecteurs d'écran. */
 function SourceLink({ href, children, t, locale }: { href: string; children: React.ReactNode; t: ExpoTexts; locale: Locale }) {
@@ -43,7 +43,7 @@ function SourceLink({ href, children, t, locale }: { href: string; children: Rea
         {children}
         <span className="sr-only"> {t.sources.newTab}</span>
       </a>
-      {locale !== "fr" && <span className="text-muted"> ({t.sources.inFrench})</span>}
+      {locale !== "fr" && <span className="text-steel"> ({t.sources.inFrench})</span>}
     </>
   );
 }
@@ -72,19 +72,19 @@ export default async function ExpositionPage() {
     year === 2007 || year === 2008 ? (
       // Slogan seulement : il devient le texte principal de l'année.
       <p className="mt-2">
-        <span className="type-small block text-muted">{t.timeline.officialSlogan}</span>
-        <q lang="fr" dir="ltr" className="type-body mt-1 inline-block text-ivory">
+        <span className="type-small block text-steel">{t.timeline.officialSlogan}</span>
+        <q lang="fr" dir="ltr" className="type-body mt-1 inline-block text-porcelain">
           {editions[year].officialTitle}
         </q>
       </p>
     ) : (
-      <p className="type-body mt-2 text-ivory">{t.timeline.summaries[year]}</p>
+      <p className="type-body mt-2 text-porcelain">{t.timeline.summaries[year]}</p>
     );
 
   /** 2020 : l'édition s'est tenue à distance (bulletin 1024 n° 17, article du bureau de la Nuit de l'info). */
   const editionNote = (year: EditionYear) =>
     year === 2020 ? (
-      <p className="type-small mt-2 text-ivory-dim">
+      <p className="type-small mt-2 text-steel">
         {t.timeline.pandemic}{" "}
         <SourceLink href={sources.pandemic} t={t} locale={locale}>
           {t.timeline.source}
@@ -115,24 +115,24 @@ export default async function ExpositionPage() {
     const e = editions[year];
     return (
       <li key={year} id={`edition-${year}`} className="relative scroll-mt-6 ps-7 pb-[clamp(1.75rem,3vw,2.5rem)] last:pb-2">
-        <span aria-hidden className="absolute -start-[5.5px] top-[0.7em] size-2.5 rotate-45 bg-gold" />
+        <span aria-hidden className="absolute -start-[5.5px] top-[0.7em] size-2.5 rotate-45 bg-steel" />
         <h4 className="flex flex-wrap items-baseline gap-x-3">
-          <span className="font-latin type-tagline text-gold-light">{year}</span>
-          <span className="type-small text-muted">
+          <span className="font-latin type-tagline text-porcelain">{year}</span>
+          <span className="type-small text-steel">
             <EditionLabel n={editionNumber(year)} t={t.timeline.edition} />
           </span>
         </h4>
         {editionBody(year)}
         {e.kind === "theme" && e.officialTitle && (
-          <p className="type-small mt-2 text-muted">
+          <p className="type-small mt-2 text-steel">
             <span className="block">{t.timeline.officialTitle}</span>
-            <q lang="fr" dir="ltr" className="mt-1 inline-block text-ivory-dim">
+            <q lang="fr" dir="ltr" className="mt-1 inline-block text-steel">
               {e.officialTitle}
             </q>
           </p>
         )}
         {editionNote(year)}
-        <p className="type-small mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted">
+        <p className="type-small mt-2 flex flex-wrap gap-x-4 gap-y-1 text-steel">
           <span>{t.timeline.participants(number.format(e.participants))}</span>
           <span>
             <SourceLink href={archiveUrl(year)} t={t} locale={locale}>
@@ -151,7 +151,7 @@ export default async function ExpositionPage() {
   ];
 
   return (
-    <div className="halls-backdrop relative flex-1">
+    <div className="bg-gallery-black relative flex-1">
       <PageHeader
         locale={locale}
         path={PATH}
@@ -163,6 +163,7 @@ export default async function ExpositionPage() {
           collections: dict.collections.nav.collections,
           current: t.navLabel,
         }}
+        tools={dict.header.tools}
       />
 
       <main id="contenu" className="pb-[clamp(4rem,9vw,8rem)]">
@@ -175,15 +176,15 @@ export default async function ExpositionPage() {
             intro: t.intro,
             banner: (
               // Le bandeau : une exposition d'une seule nuit.
-              <div className="mt-[clamp(1rem,3svh,1.5rem)] border-s border-gold/50 ps-5">
-                <p className="type-eyebrow text-gold">
+              <div className="mt-[clamp(1rem,3svh,1.5rem)] border-s border-graphite ps-5">
+                <p className="type-eyebrow text-porcelain">
                   {t.banner.label} · {t.banner.onlyOneNight}
                 </p>
-                <p className="type-small mt-2 text-ivory-dim">
+                <p className="type-small mt-2 text-steel">
                   {t.banner.from} <time dateTime={opening.start}>{date.format(new Date(opening.start))}</time> {t.banner.to}{" "}
                   <time dateTime={opening.end}>{date.format(new Date(opening.end))}</time>
                 </p>
-                <p className="type-small mt-1 text-muted">{t.banner.permanentNote}</p>
+                <p className="type-small mt-1 text-steel">{t.banner.permanentNote}</p>
               </div>
             ),
           }}
@@ -195,52 +196,52 @@ export default async function ExpositionPage() {
 
         <div className="wrap">
           {/* Les fondateurs */}
-          <p className="type-body mt-[clamp(3rem,6vw,5rem)] max-w-[48rem] border-s border-gold/50 ps-5 text-muted">{t.founders}</p>
+          <p className="type-body mt-[clamp(3rem,6vw,5rem)] max-w-[48rem] border-s border-graphite ps-5 text-steel">{t.founders}</p>
 
           {/* Chiffres clés */}
-          <section aria-labelledby="chiffres-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
-            <h2 id="chiffres-titre" className="type-hall-title text-balance text-ivory">
+          <section aria-labelledby="chiffres-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]">
+            <h2 id="chiffres-titre" className="type-hall-title text-balance text-porcelain">
               {t.figures.heading}
             </h2>
-            <dl className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <dl className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
               {figures.map((f) => (
-                <div key={f.label} className="flex flex-col-reverse gap-2 border-s border-gold/40 ps-5">
-                  <dt className="type-small text-muted">{f.label}</dt>
-                  <dd className="type-section font-latin text-gold">{number.format(f.value)}</dd>
+                <div key={f.label} className="flex flex-col-reverse justify-end gap-2 rounded-[28px] bg-charcoal-stage p-[clamp(1rem,2vw,1.5rem)] shadow-[inset_0_1px_0_var(--hairline)]">
+                  <dt className="type-small text-steel">{f.label}</dt>
+                  <dd className="type-section font-latin text-porcelain tabular-nums">{number.format(f.value)}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
           {/* La frise */}
-          <section aria-labelledby="frise-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
-            <h2 id="frise-titre" className="type-hall-title text-balance text-ivory">
+          <section aria-labelledby="frise-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]">
+            <h2 id="frise-titre" className="type-hall-title text-balance text-porcelain">
               {t.timeline.heading}
             </h2>
-            <p className="type-body mt-4 max-w-[44rem] text-muted">{t.timeline.intro}</p>
+            <p className="type-body mt-4 max-w-[44rem] text-steel">{t.timeline.intro}</p>
 
             {eraBlocks.map((era) => (
               <div key={era.id} className="mt-[clamp(2.5rem,5vw,4rem)] max-w-[52rem]">
-                <h3 className="type-tagline text-balance text-gold-light">{era.title}</h3>
-                <p className="type-body mt-2 text-ivory-dim">{era.text}</p>
-                <ol className="mt-6 border-s border-gold/35">{era.years.map(renderEdition)}</ol>
+                <h3 className="type-tagline text-balance text-porcelain">{era.title}</h3>
+                <p className="type-body mt-2 text-steel">{era.text}</p>
+                <ol className="mt-6 border-s border-graphite">{era.years.map(renderEdition)}</ol>
               </div>
             ))}
 
             {/* 2026 : l'édition en cours */}
-            <div className="glass-panel mt-[clamp(2.5rem,5vw,4rem)] max-w-[52rem] rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)]">
-              <h3 className="type-eyebrow text-gold">{t.tonight.heading}</h3>
-              <p className="type-hall-title mt-4 text-balance text-ivory">{t.tonight.title}</p>
-              <p className="type-body mt-3 text-ivory-dim">{t.tonight.text}</p>
+            <div className="bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] mt-[clamp(2.5rem,5vw,4rem)] max-w-[52rem] rounded-[28px] p-[clamp(1.25rem,2.5vw,2.25rem)]">
+              <h3 className="type-eyebrow text-porcelain">{t.tonight.heading}</h3>
+              <p className="type-hall-title mt-4 text-balance text-porcelain">{t.tonight.title}</p>
+              <p className="type-body mt-3 text-steel">{t.tonight.text}</p>
             </div>
           </section>
 
           {/* Fin de visite */}
-          <section aria-labelledby="suite-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
-            <h2 id="suite-titre" className="type-hall-title text-balance text-ivory">
+          <section aria-labelledby="suite-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]">
+            <h2 id="suite-titre" className="type-hall-title text-balance text-porcelain">
               {t.outro.heading}
             </h2>
-            <p className="type-lead mt-4 max-w-[40rem] text-ivory-dim">{t.outro.text}</p>
+            <p className="type-lead mt-4 max-w-[40rem] text-steel">{t.outro.text}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link href={`${home}/avenir`} className="btn-gold">
                 {t.outro.avenir}
@@ -256,11 +257,11 @@ export default async function ExpositionPage() {
           </section>
 
           {/* Sources */}
-          <section id="sources" aria-labelledby="sources-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-gold/20 pt-[clamp(2rem,4vw,3.5rem)]">
-            <h2 id="sources-titre" className="type-hall-title text-balance text-ivory">
+          <section id="sources" aria-labelledby="sources-titre" className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]">
+            <h2 id="sources-titre" className="type-hall-title text-balance text-porcelain">
               {t.sources.heading}
             </h2>
-            <p className="type-body mt-4 text-muted">{t.sources.intro}</p>
+            <p className="type-body mt-4 text-steel">{t.sources.intro}</p>
             <ul className="type-small mt-6 grid max-w-[52rem] gap-3">
               {[
                 { href: sources.bulletin, label: t.sources.bulletin },
@@ -268,7 +269,7 @@ export default async function ExpositionPage() {
                 { href: sources.pandemic, label: t.sources.pandemic },
               ].map((s) => (
                 <li key={s.href} className="flex gap-3">
-                  <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-gold" />
+                  <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-steel" />
                   <span>
                     <SourceLink href={s.href} t={t} locale={locale}>
                       {s.label}

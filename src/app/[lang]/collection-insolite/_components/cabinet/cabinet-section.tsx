@@ -90,11 +90,11 @@ export function CabinetSection({
       <section aria-labelledby="page-titre" className="wrap">
         <div className="grid items-center gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-6 pt-[clamp(2rem,5vw,4rem)] lg:min-h-[78svh] lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:pt-0">
           <div className="max-w-[36rem]">
-            <p className="type-eyebrow text-gold">{hero.eyebrow}</p>
-            <h1 id="page-titre" className="type-section mt-5 text-balance text-ivory-sheen">
+            <p className="type-eyebrow text-porcelain">{hero.eyebrow}</p>
+            <h1 id="page-titre" className="type-section mt-5 text-balance text-porcelain">
               {hero.title}
             </h1>
-            <p className="type-lead mt-6 text-ivory-dim">{hero.intro}</p>
+            <p className="type-lead mt-6 text-steel">{hero.intro}</p>
             <a href="#vitrine-titre" className="btn-gold mt-8">
               {t.explore}
               <ArrowIcon className="size-[1.1em] rotate-90" />
@@ -116,11 +116,11 @@ export function CabinetSection({
         <div className="flex justify-center pt-2 pb-4">
           <a
             href="#cabinet-titre"
-            className="type-small flex flex-col items-center gap-[clamp(0.2rem,0.8svh,0.5rem)] text-ivory-dim transition-colors hover:text-gold-light"
+            className="type-small flex flex-col items-center gap-[clamp(0.2rem,0.8svh,0.5rem)] text-steel transition-colors hover:text-porcelain"
           >
             <MouseIcon className="h-[clamp(1.4rem,3.2svh,1.9rem)] w-auto" />
             {t.scroll}
-            <span aria-hidden className="h-[clamp(0.75rem,2.2svh,1.5rem)] w-px bg-ivory/50" />
+            <span aria-hidden className="h-[clamp(0.75rem,2.2svh,1.5rem)] w-px bg-porcelain/50" />
           </a>
         </div>
       </section>
@@ -129,10 +129,10 @@ export function CabinetSection({
       <section aria-labelledby="cabinet-titre" className="wrap scroll-mt-6 pt-[clamp(1.5rem,3vw,2.5rem)]">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)]">
           <div>
-            <h2 id="cabinet-titre" className="type-hall-title text-balance text-ivory">
+            <h2 id="cabinet-titre" className="type-hall-title text-balance text-porcelain">
               {t.heading}
             </h2>
-            <p className="type-small mt-3 max-w-[40rem] text-muted">{t.hint}</p>
+            <p className="type-small mt-3 max-w-[40rem] text-steel">{t.hint}</p>
 
             {/* Les sept objets, dans l'ordre chronologique : le même choix que dans la scène. */}
             <ul aria-label={t.listLabel} className="mt-6 flex flex-wrap gap-2.5">
@@ -143,13 +143,13 @@ export function CabinetSection({
                     aria-pressed={current === p.id}
                     aria-controls="cabinet-cartel"
                     onClick={() => choose(p.id)}
-                    className="type-ui flex items-baseline gap-2 rounded-full border border-gold/45 px-4 py-2 text-start text-ivory transition-colors hover:border-gold-light aria-pressed:border-gold-light aria-pressed:bg-gold/15 aria-pressed:text-gold-light"
+                    className="group type-ui flex items-baseline gap-2 rounded-full border border-graphite px-4 py-2 text-start text-porcelain transition-colors hover:border-porcelain aria-pressed:border-porcelain aria-pressed:bg-porcelain aria-pressed:text-gallery-black"
                   >
-                    <span aria-hidden className="font-latin text-gold">
+                    <span aria-hidden className="font-latin text-porcelain group-aria-pressed:text-gallery-black">
                       {p.num}
                     </span>
                     <span>{p.title}</span>
-                    <span className="font-latin text-muted">{p.year}</span>
+                    <span className="font-latin text-steel group-aria-pressed:text-gallery-black">{p.year}</span>
                   </button>
                 </li>
               ))}
@@ -157,25 +157,25 @@ export function CabinetSection({
           </div>
 
           {/* Le petit cartel de la pièce dans la lumière. */}
-          <div id="cabinet-cartel" className="glass-panel self-start rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2rem)]">
-            <p className="type-eyebrow text-gold">{t.inLight}</p>
-            <p className="type-small mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-muted">
-              <span aria-hidden className="font-latin text-gold">
+          <div id="cabinet-cartel" className="bg-charcoal-stage shadow-[inset_0_1px_0_var(--hairline)] self-start rounded-[28px] p-[clamp(1.25rem,2.5vw,2rem)]">
+            <p className="type-eyebrow text-porcelain">{t.inLight}</p>
+            <p className="type-small mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-steel">
+              <span aria-hidden className="font-latin text-porcelain">
                 {piece.num}
               </span>
-              <span className="font-latin text-gold-light">{piece.year}</span>
+              <span className="font-latin text-porcelain">{piece.year}</span>
               <span aria-hidden>·</span>
               <span>{piece.place}</span>
             </p>
-            <h3 className="type-tagline mt-3 text-balance text-ivory">{piece.title}</h3>
-            <p className="type-small mt-3 text-muted italic">{piece.object}</p>
-            <div className="mt-5 border-s border-gold/50 ps-4">
-              <p className="type-eyebrow text-gold">{essentialLabel}</p>
-              <p className="type-body mt-3 max-w-[65ch] text-ivory">{piece.essential}</p>
+            <h3 className="type-tagline mt-3 text-balance text-porcelain">{piece.title}</h3>
+            <p className="type-small mt-3 text-steel italic">{piece.object}</p>
+            <div className="mt-5 border-s border-graphite ps-4">
+              <p className="type-eyebrow text-porcelain">{essentialLabel}</p>
+              <p className="type-body mt-3 max-w-[65ch] text-porcelain">{piece.essential}</p>
             </div>
             <a
               href={`#cartel-${piece.id}`}
-              className="type-ui mt-6 inline-block text-gold-light underline decoration-gold/50 underline-offset-4 hover:decoration-gold-light"
+              className="type-ui mt-6 inline-block text-sky-link underline-offset-4 hover:underline"
             >
               {t.readCartel}
               <span className="sr-only"> : {piece.title}</span>

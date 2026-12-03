@@ -104,9 +104,9 @@ export function CartelStory({
   return (
     <>
       {/* L'essentiel, toujours visible. */}
-      <div className="mt-5 rounded-[0.9rem] border border-gold/35 bg-teal/40 px-4 py-4">
-        <p className="type-eyebrow text-gold">{labels.essential}</p>
-        <p className="type-body mt-3 max-w-[65ch] text-ivory">{essential}</p>
+      <div className="mt-5 rounded-[20px] border border-graphite bg-charcoal-stage px-4 py-4">
+        <p className="type-eyebrow text-porcelain">{labels.essential}</p>
+        <p className="type-body mt-3 max-w-[65ch] text-porcelain">{essential}</p>
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -115,7 +115,7 @@ export function CartelStory({
           aria-expanded={open}
           aria-controls={storyId}
           onClick={() => setOpen((v) => !v)}
-          className="type-ui rounded-full border border-gold/45 px-4 py-2 text-ivory transition-colors hover:border-gold-light aria-expanded:border-gold-light aria-expanded:text-gold-light"
+          className="type-ui rounded-full border border-graphite px-4 py-2 text-porcelain transition-colors hover:border-porcelain aria-expanded:border-porcelain aria-expanded:text-porcelain"
         >
           {open ? labels.readLess : labels.readMore}
           <span className="sr-only"> : {title}</span>
@@ -124,7 +124,7 @@ export function CartelStory({
           <button
             type="button"
             onClick={listen}
-            className="type-ui rounded-full border border-gold/45 px-4 py-2 text-ivory transition-colors hover:border-gold-light"
+            className="type-ui rounded-full border border-graphite px-4 py-2 text-porcelain transition-colors hover:border-porcelain"
           >
             {speaking ? labels.stop : labels.listen}
             <span className="sr-only"> : {title}</span>
@@ -136,18 +136,18 @@ export function CartelStory({
       <div id={storyId} hidden={!open} className="mt-5">
         <div className="space-y-4">
           {story.map((p) => (
-            <p key={p} className="type-body max-w-[65ch] text-ivory-dim">
+            <p key={p} className="type-body max-w-[65ch] text-steel">
               {p}
             </p>
           ))}
         </div>
-        <div className="mt-5 border-s border-gold/50 ps-4">
-          <h4 className="type-eyebrow text-gold">{labels.surprise}</h4>
-          <p className="type-body mt-3 max-w-[65ch] text-ivory">{surprise}</p>
+        <div className="mt-5 border-s border-graphite ps-4">
+          <h4 className="type-eyebrow text-porcelain">{labels.surprise}</h4>
+          <p className="type-body mt-3 max-w-[65ch] text-porcelain">{surprise}</p>
         </div>
         {note && (
-          <p className="type-body mt-4 max-w-[65ch] text-muted">
-            <strong className="font-semibold text-ivory-dim">{labels.note} </strong>
+          <p className="type-body mt-4 max-w-[65ch] text-steel">
+            <strong className="font-semibold text-steel">{labels.note} </strong>
             {note}
           </p>
         )}

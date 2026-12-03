@@ -15,8 +15,9 @@ import { columnOf, CORRIDOR, fovFor, MID_Z, PORTAL, PORTAL_Z, STILL_VIEW, viewAt
  * Un couloir sombre bordé de 19 colonnes de lumière, une par édition de
  * 2007 à 2025 : c'est un graphique. La hauteur de chaque colonne est
  * proportionnelle au nombre de participants (échelle linéaire depuis zéro).
- * Bronze pour les débuts (2007–2013), or pour la Nuit plus humaniste
- * (2014–2025), comme les deux époques de la frise. Au bout : le portail 2026.
+ * Couleurs de DESIGN1 : Steel pour les débuts (2007–2013), Bronze Light pour
+ * la Nuit plus humaniste (2014–2025), comme les deux époques de la frise ;
+ * Porcelain pour le haut des colonnes et le portail. Au bout : le portail 2026.
  *
  * La page écrit dans `bridge.current.s` où en est le visiteur (0 → 1) ; la scène le
  * lit à chaque image (aucun nouveau rendu React pendant le défilement).
@@ -27,8 +28,10 @@ import { columnOf, CORRIDOR, fovFor, MID_Z, PORTAL, PORTAL_Z, STILL_VIEW, viewAt
 
 export type TunnelBridge = { s: number };
 
-const BRONZE = new THREE.Color("#8a5a30");
-const GOLD = new THREE.Color("#c99a5b");
+/** Steel (DESIGN1 §2.2) : les débuts. */
+const EARLY = new THREE.Color("#86868b");
+/** Bronze Light (DESIGN1 §2.4) : la lumière des pièces, pour la Nuit plus humaniste. */
+const BRONZE_LIGHT = new THREE.Color("#c99a5b");
 /** Les années « plus humanistes » commencent en 2014 (8e colonne). */
 const HUMANIST_FROM = 2014 - 2007;
 
@@ -74,8 +77,8 @@ const columnShader = {
       } else {
         a = (0.35 + 0.65 * vLight) * mix(0.6, 1.0, vV) * (0.5 + 0.5 * vFacing);
       }
-      // Le cœur de la colonne tire vers l'or clair, surtout en haut et quand elle est choisie.
-      vec3 c = mix(vColor, vec3(0.94, 0.83, 0.63), 0.25 + 0.45 * vLight * vV);
+      // Le cœur de la colonne tire vers Porcelain, surtout en haut et quand elle est choisie.
+      vec3 c = mix(vColor, vec3(0.96, 0.96, 0.97), 0.2 + 0.45 * vLight * vV);
       gl_FragColor = vec4(c * (1.1 + 0.9 * vLight), a * far);
     }
   `,
@@ -130,14 +133,14 @@ function Columns({ heights, rtl, index, still }: { heights: number[]; rtl: boole
     // Couleur (époque) et éclat de chaque colonne, partagés par le cœur et le halo.
     const color = new THREE.InstancedBufferAttribute(new Float32Array(YEAR_COUNT * 3), 3);
     const glow = new THREE.InstancedBufferAttribute(new Float32Array(YEAR_COUNT).fill(0.5), 1);
-    for (let i = 0; i < YEAR_COUNT; i++) (i < HUMANIST_FROM ? BRONZE : GOLD).toArray(color.array, i * 3);
+    for (let i = 0; i < YEAR_COUNT; i++) (i < HUMANIST_FROM ? EARLY : BRONZE_LIGHT).toArray(color.array, i * 3);
     for (const g of [coreG, haloG]) {
       g.setAttribute("aColor", color);
       g.setAttribute("aLight", glow);
     }
     return { coreG, haloG, capG, plinthG, glow };
   }, []);
-  const mats = useMemo(() => ({ core: columnMaterial(false), halo: columnMaterial(true), cap: new THREE.MeshBasicMaterial({ color: "#f0d3a0", transparent: true, opacity: 0.7 }) }), []);
+  const mats = useMemo(() => ({ core: columnMaterial(false), halo: columnMaterial(true), cap: new THREE.MeshBasicMaterial({ color: "#f5f5f7", transparent: true, opacity: 0.7 }) }), []);
   useEffect(
     () => () => {
       for (const g of [geo.coreG, geo.haloG, geo.capG, geo.plinthG]) g.dispose();
@@ -188,7 +191,7 @@ function Columns({ heights, rtl, index, still }: { heights: number[]; rtl: boole
       <instancedMesh ref={core} args={[geo.coreG, mats.core, YEAR_COUNT]} frustumCulled={false} />
       <instancedMesh ref={halo} args={[geo.haloG, mats.halo, YEAR_COUNT]} frustumCulled={false} />
       <instancedMesh ref={caps} args={[geo.capG, mats.cap, YEAR_COUNT]} />
-      <pointLight ref={lamp} color={light("#ffd6a0", 1)} intensity={0} distance={5} decay={1.6} />
+      <pointLight ref={lamp} color={light("#c99a5b", 1.3)} intensity={0} distance={5} decay={1.6} />
     </group>
   );
 }
@@ -197,7 +200,7 @@ function Columns({ heights, rtl, index, still }: { heights: number[]; rtl: boole
 
 /** Le sol : sombre au centre, il se fond dans la page sur les côtés et au loin. */
 const floorShader = {
-  uniforms: { uColor: { value: new THREE.Color("#050e10") } },
+  uniforms: { uColor: { value: new THREE.Color("#000000") } },
   vertexShader: /* glsl */ `
     varying vec2 vPos;
     void main() {
@@ -220,7 +223,7 @@ const floorShader = {
 const LENGTH = CORRIDOR.FIRST_Z - PORTAL_Z + 16;
 
 function Floor() {
-  const line = useMemo(() => new THREE.MeshBasicMaterial({ color: "#c99a5b", transparent: true, opacity: 0.3, depthWrite: false }), []);
+  const line = useMemo(() => new THREE.MeshBasicMaterial({ color: "#6e6e73", transparent: true, opacity: 0.6, depthWrite: false }), []);
   useEffect(() => () => line.dispose(), [line]);
   const mat = useMemo(
     () =>
@@ -264,7 +267,7 @@ const veilShader = {
       float r = length(vUv - 0.5) * 2.0;
       float pulse = 0.9 + 0.1 * sin(uTime * 0.8);
       float a = (1.0 - smoothstep(0.0, 1.0, r)) * 0.42 * pulse + smoothstep(0.82, 0.97, r) * (1.0 - smoothstep(0.97, 1.0, r)) * 0.3;
-      gl_FragColor = vec4(vec3(0.94, 0.83, 0.63), a);
+      gl_FragColor = vec4(vec3(0.79, 0.6, 0.36), a);
     }
   `,
 };
@@ -288,7 +291,7 @@ function Portal({ still }: { still: boolean }) {
       }),
     [],
   );
-  const ring = useMemo(() => new THREE.MeshBasicMaterial({ color: "#f0d3a0" }), []);
+  const ring = useMemo(() => new THREE.MeshBasicMaterial({ color: "#f5f5f7" }), []);
   const thin = useMemo(() => new THREE.MeshBasicMaterial({ color: "#c99a5b", transparent: true, opacity: 0.7 }), []);
   useEffect(
     () => () => {
@@ -318,7 +321,7 @@ function Portal({ still }: { still: boolean }) {
       <mesh position={[0, 0.06, 0]} material={m.champagne}>
         <boxGeometry args={[PORTAL_R * 2 + 0.6, 0.12, 0.7]} />
       </mesh>
-      <pointLight position={[0, PORTAL_Y, 1.5]} color={light("#ffd6a0", 1)} intensity={8} distance={9} decay={1.5} />
+      <pointLight position={[0, PORTAL_Y, 1.5]} color={light("#c99a5b", 1.3)} intensity={8} distance={9} decay={1.5} />
     </group>
   );
 }
@@ -392,7 +395,7 @@ export function TunnelScene({
     <>
       <Quality />
       <Rig bridge={bridge} still={still} rtl={rtl} heights={heights} />
-      <hemisphereLight args={["#1d3b3d", "#050e10", 0.5]} />
+      <hemisphereLight args={["#1d1d1f", "#000000", 0.5]} />
       <ambientLight intensity={0.12} />
 
       <Floor />
@@ -400,7 +403,7 @@ export function TunnelScene({
       <Portal still={still} />
 
       {/* Le ruban doré, en travers du couloir, qui flotte devant le portail (comme dans le cabinet). */}
-      <Ribbon still={still} phase={0} y={PORTAL_Y + 1.9} z={PORTAL_Z + 1.2} opacity={0.55} color="#f0d3a0" length={10} />
+      <Ribbon still={still} phase={0} y={PORTAL_Y + 1.9} z={PORTAL_Z + 1.2} opacity={0.55} color="#c99a5b" length={10} />
       <Ribbon still={still} phase={2.1} y={PORTAL_Y + 1.5} z={PORTAL_Z + 1} opacity={0.28} color="#c99a5b" length={10} />
       <TravellingDust still={still} />
       {/* Plus de poussière devant le portail. */}
