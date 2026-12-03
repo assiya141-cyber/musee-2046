@@ -72,7 +72,7 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
         {/* The Earth, lit from one side, then the summary capsule. */}
         <div className="flex flex-col items-center gap-8 lg:items-end lg:justify-between">
           <div className="relative aspect-square w-[min(86vw,26rem)] lg:mt-6 lg:w-full lg:max-w-[34rem]">
-            <div aria-hidden className="d1-stage-light absolute -inset-[18%]" />
+            <div aria-hidden className="d1-stage-light pointer-events-none absolute -inset-[18%]" />
             <GlobeSlot id="home" label={hero.sceneLabel} />
 
             <ul aria-label={t.floatingLabel} className="hidden lg:block">
@@ -91,7 +91,7 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </div>
 
           {/* On a phone the button comes before the Earth: the main action stays on the first screen. */}
-          <div className="order-first flex w-full flex-col items-center gap-3 lg:order-none lg:w-auto lg:items-end">
+          <div className="relative z-10 order-first flex w-full flex-col items-center gap-3 lg:order-none lg:w-auto lg:items-end">
             <div className="d1-capsule d1-glass d1-glass-dark flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
               <p dir="auto" className="d1-strong">
                 {t.summary}
