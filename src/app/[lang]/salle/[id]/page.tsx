@@ -4,9 +4,9 @@ import { notFound, redirect } from "next/navigation";
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { HallCorridor } from "@/components/hall/hall-corridor";
 import { Timeline } from "@/components/timeline/timeline";
-import { locales } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
-import { hallIds, type HallId } from "@/i18n/types";
+import { hallIds, type Dictionary, type HallId } from "@/i18n/types";
 
 import { hallHref, hallPieces, hasPieces, pieceHallOf } from "../hall-data";
 import { salleText } from "../i18n";
@@ -21,6 +21,12 @@ export async function generateStaticParams() {
  * an unknown id waits for its 404. That wait is allowed here.
  */
 export const instant = false;
+
+/** The hall after this one, in the museum's order (back to the first after the last). */
+function nextHall(id: HallId, locale: Locale, dict: Dictionary) {
+  const n = hallIds[(hallIds.indexOf(id) + 1) % hallIds.length];
+  return { id: n, title: dict.halls.items[n].title, href: hallHref(locale, n) };
+}
 
 const isHallId = (id: string): id is HallId => (hallIds as readonly string[]).includes(id);
 
@@ -80,7 +86,9 @@ export default async function SallePage({ params }: PageProps<"/[lang]/salle/[id
           t={t}
           eras={{ today: dict.timeline.today }}
           backHref={`${home}/collections`}
-          otherHalls={hallIds.filter((h) => h !== id).map((h) => ({ id: h, title: dict.halls.items[h].title, href: `${home}/salle/${h}` }))}
+          otherHalls={hallIds.filter((h) => h !== id).map((h) => ({ id: h, title: dict.halls.items[h].title, href: hallHref(locale, h) }))}
+          rank={{ n: hallIds.indexOf(id) + 1, total: hallIds.length }}
+          next={nextHall(id, locale, dict)}
         />
       </main>
 

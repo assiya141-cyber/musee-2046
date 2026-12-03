@@ -88,6 +88,8 @@ export function HallCorridor({
   eras,
   backHref,
   otherHalls,
+  rank = { n: 1, total: 1 },
+  next = null,
   tour,
 }: {
   locale: Locale;
@@ -99,6 +101,10 @@ export function HallCorridor({
   eras: { today: string };
   backHref: string;
   otherHalls: HallLink[];
+  /** Where this hall is in the museum: "Salle {n} sur {total}". */
+  rank?: { n: number; total: number };
+  /** The hall after this one, offered at the far end. */
+  next?: HallLink | null;
   /**
    * The guided tour: which piece to stand in front of (null: the entrance),
    * whether its card is open, whether the tour has just restored it (the
@@ -112,6 +118,9 @@ export function HallCorridor({
   const stations = useMemo(() => stationsOf(pieces), [pieces]);
   const keys = useMemo(() => trackKeys(stations), [stations]);
   const restored = useRestored();
+  /** This hall's three memories of the future, and how many are saved. */
+  const memoryIds = useMemo(() => pieces.filter((p) => p.kind === "futur").map((p) => p.id), [pieces]);
+  const savedHere = memoryIds.filter((id) => restored.includes(id)).length;
 
   // Shared with the scene, which reads and writes it every frame: a ref, made once.
   const bridgeRef = useRef<Bridge | null>(null);
@@ -191,6 +200,17 @@ export function HallCorridor({
     if (tourId && tourRestored && !bridge.scans.has(tourId)) bridge.scans.set(tourId, performance.now());
   }, [keys, stations, tourId, touring, tourRestored]);
 
+  // "How to visit" closes once the visitor walks in (it floats over the corridor).
+  const howRef = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const how = howRef.current;
+      if (how?.open && window.scrollY > window.innerHeight * 0.4) how.open = false;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const walkTo = (s: number) => {
     if (tour) return;
     window.scrollTo({ top: s * maxScroll(), behavior: reduced ? "instant" : "smooth" });
@@ -254,7 +274,8 @@ export function HallCorridor({
   const size = useSyncExternalStore(subscribeSize, windowSize, () => null);
   // Where the visitor put it; until then, the middle of the corridor, a little low.
   const [lensMoved, setLensMoved] = useState<{ x: number; y: number } | null>(null);
-  const lensPos = lensMoved ?? (size ? { x: size.w * (rtl ? 0.3 : 0.7), y: size.h * 0.56 } : null);
+  // On a phone the entrance's text fills the top: the lens starts lower, clear of its button.
+  const lensPos = lensMoved ?? (size ? { x: size.w * (rtl ? 0.3 : 0.7), y: size.h * (size.w < 768 ? 0.76 : 0.56) } : null);
 
   const lensX = lensPos?.x;
   const lensY = lensPos?.y;
@@ -360,35 +381,126 @@ export function HallCorridor({
         })}
       </ol>
 
-      {/* The hall's name, at the entrance (it scrolls away as the visitor walks in). */}
+      {/* The entrance and the far end (they scroll away as the visitor walks in). */}
       {!tour ? (
-        <>
-          <div className="hall-scroll relative">
-            <header className="wrap hall-intro relative z-20">
-              <Link href={backHref} className="hall-corner">
-                <ArrowIcon className="size-[1.1em] -scale-x-100 rtl:scale-x-100" />
+        <div className="hall-scroll d1 relative" style={{ background: "transparent" }}>
+          <header className="hall-intro relative z-20">
+            <div aria-hidden className="hall-veil" />
+            <div className="wrap relative">
+              <Link href={backHref} className="d1-btn-outline d1-btn-sm">
+                <ArrowIcon className="size-[1em] -scale-x-100 rtl:scale-x-100" />
                 {t.back}
               </Link>
-              <p className="type-overline mt-6">{t.fields[hall]}</p>
-              <Heading className="type-display-l text-ivory-sheen mt-2">{hallTitle}</Heading>
-              <p className="type-lead mt-4 max-w-[34rem] text-ivory">{t.intro}</p>
-            </header>
-            {/* At the far end: the other halls. */}
-            <nav aria-label={t.otherHalls} className="wrap hall-others absolute inset-x-0 bottom-0 z-20">
-              <h2 className="type-overline">{t.otherHalls}</h2>
-              <ul className="mt-3 flex flex-wrap gap-2.5">
-                {otherHalls.map((h) => (
-                  <li key={h.id}>
-                    <Link href={h.href} className="hall-corner">
-                      {h.title}
-                      <ArrowIcon className="size-[1.1em] rtl:-scale-x-100" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-        </>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="d1-strong d1-steel">
+                  {t.entrance.rank.replace("{n}", String(rank.n)).replace("{total}", String(rank.total))} · {t.fields[hall]}
+                </p>
+                <span aria-hidden className="flex gap-1">
+                  {Array.from({ length: rank.total }, (_, i) => (
+                    <span key={i} className="d1-rank-step" data-on={i < rank.n ? "" : undefined} />
+                  ))}
+                </span>
+              </div>
+              <Heading className="d1-section mt-2">{hallTitle}</Heading>
+              {/* On a narrow screen the button comes before the story: it stays on the first screen. */}
+              <div className="flex flex-col">
+                <p className="d1-lead d1-steel order-last mt-5 max-w-[36rem] md:order-none md:mt-4">{t.entrance.story[hall]}</p>
+
+                {/* This hall's memories of the future: how many are saved. */}
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-4 md:mt-6">
+                <button type="button" className="d1-btn" onClick={() => (stations[0] ? walkTo(stations[0].s) : undefined)}>
+                  {t.entrance.start}
+                  <ArrowIcon className="size-[1em] rotate-90" />
+                </button>
+                <p className="hall-memories d1-strong">
+                  <span aria-hidden className="flex gap-1.5">
+                    {memoryIds.map((id) => (
+                      <span key={id} className="hall-memory-dot" data-on={restored.includes(id) ? "" : undefined} />
+                    ))}
+                  </span>
+                  {t.entrance.memories.replace("{n}", String(savedHere)).replace("{total}", String(memoryIds.length))}
+                </p>
+                {/* How to visit: a small pop-up, so the first screen stays clear on any height. */}
+                <details
+                  ref={howRef}
+                  className="hall-how-box"
+                  onKeyDown={(e) => {
+                    // Esc closes it, and the focus goes back to its chip.
+                    if (e.key !== "Escape" || !e.currentTarget.open) return;
+                    e.currentTarget.open = false;
+                    e.currentTarget.querySelector("summary")?.focus();
+                  }}
+                >
+                  <summary className="d1-chip">{t.entrance.howLabel}</summary>
+                  <div className="hall-how-panel d1-glass d1-glass-dark">
+                    <p className="d1-label">{t.entrance.howLabel}</p>
+                    <ol className="hall-how mt-3">
+                      {[t.entrance.how[0], t.entrance.how[1], lensAllowed ? t.entrance.how[2] : t.entrance.howNoLens].map((step, i) => (
+                        <li key={i} className="d1-body">
+                          <span aria-hidden className="hall-how-n d1-latin">
+                            {i + 1}
+                          </span>
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="d1-caption d1-steel mt-4">
+                      {t.entrance.keyboard} ·{" "}
+                      <Link href={`/${locale}/simple`} className="d1-link">
+                        {t.entrance.simple}
+                      </Link>
+                    </p>
+                  </div>
+                </details>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          {/* At the far end, in 2046: what is left to save here, and where to go next. */}
+          <section aria-labelledby="hall-exit-title" className="hall-others absolute inset-x-0 bottom-0 z-20">
+            <div aria-hidden className="hall-veil hall-veil-end" />
+            <div className="wrap relative">
+              <p className="d1-strong d1-steel">{t.exit.eyebrow}</p>
+              <h2 id="hall-exit-title" className="d1-section mt-2">
+                {t.exit.title.split("2046")[0]}
+                <span lang="en" className="d1-future d1-latin">
+                  2046
+                </span>
+                {t.exit.title.split("2046")[1]}
+              </h2>
+              <p className="d1-lead d1-steel mt-3 max-w-[40rem]">
+                {savedHere === memoryIds.length
+                  ? t.exit.done
+                  : t.exit.left.replace("{n}", String(memoryIds.length - savedHere)).replace("{total}", String(memoryIds.length))}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                {next ? (
+                  <Link href={next.href} className="d1-btn">
+                    {t.exit.next.replace("{hall}", next.title)}
+                    <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
+                  </Link>
+                ) : null}
+                <Link href={`/${locale}/avenir`} className="d1-btn-outline">
+                  {t.exit.future}
+                </Link>
+              </div>
+              <nav aria-label={t.otherHalls} className="mt-6">
+                <h3 className="d1-strong d1-steel">{t.otherHalls}</h3>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {otherHalls.map((h) => (
+                    <li key={h.id}>
+                      <Link href={h.href} className="d1-chip">
+                        {h.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </section>
+        </div>
       ) : null}
 
       {/* The Time Lens. */}

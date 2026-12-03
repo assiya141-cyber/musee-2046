@@ -299,7 +299,10 @@
   top: 0;
   z-index: 40;
   min-height: 52px;
-  border-bottom: 1px solid var(--d1-hairline);
+}
+/* No rim and no hairline on the bar: the two lines broke the stage under it. */
+.d1-local.d1-glass {
+  box-shadow: none;
 }
 
 /* The common header tools (memories, tour, accessible version, A+), in DESIGN1. */
@@ -523,10 +526,55 @@ html[data-intro] .d1 .intro {
 
 .d1-footer {
   background: var(--d1-stage);
-  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+/* Each column opens on a hairline: a calm grid, no boxes. */
+.d1-footer-col {
+  border-top: 1px solid var(--d1-hairline);
+  padding-top: 1.25rem;
 }
 .d1-footer-bottom {
   border-top: 1px solid var(--d1-hairline);
+}
+/* The big closing year line: 2006 in Steel, 2046 in Signal Orange (the future). */
+.d1-footer-years {
+  font-family: var(--d1-font);
+  font-weight: 600;
+  font-size: clamp(2.25rem, 1.5vw + 1.5rem, 3rem);
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.009em;
+  font-variant-numeric: tabular-nums;
+}
+/* Languages: a small opaque capsule (DESIGN1 §6.11), the current one filled. */
+.d1-lang-capsule {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 36px;
+  background: var(--d1-ink);
+  & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.25rem 0.875rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: rgb(245 245 247 / 0.8);
+    transition: background-color 0.2s var(--d1-ease-ui), color 0.2s var(--d1-ease-ui);
+    &:hover {
+      color: var(--d1-porcelain);
+    }
+    &[aria-current] {
+      background: var(--d1-control);
+      color: var(--d1-porcelain);
+      font-weight: 600;
+    }
+  }
+}
+@media (prefers-contrast: more) {
+  .d1-lang-capsule {
+    box-shadow: inset 0 0 0 1px var(--d1-steel);
+  }
 }
 [dir="rtl"] .d1 .intro-bar > span {
   transform-origin: 100% 0;
@@ -706,4 +754,106 @@ html[data-intro] .d1 .intro {
 /* The counter is a button now: it shows it on hover. */
 .d1 button.memory-count {
   cursor: pointer;
+}
+
+/* ── A hall's entrance and far end (/salle/[id]) ─────────────────────────
+   Text over the 3D corridor: a black veil on the start side keeps it at
+   4.5:1 over anything lit; the corridor stays visible on the end side. */
+
+.d1 .hall-intro {
+  padding-top: calc(var(--header-h) + 1.25rem);
+  padding-bottom: 2rem;
+}
+.d1.hall-scroll :is(a, button) {
+  pointer-events: auto;
+}
+.hall-veil {
+  position: absolute;
+  inset: 0 0 -4rem;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.72) 42%, rgb(0 0 0 / 0) 72%);
+}
+[dir="rtl"] .hall-veil {
+  background: linear-gradient(to left, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.72) 42%, rgb(0 0 0 / 0) 72%);
+}
+.hall-veil-end,
+[dir="rtl"] .hall-veil-end {
+  inset: -6rem 0 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.75) 55%, rgb(0 0 0 / 0) 100%);
+}
+@media (max-width: 767px) {
+  .hall-veil,
+  [dir="rtl"] .hall-veil {
+    background: linear-gradient(to bottom, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.7) 80%, rgb(0 0 0 / 0));
+  }
+}
+
+/* This hall's memories of the future: one dot each, orange once saved. */
+.hall-memories {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--d1-porcelain);
+}
+.hall-memory-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1.5px var(--d1-graphite);
+  &[data-on] {
+    background: var(--d1-orange);
+    box-shadow: none;
+  }
+}
+
+/* How to visit: three short steps in a pop-up above its chip. */
+.hall-how-box {
+  position: relative;
+  & summary {
+    cursor: pointer;
+    list-style: none;
+    pointer-events: auto;
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+  &[open] summary {
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+  }
+}
+.hall-how-panel {
+  /* Floats on the corridor's side, under the header: never under it, never under the timeline. */
+  position: fixed;
+  top: calc(var(--header-h) + 1rem);
+  inset-inline-end: 1.25rem;
+  z-index: 25;
+  width: min(26rem, calc(100vw - 2.5rem));
+  max-height: calc(100svh - var(--header-h) - 2rem);
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+  border-radius: 28px;
+  pointer-events: auto;
+  /* A denser veil (DESIGN1 §5.2): it floats over the hall's own text. */
+  background: rgb(17 17 17 / 0.9);
+}
+.hall-how {
+  display: grid;
+  gap: 0.75rem;
+  & li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+}
+.hall-how-n {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  color: var(--d1-porcelain);
+  font-size: 0.75rem;
+  transform: translateY(-0.0625rem);
 }
