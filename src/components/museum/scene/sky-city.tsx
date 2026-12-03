@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
+import { eraUniforms } from "../era-sky";
 import type { Vec3 } from "../room-frame";
 import { DEG, light, seeded } from "./common";
 
@@ -39,26 +40,44 @@ const skyShader = {
   fragmentShader: /* glsl */ `
     uniform vec3 uStar;
     uniform float uStarSize;
+    // The year's sky (era-sky.ts): its two colours, its stars, its aurora.
+    uniform vec3 uSkyTop;
+    uniform vec3 uSkyHorizon;
+    uniform float uStars;
+    uniform float uAurora;
     varying vec3 vDir;
     float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
     void main() {
       vec3 d = normalize(vDir);
       float h = clamp(d.y, 0.0, 1.0);
-      // Deep midnight blue overhead, the city's violet-blue glow low down.
-      vec3 zenith = vec3(0.008, 0.016, 0.05);
-      vec3 mid = vec3(0.02, 0.04, 0.12);
-      vec3 horizon = vec3(0.13, 0.11, 0.26);
-      vec3 col = mix(horizon, mid, smoothstep(0.0, 0.25, h));
-      col = mix(col, zenith, smoothstep(0.25, 0.8, h));
-      // A faint band of the galaxy.
-      float band = exp(-pow(dot(d, normalize(vec3(0.55, 0.3, 0.78))) * 4.0, 2.0));
-      col += vec3(0.04, 0.05, 0.11) * band * smoothstep(0.1, 0.5, h);
-      // Stars: tiny and sharp, a few brighter.
+      // The era's horizon low down, its sky colour overhead.
+      vec3 col = mix(uSkyHorizon, uSkyTop, smoothstep(0.0, 0.55, h));
+      // A faint band of the galaxy, once the night is deep enough.
+      // Squares written out: pow() of a negative number is undefined in GLSL (NaN on
+      // some GPUs), and the glow pass would spread a NaN pixel over the whole screen.
+      float bandT = dot(d, normalize(vec3(0.55, 0.3, 0.78))) * 4.0;
+      float band = exp(-bandT * bandT);
+      col += vec3(0.04, 0.05, 0.11) * band * smoothstep(0.1, 0.5, h) * uStars;
+      // Stars: tiny and sharp, a few brighter (from Crépuscule on).
       vec3 cell = floor(d * 300.0);
       float star = hash(cell);
       vec3 f = fract(d * 300.0) - 0.5;
       float dotStar = smoothstep(0.38, 0.0, length(f)) * step(0.984 - band * 0.01, star);
-      col += vec3(0.85, 0.92, 1.0) * dotStar * (0.6 + 1.6 * fract(star * 91.0)) * smoothstep(0.2, 0.45, h);
+      col += vec3(0.85, 0.92, 1.0) * dotStar * (0.6 + 1.6 * fract(star * 91.0)) * smoothstep(0.2, 0.45, h) * uStars;
+      // Aurora ribbons (Aurore): curtains that wave along the horizon, green below, violet above.
+      if (uAurora > 0.001) {
+        // Never atan(0, 0) (straight up): undefined in GLSL.
+        float az = atan(d.x, -d.z - 1e-5);
+        float centre = 0.36 + 0.07 * sin(az * 3.0 + 0.6) + 0.035 * sin(az * 7.0 + 1.9);
+        float centre2 = 0.5 + 0.06 * sin(az * 2.0 + 2.4) + 0.03 * sin(az * 9.0);
+        float r1 = (h - centre) / 0.055;
+        float r2 = (h - centre2) / 0.04;
+        float ribbon = exp(-r1 * r1) + 0.6 * exp(-r2 * r2);
+        float rays = 0.65 + 0.35 * sin(az * 60.0 + sin(az * 13.0) * 3.0);
+        float rise = smoothstep(centre - 0.06, centre + 0.12, h);
+        vec3 tint = mix(vec3(0.098, 0.886, 0.565), vec3(0.33, 0.2, 1.0), rise);
+        col += tint * ribbon * rays * 0.55 * uAurora * smoothstep(0.08, 0.25, h);
+      }
       // The Earth's point of light, where the journey left it: a bright star with a soft halo.
       float a = acos(clamp(dot(d, uStar), -1.0, 1.0));
       float core = smoothstep(uStarSize, uStarSize * 0.35, a);
@@ -73,7 +92,8 @@ const skyShader = {
 export function Sky({ star, starSize }: { star: Vec3; starSize: number }) {
   const ref = useRef<THREE.ShaderMaterial>(null);
   const invalidate = useThree((s) => s.invalidate);
-  const params = useMemo(() => ({ ...skyShader, uniforms: THREE.UniformsUtils.clone(skyShader.uniforms) }), []);
+  // Its own star, the shared uniforms of the year (by reference: EraDriver writes them).
+  const params = useMemo(() => ({ ...skyShader, uniforms: { ...THREE.UniformsUtils.clone(skyShader.uniforms), ...eraUniforms } }), []);
   useLayoutEffect(() => {
     const m = ref.current;
     if (!m) return;
@@ -98,6 +118,7 @@ export function Sky({ star, starSize }: { star: Vec3; starSize: number }) {
  * few floors, some glowing edges; distance fades them into the night haze.
  */
 const cityShader = {
+  uniforms: eraUniforms,
   vertexShader: /* glsl */ `
     attribute float aSeed;
     varying vec2 vCell;
@@ -119,6 +140,11 @@ const cityShader = {
     }
   `,
   fragmentShader: /* glsl */ `
+    // The year's windows (era-sky.ts): colour, share lit, blackouts.
+    uniform vec3 uWindows;
+    uniform float uDensity;
+    uniform float uBlackout;
+    uniform vec3 uSkyHorizon;
     varying vec2 vCell;
     varying float vSeed;
     varying float vRoof;
@@ -132,21 +158,24 @@ const cityShader = {
       float r = hash(id + vSeed * 17.0);
       // Lit windows come in clusters (whole floors on or off), denser in some towers.
       float floorOn = hash(vec2(id.y, vSeed));
-      float lit = step(0.62 + 0.3 * fract(vSeed * 3.7), r * 0.6 + floorOn * 0.6) * win;
+      float lit = step(0.62 + 0.3 * fract(vSeed * 3.7) + (1.0 - uDensity) * 0.45, r * 0.6 + floorOn * 0.6) * win;
+      // Blackouts: whole blocks of floors go dark, tower by tower.
+      lit *= 1.0 - uBlackout * step(0.45, hash(vec2(vSeed * 5.1, floor(vCell.y / 7.0))));
       vec3 cool = vec3(0.55, 0.74, 1.0);
       vec3 warm = vec3(1.0, 0.78, 0.5);
       vec3 lightCol = mix(cool, warm, step(0.62, hash(id.yx + vSeed)));
+      lightCol = mix(lightCol, uWindows, 0.8);
       lightCol *= 0.45 + 0.75 * hash(id * 1.3 + 2.0);
       vec3 facade = vec3(0.02, 0.03, 0.06) + vec3(0.03, 0.04, 0.08) * vRise;
       vec3 col = facade + lightCol * lit * 0.85;
       // Bands of light every few floors on some towers, glowing edges on others.
       float banded = step(0.6, fract(vSeed * 7.3));
-      col += vec3(0.7, 0.8, 1.0) * banded * step(0.92, fract(vCell.y / 6.0)) * 0.7;
+      col += mix(vec3(0.7, 0.8, 1.0), uWindows, 0.6) * banded * step(0.92, fract(vCell.y / 6.0)) * 0.7 * uDensity;
       float edge = step(0.82, fract(vSeed * 13.1)) * (step(fract(vCell.x / 64.0) * 64.0, 0.12)) ;
-      col += vec3(0.35, 0.6, 1.0) * edge;
+      col += mix(vec3(0.35, 0.6, 1.0), uWindows, 0.5) * edge * uDensity;
       col = mix(col, vec3(0.015, 0.02, 0.045), vRoof);
       float haze = smoothstep(500.0, 2200.0, vDist);
-      col = mix(col, vec3(0.09, 0.09, 0.2), haze * 0.7);
+      col = mix(col, uSkyHorizon * 0.55, haze * 0.7);
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
     }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
+import { HeaderTools } from "../header-tools";
 import { CalendarIcon, CubeIcon, HomeIcon, InfoIcon, TempleIcon } from "../icons";
 
 /**
@@ -11,19 +12,22 @@ import { CalendarIcon, CubeIcon, HomeIcon, InfoIcon, TempleIcon } from "../icons
  * stays on this page. Same metal and type as the homepage header, so the
  * identity carries across the journey.
  */
-export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabel, path = "/collections" }: {
+export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabel, tools, path = "/collections", current = true }: {
   locale: Locale;
   t: Dictionary["collections"]["nav"];
   homeLabel: string;
   navLabel: string;
   languageLabel: string;
+  tools: Dictionary["header"]["tools"];
   /** Page the language switch keeps the visitor on (default: the 2046 hall). */
   path?: string;
+  /** Whether this page is the Collections page itself. */
+  current?: boolean;
 }) {
   const home = `/${locale}`;
   const items = [
     { href: home, label: t.home, Icon: HomeIcon },
-    { href: `/${locale}/collections`, label: t.collections, Icon: CubeIcon, current: true },
+    { href: `/${locale}/collections`, label: t.collections, Icon: CubeIcon, current },
     { href: `${home}#about`, label: t.about, Icon: InfoIcon },
     { href: `${home}#visit`, label: t.visit, Icon: CalendarIcon },
   ];
@@ -76,6 +80,7 @@ export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabe
           </ul>
         </nav>
       </div>
+      <HeaderTools locale={locale} t={tools} className="mt-3" />
     </header>
   );
 }

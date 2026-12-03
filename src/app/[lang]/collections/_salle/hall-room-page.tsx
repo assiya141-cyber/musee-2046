@@ -65,6 +65,7 @@ export async function HallRoomPage({ id }: { id: HallId }) {
         homeLabel={dict.header.homeLabel}
         navLabel={dict.header.navLabel}
         languageLabel={dict.header.languageLabel}
+        tools={dict.header.tools}
         path={path}
       />
 

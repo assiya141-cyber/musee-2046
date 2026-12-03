@@ -3,6 +3,7 @@ import { createElement } from "react";
 import * as THREE from "three";
 
 import { roomCamera, type RoomCamera } from "./room-frame";
+import { markCompiled } from "./room-progress";
 import { RoomScene, type RoomQuality } from "./room-scene";
 import { showInside } from "./room-inside";
 
@@ -44,6 +45,8 @@ type Room = {
   probe: "no" | "waiting" | "done";
   /** Where the visitor stands and looks (set by the page as they look around). */
   view: RoomCamera;
+  /** Every memory restored: the finale (Aurore sky, falling gold). */
+  finale: boolean;
 };
 
 let room: Room | null = null;
@@ -53,7 +56,7 @@ function viewport() {
 }
 
 function render(r: Room) {
-  r.root.render(createElement(RoomScene, { rtl: r.rtl, quality: r.quality }));
+  r.root.render(createElement(RoomScene, { rtl: r.rtl, quality: r.quality, finale: r.finale }));
 }
 
 /** Puts the camera where the view says. */
@@ -114,6 +117,7 @@ export function warmRoom(): Room {
     wanted: document.documentElement.dataset.journey ? "never" : "demand",
     probe: "no",
     view,
+    finale: false,
   };
   r.store = root.render(createElement(RoomScene, { rtl, quality: r.quality }));
   place(r);
@@ -127,6 +131,7 @@ export function warmRoom(): Room {
       // The first frame compiles whatever is left.
     }
     r.ready = true;
+    markCompiled();
     apply(r);
     if (r.probe === "waiting") measure(r);
   }, 50);
@@ -154,6 +159,15 @@ export function adoptRoom(host: HTMLElement, rtl: boolean) {
     r.store.getState().setFrameloop("never");
     r.canvas.remove();
   };
+}
+
+/** Plays (or stops) the finale under the dome. */
+export function setRoomFinale(on: boolean) {
+  const r = warmRoom();
+  if (r.finale === on) return;
+  r.finale = on;
+  render(r);
+  r.store.getState().invalidate();
 }
 
 /**
@@ -213,7 +227,10 @@ function measure(r: Room) {
     }
     const fps = (frames * 1000) / (now - first);
     r.store.getState().setFrameloop(r.wanted);
-    const quality = { glow: fps >= 50 && !r.coarse, reflect: fps >= 28 };
+    // The glow (scene/effects.tsx) stays off: with it on, the hall is drawn as one
+    // flat blue colour (seen in dev, in production and on the live site, FR/AR/EN).
+    // TODO: fix the glow pass, then restore `glow: fps >= 50 && !r.coarse`.
+    const quality = { glow: false, reflect: fps >= 28 };
     if (fps < 40) r.store.getState().setDpr(1);
     if (quality.glow !== r.quality.glow || quality.reflect !== r.quality.reflect) {
       r.quality = quality;

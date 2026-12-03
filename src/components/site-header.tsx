@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
+import { HeaderTools } from "./header-tools";
 import { ArrowIcon, ChevronIcon, MenuIcon, TempleIcon } from "./icons";
 import { JourneyLink } from "./journey/journey-link";
 
@@ -169,6 +170,8 @@ export function SiteHeader({ locale, t, hallLinks }: Props) {
           {menuOpen ? t.menuClose : t.menuOpen}
         </button>
       </div>
+
+      <HeaderTools locale={locale} t={t.tools} className="mt-3" />
 
       <div id="mobile-menu" hidden={!menuOpen} className="glass-panel absolute inset-x-[clamp(1.25rem,5.2vw,6rem)] top-full mt-3 rounded-3xl p-6 lg:hidden">
         <nav aria-label={t.navLabel}>

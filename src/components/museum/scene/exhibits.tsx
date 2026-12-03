@@ -10,6 +10,7 @@ import type { HallId } from "@/i18n/types";
 
 import { registerPieces } from "../room-inside";
 import { frameOf, PICTURE_DEPTH, ROOM_DEPTH, roomLean, SILL, type Bay } from "../room-frame";
+import { trackTexture } from "../room-progress";
 import { bayTransform, light, materials } from "./common";
 
 /**
@@ -58,19 +59,26 @@ function usePhoto(id: HallId) {
   const invalidate = useThree((s) => s.invalidate);
   const maxAnisotropy = useThree((s) => s.gl.capabilities.getMaxAnisotropy());
   return useMemo(() => {
-    const texture = new THREE.TextureLoader().load(hallPhotos[id].src.src, (t) => {
-      const image = t.image as { width: number; height: number };
-      const aspect = image.width / image.height;
-      if (aspect > PICTURE_ASPECT) {
-        t.repeat.set(PICTURE_ASPECT / aspect, 1);
-        t.offset.set((1 - t.repeat.x) / 2, 0);
-      } else {
-        t.repeat.set(1, aspect / PICTURE_ASPECT);
-        t.offset.set(0, (1 - t.repeat.y) / 2);
-      }
-      t.needsUpdate = true;
-      invalidate();
-    });
+    const loaded = trackTexture();
+    const texture = new THREE.TextureLoader().load(
+      hallPhotos[id].src.src,
+      (t) => {
+        const image = t.image as { width: number; height: number };
+        const aspect = image.width / image.height;
+        if (aspect > PICTURE_ASPECT) {
+          t.repeat.set(PICTURE_ASPECT / aspect, 1);
+          t.offset.set((1 - t.repeat.x) / 2, 0);
+        } else {
+          t.repeat.set(1, aspect / PICTURE_ASPECT);
+          t.offset.set(0, (1 - t.repeat.y) / 2);
+        }
+        t.needsUpdate = true;
+        loaded();
+        invalidate();
+      },
+      undefined,
+      loaded,
+    );
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = Math.min(8, maxAnisotropy);
     return texture;

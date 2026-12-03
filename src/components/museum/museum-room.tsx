@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { ArrowIcon } from "@/components/icons";
+import { MEMORY_TOTAL, useRestored } from "@/components/memories/memory-store";
+import { useYear } from "@/components/timeline/year-store";
 import type { HallId } from "@/i18n/types";
 
 import { LookController } from "./look-controller";
@@ -66,6 +68,7 @@ export function MuseumRoom({
   halls,
   lookHint,
   recenter,
+  finale,
 }: {
   label: string;
   rtl: boolean;
@@ -74,14 +77,18 @@ export function MuseumRoom({
   description: string;
   hallsLabel: string;
   halls: HallLink[];
-  lookHint: string;
-  recenter: string;
+  /** How to look around, and the way back to the arrival view (left out by the guided tour, which drives the view). */
+  lookHint?: string;
+  recenter?: string;
+  /** The message once every memory is restored. */
+  finale: { message: string; close: string };
 }) {
   const router = useRouter();
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const titleEl = useRef<HTMLHeadingElement>(null);
   const linkEls = useRef<(HTMLAnchorElement | null)[]>([]);
+  const yearEl = useRef<HTMLParagraphElement>(null);
   const look = useRef<LookController | null>(null);
   const setView = useRef<((view: RoomCamera) => void) | null>(null);
   /** Element sizes of the pinned title and links, fixed while the view moves (kept sharp when it rests). */
@@ -92,6 +99,22 @@ export function MuseumRoom({
   const [looked, setLooked] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [entering, setEntering] = useState(false);
+  const year = useYear();
+  const restored = useRestored();
+  const [finaleClosed, setFinaleClosed] = useState(false);
+  const finaleOn = restored.length >= MEMORY_TOTAL && !finaleClosed;
+
+  // The finale plays in the 3D hall while its message is shown.
+  useEffect(() => {
+    let cancelled = false;
+    void import("./room-runtime").then(({ setRoomFinale }) => {
+      if (!cancelled) setRoomFinale(finaleOn);
+    });
+    return () => {
+      cancelled = true;
+      void import("./room-runtime").then(({ setRoomFinale }) => setRoomFinale(false));
+    };
+  }, [finaleOn]);
 
   const list = useMemo(() => bays(rtl), [rtl]);
   /** What is laid onto the hall: the title, then the six displays. */
@@ -124,6 +147,17 @@ export function MuseumRoom({
         el.style.transform = quadMatrix(box.width, box.height, points as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }]);
         el.setAttribute("data-placed", "");
       });
+      // The year stands in the gold circle in the middle of the floor,
+      // and never lower than the year slider (on a portrait phone the visitor stands in it).
+      const year = yearEl.current;
+      if (year) {
+        const p = project(view, s.w, s.h, [0, 0, 0]);
+        year.style.visibility = p ? "" : "hidden";
+        if (p) {
+          year.style.left = `${p.x}px`;
+          year.style.top = `${Math.min(p.y, s.h - (s.w < s.h ? 240 : 190))}px`;
+        }
+      }
     },
     [pinnables],
   );
@@ -337,6 +371,10 @@ export function MuseumRoom({
         />
       )}
 
+      <p ref={yearEl} aria-hidden className="floor-year type-display-l" style={entering ? { opacity: 0 } : undefined}>
+        {year}
+      </p>
+
       <h1 ref={titleEl} id="hall-title" tabIndex={-1} className="hall-inscription outline-none">
         <span>{title}</span>
       </h1>
@@ -380,14 +418,17 @@ export function MuseumRoom({
       </nav>
 
       {/* Until the visitor first looks around: how to. Then, once turned away: the way back. */}
-      <div className="hall-look">
+      <div className="hall-look hall-look-timeline">
         {!looked ? (
-          <p aria-hidden className="hall-look-hint">
-            <DragIcon />
-            {lookHint}
-          </p>
+          lookHint && (
+            <p aria-hidden className="hall-look-hint">
+              <DragIcon />
+              {lookHint}
+            </p>
+          )
         ) : (
-          turned && (
+          turned &&
+          recenter && (
             <button type="button" className="hall-corner hall-recenter" onClick={() => look.current?.turnTo(0, 0)}>
               <RecenterIcon />
               {recenter}
@@ -395,6 +436,15 @@ export function MuseumRoom({
           )
         )}
       </div>
+
+      {finaleOn ? (
+        <div className="finale glass" role="status">
+          <p className="type-tagline mx-auto text-ivory">{finale.message}</p>
+          <button type="button" onClick={() => setFinaleClosed(true)} className="piece-card-btn mt-5">
+            {finale.close}
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }
