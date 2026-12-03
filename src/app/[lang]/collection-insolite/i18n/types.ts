@@ -16,6 +16,8 @@ export type ItemOrigin = "chance" | "madScientist" | "collective" | "team" | "le
 
 export type ItemTexts = {
   title: string;
+  /** Nom court, pour l'étiquette sous la pièce dans la lumière (« Ingenuity · 2021 »). */
+  short: string;
   /** L'essentiel : une phrase courte et simple (style FALC). */
   essential: string;
   /** Lieu, affiché à côté de l'année. */
@@ -41,13 +43,16 @@ export type InsoliteTexts = {
   intro: string;
   /** Phrase sur les souvenirs du futur qui s'effacent. */
   memory: string;
+  /** Les étiquettes Type et Origine de chaque cartel ; leur explication s'affiche dans une info-bulle. */
   legend: {
-    heading: string;
-    intro: string;
     kindLabel: string;
     originLabel: string;
     kinds: Record<ItemKind, string>;
+    /** Explication de chaque type (info-bulle). */
+    kindHints: Record<ItemKind, string>;
     origins: Record<ItemOrigin, { name: string; hint: string }>;
+    /** Étiquette ARCHIVE de DESIGN1 (pièces réelles, 2006–2026). */
+    archiveTag: string;
   };
   gallery: {
     heading: string;
@@ -65,6 +70,15 @@ export type InsoliteTexts = {
     stop: string;
   };
   items: Record<ItemId, ItemTexts>;
+  /** Les sept histoires racontées dans le cabinet, au fil du défilement. */
+  story: {
+    /** Titre de la section des histoires (h2). */
+    heading: string;
+    /** Nom de la capsule des sept boutons. */
+    chaptersLabel: string;
+    /** Annonce après le choix d'une histoire : {n}, {title}, {year}. */
+    progress: string;
+  };
   /** Le cabinet des curiosités en 3D, en haut de la page. */
   cabinet: {
     /** Bouton du haut de page : descend vers les cartels. */

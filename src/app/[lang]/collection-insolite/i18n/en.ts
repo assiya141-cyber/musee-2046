@@ -15,14 +15,17 @@ const en = {
   memory:
     "Our memories of 2046 are starting to fade. These ones we keep: they really happened, and they show that anyone can change the course of things.",
   legend: {
-    heading: "How to read a label",
-    intro: "Each object carries two tags: what it is, and how it came about.",
     kindLabel: "Type",
     originLabel: "Origin",
     kinds: {
       invention: "Invention",
       discovery: "Discovery",
       innovation: "Innovation",
+    },
+    kindHints: {
+      invention: "An object or tool that did not exist before.",
+      discovery: "Something that already existed, but that nobody had yet seen or understood.",
+      innovation: "A new way of doing things that improves what already existed.",
     },
     origins: {
       chance: { name: "Happy accident", hint: "Nobody was looking for it, and yet." },
@@ -31,6 +34,7 @@ const en = {
       team: { name: "Committed team", hint: "Years of work for a bold bet." },
       lepine: { name: "Lépine competition", hint: "France’s famous inventors’ competition." },
     },
+    archiveTag: "Archive",
   },
   gallery: {
     heading: "The display case",
@@ -48,6 +52,7 @@ const en = {
   items: {
     voorwerp: {
       title: "Hanny’s object",
+      short: "Hanny’s object",
       essential: "In 2007, a schoolteacher found an unknown cloud of gas in space by looking at photos on the Internet.",
       place: "The Netherlands, from a computer",
       story: [
@@ -59,6 +64,7 @@ const en = {
     },
     foldit: {
       title: "The Foldit players",
+      short: "Foldit",
       essential: "In 2011, players of a video game found the shape of a protein that researchers had been trying to find for more than ten years.",
       place: "University of Washington, Seattle, and the whole world",
       story: [
@@ -70,6 +76,7 @@ const en = {
     },
     steak: {
       title: "The first lab-grown burger",
+      short: "The lab-grown burger",
       essential: "In 2013, a researcher let people taste the first steak made in a laboratory, without killing any animal.",
       place: "Maastricht (the Netherlands) and London",
       story: [
@@ -81,6 +88,7 @@ const en = {
     },
     lepine: {
       title: "An app for diabetes treatment plans",
+      short: "The Lépine contest app",
       essential: "In 2016, a man won the Lépine competition with an app that helps people with diabetes, like his mother.",
       place: "Landes, awarded in Paris",
       story: [
@@ -93,6 +101,7 @@ const en = {
     },
     chenille: {
       title: "The caterpillar that makes holes in plastic",
+      short: "The plastic-eating caterpillar",
       essential: "In 2017, a researcher found by chance caterpillars that can make holes in plastic and transform it.",
       place: "Spain and the United Kingdom",
       story: [
@@ -105,6 +114,7 @@ const en = {
     },
     paperfuge: {
       title: "The paper centrifuge",
+      short: "The Paperfuge",
       essential: "In 2017, researchers invented a paper machine that costs 20 cents and helps to test blood.",
       place: "Stanford University, California",
       story: [
@@ -116,6 +126,7 @@ const en = {
     },
     ingenuity: {
       title: "Ingenuity, the Mars helicopter",
+      short: "Ingenuity",
       essential: "In 2021, the small helicopter Ingenuity became the first machine with an engine to fly on another planet: Mars.",
       place: "NASA’s JPL laboratory, then Mars",
       story: [
@@ -125,6 +136,11 @@ const en = {
       surprise: "A piece of the very first aeroplane in history flew on another planet, more than a century later.",
       sources: ["NASA, “Ingenuity Mars Helicopter”", "NASA JPL, “Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter”"],
     },
+  },
+  story: {
+    heading: "Seven true stories",
+    chaptersLabel: "The seven stories, one by one",
+    progress: "Story {n} of 7: {title}, {year}.",
   },
   cabinet: {
     explore: "Explore the 7 stories",

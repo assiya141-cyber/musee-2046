@@ -15,14 +15,17 @@ const fr = {
   memory:
     "Nos souvenirs de 2046 commencent à s’effacer. Ceux-là, nous les gardons : ils se sont réellement passés, et ils montrent que tout le monde peut changer le cours des choses.",
   legend: {
-    heading: "Comment lire un cartel",
-    intro: "Chaque objet porte deux étiquettes : ce qu’il est, et comment il est né.",
     kindLabel: "Type",
     originLabel: "Origine",
     kinds: {
       invention: "Invention",
       discovery: "Découverte",
       innovation: "Innovation",
+    },
+    kindHints: {
+      invention: "Un objet ou un outil qui n’existait pas avant.",
+      discovery: "Quelque chose qui existait déjà, mais que personne n’avait encore vu ou compris.",
+      innovation: "Une nouvelle façon de faire, qui améliore ce qui existait.",
     },
     origins: {
       chance: { name: "Hasard heureux", hint: "Personne ne cherchait cela, et pourtant." },
@@ -31,6 +34,7 @@ const fr = {
       team: { name: "Équipe engagée", hint: "Des années de travail pour un pari audacieux." },
       lepine: { name: "Concours Lépine", hint: "Le célèbre concours français des inventeurs." },
     },
+    archiveTag: "Archive",
   },
   gallery: {
     heading: "La vitrine",
@@ -48,6 +52,7 @@ const fr = {
   items: {
     voorwerp: {
       title: "L’objet de Hanny",
+      short: "L’objet de Hanny",
       essential: "En 2007, une institutrice a trouvé un nuage de gaz inconnu dans l’espace, en regardant des photos sur Internet.",
       place: "Pays-Bas, depuis un ordinateur",
       story: [
@@ -59,6 +64,7 @@ const fr = {
     },
     foldit: {
       title: "Les joueurs de Foldit",
+      short: "Foldit",
       essential: "En 2011, des joueurs d’un jeu vidéo ont trouvé la forme d’une protéine que les chercheurs cherchaient depuis plus de dix ans.",
       place: "Université de Washington, Seattle, et le monde entier",
       story: [
@@ -70,6 +76,7 @@ const fr = {
     },
     steak: {
       title: "Le premier steak de laboratoire",
+      short: "Le steak de labo",
       essential: "En 2013, un chercheur a fait goûter le premier steak fabriqué en laboratoire, sans tuer d’animal.",
       place: "Maastricht (Pays-Bas) et Londres",
       story: [
@@ -81,6 +88,7 @@ const fr = {
     },
     lepine: {
       title: "Une application pour les protocoles des diabétiques",
+      short: "L’appli du concours Lépine",
       essential: "En 2016, un homme a gagné le concours Lépine avec une application qui aide les personnes diabétiques, comme sa mère.",
       place: "Landes, primée à Paris",
       story: [
@@ -93,6 +101,7 @@ const fr = {
     },
     chenille: {
       title: "La chenille qui troue le plastique",
+      short: "La chenille mangeuse de plastique",
       essential: "En 2017, une chercheuse a découvert par hasard des chenilles capables de trouer et de transformer le plastique.",
       place: "Espagne et Royaume-Uni",
       story: [
@@ -105,6 +114,7 @@ const fr = {
     },
     paperfuge: {
       title: "La centrifugeuse en papier",
+      short: "La Paperfuge",
       essential: "En 2017, des chercheurs ont inventé une machine en papier qui coûte 20 centimes et qui aide à analyser le sang.",
       place: "Université Stanford, Californie",
       story: [
@@ -116,6 +126,7 @@ const fr = {
     },
     ingenuity: {
       title: "Ingenuity, l’hélicoptère martien",
+      short: "Ingenuity",
       essential: "En 2021, le petit hélicoptère Ingenuity a été le premier appareil à moteur à voler sur une autre planète : Mars.",
       place: "Laboratoire JPL de la NASA, puis Mars",
       story: [
@@ -125,6 +136,11 @@ const fr = {
       surprise: "Un morceau du tout premier avion de l’histoire a volé sur une autre planète, plus d’un siècle plus tard.",
       sources: ["NASA, « Ingenuity Mars Helicopter »", "NASA JPL, « Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter »"],
     },
+  },
+  story: {
+    heading: "Sept histoires vraies",
+    chaptersLabel: "Les sept histoires, une par une",
+    progress: "Histoire {n} sur 7 : {title}, {year}.",
   },
   cabinet: {
     explore: "Explorer les 7 histoires",

@@ -8,16 +8,12 @@ import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { CabinetSection } from "./_components/cabinet/cabinet-section";
 import { CartelStory } from "./_components/cartel-story";
 import { PageHeader } from "./_components/page-header";
+import { TermTooltip } from "./_components/term-tooltip";
 import { items } from "./data";
 import ar from "./i18n/ar";
 import en from "./i18n/en";
 import fr from "./i18n/fr";
-import {
-  itemIds,
-  type ItemKind,
-  type ItemOrigin,
-  type InsoliteTexts,
-} from "./i18n/types";
+import { itemIds, type InsoliteTexts } from "./i18n/types";
 
 const PATH = "collection-insolite";
 const texts: Record<Locale, InsoliteTexts> = { fr, ar, en };
@@ -55,8 +51,6 @@ export default async function CollectionInsolitePage() {
   const dict = await getDictionary(locale);
   const t = texts[locale];
   const home = `/${locale}`;
-  const kinds = Object.keys(t.legend.kinds) as ItemKind[];
-  const origins = Object.keys(t.legend.origins) as ItemOrigin[];
 
   return (
     <div className="bg-gallery-black relative flex-1">
@@ -97,56 +91,6 @@ export default async function CollectionInsolitePage() {
           <p className="type-body mt-[clamp(2.5rem,5vw,4rem)] max-w-[48rem] border-s border-graphite ps-5 text-steel">
             {t.memory}
           </p>
-
-          {/* Légende des étiquettes */}
-          <section
-            aria-labelledby="legende-titre"
-            className="mt-[clamp(3rem,6vw,5rem)] border-t border-hairline pt-[clamp(2rem,4vw,3.5rem)]"
-          >
-            <h2
-              id="legende-titre"
-              className="type-hall-title text-balance text-porcelain"
-            >
-              {t.legend.heading}
-            </h2>
-            <p className="type-body mt-4 max-w-[40rem] text-steel">
-              {t.legend.intro}
-            </p>
-
-            <div className="mt-8 grid gap-8 md:grid-cols-[minmax(0,16rem)_1fr]">
-              <div>
-                <h3 className="type-eyebrow text-porcelain">{t.legend.kindLabel}</h3>
-                <ul className="type-body mt-4 grid gap-2 text-porcelain">
-                  {kinds.map((k) => (
-                    <li key={k} className="flex gap-3">
-                      <Diamond />
-                      {t.legend.kinds[k]}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h3 className="type-eyebrow text-porcelain">
-                  {t.legend.originLabel}
-                </h3>
-                <dl className="type-body mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-                  {origins.map((o) => (
-                    <div key={o} className="flex gap-3">
-                      <Diamond />
-                      <div>
-                        <dt className="text-porcelain">
-                          {t.legend.origins[o].name}
-                        </dt>
-                        <dd className="text-steel">
-                          {t.legend.origins[o].hint}
-                        </dd>
-                      </div>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </div>
-          </section>
 
           {/* La vitrine : les cartels */}
           <section
@@ -198,20 +142,24 @@ export default async function CollectionInsolitePage() {
                         {it.title}
                       </h3>
 
-                      <dl className="type-small mt-4 flex flex-wrap gap-2">
-                        <div className="flex items-center gap-2 rounded-full border border-graphite px-3 py-1">
-                          <dt className="text-steel">{t.legend.kindLabel}</dt>
-                          <dd className="text-porcelain">
-                            {t.legend.kinds[item.kind]}
-                          </dd>
-                        </div>
-                        <div className="flex items-center gap-2 rounded-full border border-graphite px-3 py-1">
-                          <dt className="text-steel">{t.legend.originLabel}</dt>
-                          <dd className="text-porcelain">
-                            {t.legend.origins[item.origin].name}
-                          </dd>
-                        </div>
-                      </dl>
+                      {/* Étiquette ARCHIVE (DESIGN1 §2.5), puis Type et Origine : leur explication s'ouvre en info-bulle. */}
+                      <ul className="mt-4 flex flex-wrap items-center gap-2">
+                        <li>
+                          <span className="piece-tag" data-kind="archive">
+                            {t.legend.archiveTag}
+                          </span>
+                        </li>
+                        <li>
+                          <TermTooltip label={t.legend.kindLabel} value={t.legend.kinds[item.kind]} hint={t.legend.kindHints[item.kind]} />
+                        </li>
+                        <li>
+                          <TermTooltip
+                            label={t.legend.originLabel}
+                            value={t.legend.origins[item.origin].name}
+                            hint={t.legend.origins[item.origin].hint}
+                          />
+                        </li>
+                      </ul>
 
                       {/* L'essentiel, puis l'histoire repliée et la lecture à voix haute (exigence 15). */}
                       <CartelStory
