@@ -403,10 +403,12 @@ export function HallCorridor({
                 </span>
               </div>
               <Heading className="d1-section mt-2">{hallTitle}</Heading>
-              <p className="d1-lead d1-steel mt-4 max-w-[36rem]">{t.entrance.story[hall]}</p>
+              {/* On a narrow screen the button comes before the story: it stays on the first screen. */}
+              <div className="flex flex-col">
+                <p className="d1-lead d1-steel order-last mt-5 max-w-[36rem] md:order-none md:mt-4">{t.entrance.story[hall]}</p>
 
-              {/* This hall's memories of the future: how many are saved. */}
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
+                {/* This hall's memories of the future: how many are saved. */}
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-4 md:mt-6">
                 <button type="button" className="d1-btn" onClick={() => (stations[0] ? walkTo(stations[0].s) : undefined)}>
                   {t.entrance.start}
                   <ArrowIcon className="size-[1em] rotate-90" />
@@ -451,8 +453,8 @@ export function HallCorridor({
                     </p>
                   </div>
                 </details>
+                </div>
               </div>
-
             </div>
           </header>
 
