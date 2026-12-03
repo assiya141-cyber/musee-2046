@@ -175,7 +175,7 @@ export default async function ExpositionPage() {
             intro: t.intro,
             banner: (
               // Le bandeau : une exposition d'une seule nuit.
-              <div className="mt-6 border-s border-gold/50 ps-5">
+              <div className="mt-[clamp(1rem,3svh,1.5rem)] border-s border-gold/50 ps-5">
                 <p className="type-eyebrow text-gold">
                   {t.banner.label} · {t.banner.onlyOneNight}
                 </p>

@@ -77,7 +77,6 @@ export function TunnelSection({
   const [announce, setAnnounce] = useState("");
   const track = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
   // Le bouton de l'année en cours reste visible dans la bande (qui défile horizontalement).
@@ -106,13 +105,6 @@ export function TunnelSection({
       const s = progress();
       bridge.current.s = s;
       setIndex(indexAt(s));
-      // Ordinateur : tant que l'écran n'est pas collé en haut (sous l'en-tête du site),
-      // la bande des années remonte d'autant, pour rester visible dès l'arrivée.
-      const el = stage.current;
-      if (el) {
-        const lift = window.matchMedia("(min-width: 64rem)").matches ? Math.max(0, el.getBoundingClientRect().top) : 0;
-        el.style.setProperty("--lift", `${lift}px`);
-      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -153,24 +145,23 @@ export function TunnelSection({
 
   return (
     <section aria-labelledby="page-titre" className="relative">
-      {/*
-        L'entrée : le titre et l'introduction.
-        Téléphone : en haut de la page, le tunnel vient dessous.
-        Ordinateur (avec mouvement) : posés sur le premier écran, dans la colonne de gauche
-        (droite en arabe), là où la scène ne dessine rien ; ils partent avec le premier écran.
-      */}
-      <div className="relative z-10 lg:motion-safe:h-0">
-        <div className="pt-[clamp(1.5rem,5vw,4rem)] lg:motion-safe:absolute lg:motion-safe:inset-x-0 lg:motion-safe:top-0 lg:motion-safe:flex lg:motion-safe:h-svh lg:motion-safe:items-center lg:motion-safe:pt-0 lg:motion-safe:pb-[clamp(6rem,14svh,9rem)]">
-          <div className="wrap w-full">
-          <div className="max-w-[36rem] lg:w-[38%] lg:max-w-none">
+      <div ref={track} className="relative" style={{ ["--track" as string]: `${TRACK_SVH}svh`, ["--band" as string]: "4.25rem" }}>
+        {/*
+          Ordinateur : deux colonnes, comme le cabinet. À gauche (à droite en arabe), le texte
+          puis la carte de l'année ; à droite, la scène, collée en haut pendant le défilement.
+          Téléphone : le texte en haut ; dessous, l'écran du tunnel (la carte, puis la scène).
+        */}
+        <div className="wrap grid gap-x-[clamp(1.5rem,4vw,4rem)] motion-safe:min-h-(--track) grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]">
+          {/* L'entrée : le titre, l'introduction, le bandeau, puis les petites lignes. */}
+          <div className="pt-[clamp(1rem,3svh,3rem)] pb-[clamp(1.5rem,4svh,2rem)] lg:col-start-1 lg:row-start-1">
             <p className="type-eyebrow text-gold">{hero.eyebrow}</p>
-            <h1 id="page-titre" className="type-section mt-5 text-balance text-ivory-sheen">
+            <h1 id="page-titre" className="type-section mt-[clamp(0.75rem,2svh,1.25rem)] text-balance text-ivory-sheen">
               {hero.title}
             </h1>
-            <p className="type-lead mt-6 text-ivory-dim">{hero.intro}</p>
+            <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-ivory-dim">{hero.intro}</p>
             {hero.banner}
-            {/* Les petites lignes, l'une sous l'autre. */}
-            <div className="mt-6 flex flex-col items-start gap-3">
+            <div className="mt-[clamp(1rem,3svh,1.75rem)] flex flex-col items-start gap-[clamp(0.5rem,1.6svh,1rem)]">
+              <p className="type-small text-muted">{t.legend}</p>
               <span className="type-small hidden items-center gap-2 text-ivory-dim motion-safe:flex">
                 <MouseIcon className="h-[1.4rem] w-auto shrink-0" />
                 {t.scroll}
@@ -180,24 +171,16 @@ export function TunnelSection({
               </a>
             </div>
           </div>
-          </div>
-        </div>
-      </div>
 
-      <div ref={track} className="relative motion-safe:h-(--track)" style={{ ["--track" as string]: `${TRACK_SVH}svh` }}>
-        {/* L'écran du tunnel (collé en haut pendant le défilement) : la carte, la scène, la bande des années. */}
-        <div
-          ref={stage}
-          className="relative flex flex-col pt-6 motion-safe:sticky motion-safe:top-0 motion-safe:h-svh motion-safe:pt-0 motion-safe:pb-[var(--lift,0px)]"
-        >
-          <div className="wrap grid min-h-0 flex-1 gap-x-[clamp(1.5rem,4vw,4rem)] gap-y-4 max-lg:grid-rows-[auto_minmax(14rem,1fr)] lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]">
-            {/* La colonne du texte : la carte de l'année, puis le portail 2026. */}
-            <div className="grid content-center motion-safe:pt-4 lg:motion-safe:pt-0">
+          {/* L'écran du tunnel. Téléphone : un seul bloc collé en haut. Ordinateur : ses deux parties vont dans les colonnes. */}
+          <div className="flex flex-col gap-4 motion-safe:sticky motion-safe:top-0 motion-safe:h-[calc(100svh-var(--band))] lg:contents">
+            {/* La carte de l'année, puis le portail 2026. */}
+            <div className="grid content-center pt-4 lg:col-start-1 lg:row-start-2 lg:pt-0 lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:h-[calc(100svh-var(--band))] lg:motion-safe:self-start">
               {current && (
                 <article
                   id="tunnel-carte"
                   aria-labelledby="tunnel-carte-titre"
-                  className="glass-panel col-start-1 row-start-1 w-full max-w-[28rem] rounded-[1.25rem] p-[clamp(1rem,2.5vw,2rem)]"
+                  className="glass-panel col-start-1 row-start-1 w-full max-w-[28rem] self-center rounded-[1.25rem] p-[clamp(1rem,2.5vw,2rem)]"
                 >
                   <h2 id="tunnel-carte-titre" className="flex flex-wrap items-baseline gap-x-3">
                     <span className="font-latin type-tagline text-gold-light">{current.year}</span>
@@ -219,7 +202,7 @@ export function TunnelSection({
               {/* Le portail 2026 : avec mouvement, il s'affiche au bout du couloir ; sinon, toujours. */}
               <div
                 ref={portalRef}
-                className={`glass-panel w-full max-w-[28rem] rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)] motion-safe:col-start-1 motion-safe:row-start-1 motion-reduce:mt-4 ${index === PORTAL ? "" : "motion-safe:hidden"}`}
+                className={`glass-panel w-full max-w-[28rem] self-center rounded-[1.25rem] p-[clamp(1.25rem,2.5vw,2.25rem)] motion-safe:col-start-1 motion-safe:row-start-1 motion-reduce:mt-4 ${index === PORTAL ? "" : "motion-safe:hidden"}`}
               >
                 <p className="type-eyebrow text-gold">{t.portalEyebrow}</p>
                 <h2 className="type-hall-title mt-4 text-balance text-ivory">{portal.title}</h2>
@@ -231,14 +214,14 @@ export function TunnelSection({
               </div>
             </div>
 
-            {/* La scène : seulement dans sa colonne, fondue côté texte (aucun dessin derrière le texte). */}
-            <div className="relative min-h-[14rem] max-lg:row-start-2 motion-reduce:h-[clamp(20rem,60svh,36rem)] lg:col-start-2 lg:row-start-1">
+            {/* La scène : seulement dans sa colonne, fondue sur ses bords (aucun dessin derrière le texte). */}
+            <div className="relative min-h-[14rem] flex-1 motion-reduce:h-[clamp(20rem,60svh,36rem)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:motion-safe:sticky lg:motion-safe:top-0 lg:motion-safe:h-[calc(100svh-var(--band))]">
               {!failed && (
                 <div
                   ref={frame}
                   role="img"
                   aria-label={t.sceneLabel}
-                  className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent,black_18%,black_94%,transparent),linear-gradient(to_bottom,black_86%,transparent)] lg:rtl:[mask-image:linear-gradient(to_left,transparent,black_18%,black_94%,transparent),linear-gradient(to_bottom,black_86%,transparent)]"
+                  className="absolute inset-0 [mask-image:linear-gradient(to_bottom,transparent,black_10%,black_88%,transparent)] lg:[mask-composite:intersect] lg:[mask-image:linear-gradient(to_right,transparent,black_18%,black_94%,transparent),linear-gradient(to_bottom,transparent,black_8%,black_86%,transparent)] lg:rtl:[mask-image:linear-gradient(to_left,transparent,black_18%,black_94%,transparent),linear-gradient(to_bottom,transparent,black_8%,black_86%,transparent)]"
                 >
                   {onClient && (
                     <SceneBoundary onFail={() => setFailed(true)}>
@@ -249,22 +232,25 @@ export function TunnelSection({
               )}
             </div>
           </div>
+        </div>
 
-          {/* La bande des années : une seule ligne, défilable, sous la scène (même choix que le défilement). */}
-          <div className="mt-3 border-t border-gold/20 bg-abyss/85">
-            <div className="wrap py-[clamp(0.5rem,1.5svh,0.9rem)]">
-              <p className="type-small text-muted">{t.legend}</p>
-              <ul ref={list} aria-label={t.listLabel} className="mt-1.5 flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
-                {years.map((y, i) => (
-                  <li key={y.year} className="shrink-0">
-                    <YearButton label={y.year} pressed={index === i} onClick={() => choose(i)} />
-                  </li>
-                ))}
-                <li className="shrink-0">
-                  <YearButton label={2026} pressed={index === PORTAL} onClick={() => choose(PORTAL)} />
+        {/* La bande des années, seule, collée en bas de l'écran pendant tout le tunnel : une ligne défilable. */}
+        <div className="z-10 border-t border-gold/20 bg-abyss/90 motion-safe:sticky motion-safe:bottom-0">
+          <div className="wrap flex h-(--band) items-center">
+            <ul
+              ref={list}
+              aria-label={t.listLabel}
+              className="flex min-w-0 flex-nowrap gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {years.map((y, i) => (
+                <li key={y.year} className="shrink-0">
+                  <YearButton label={y.year} pressed={index === i} onClick={() => choose(i)} />
                 </li>
-              </ul>
-            </div>
+              ))}
+              <li className="shrink-0">
+                <YearButton label={2026} pressed={index === PORTAL} onClick={() => choose(PORTAL)} />
+              </li>
+            </ul>
           </div>
         </div>
       </div>
