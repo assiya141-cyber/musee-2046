@@ -9,9 +9,8 @@ import { salleIds, type SalleId } from "../salles/data";
 import { getSallesText } from "../salles/i18n/types";
 import { SalleIcon } from "../salles/salle-icons";
 import { BuilderIcon, MissionIcon } from "./_components/builder-icons";
-import { Capsule } from "./_components/capsule";
 import { HeroTimeline } from "./_components/hero-timeline";
-import { LightStar } from "./_components/light-star";
+import { LetterStar } from "./_components/letter-star";
 import { Missions } from "./_components/missions";
 import { Vote } from "./_components/vote";
 import { builderIds, builders, memories, memoryIds, missionIds, missionLinks, sdgSource, SOURCES_CHECKED, type MissionId } from "./data";
@@ -63,8 +62,8 @@ function LanguageSwitch({ locale, label }: { locale: Locale; label: string }) {
 /**
  * Fin du musée : « Le futur commence maintenant ». Le visiteur revient de 2046
  * à 2026 (exigences 10, 14), choisit le monde qu'il veut (11, 17), découvre qui
- * construit l'avenir (4, 5, 16), choisit une mission concrète (12, 13), écrit une
- * lettre à 2046 (18), puis allume son étoile avant de sortir (13, 14, 18).
+ * construit l'avenir (4, 5, 16), choisit une mission concrète (12, 13), puis
+ * écrit une lettre à 2046 qui devient son étoile dans le ciel des souvenirs (13, 14, 18).
  * Les sources restent consultables tout en bas, dans un lien repliable (16).
  */
 export default async function AvenirPage() {
@@ -164,29 +163,16 @@ export default async function AvenirPage() {
           </div>
         </section>
 
-        {/* 5. Une lettre pour 2046 */}
-        <section aria-labelledby="capsule-titre" className="border-t border-gold/20 bg-space">
+        {/* 5. Allume ton étoile : la lettre pour 2046 devient l'étoile du visiteur */}
+        <section aria-labelledby="etoile-titre" className="border-t border-gold/20 bg-space">
           <div className={`${section} text-center`}>
-            <h2 id="capsule-titre" className="type-hall-title text-balance text-ivory-sheen">
-              {t.capsule.heading}
-            </h2>
-            <p className="type-lead mx-auto mt-3 max-w-[40rem] text-muted">{t.capsule.intro}</p>
-            <div className="mt-8 text-start">
-              <Capsule t={t.capsule} locale={locale} />
-            </div>
-          </div>
-        </section>
-
-        {/* 6. Allumez votre étoile : la fin de la visite */}
-        <section aria-labelledby="etoile-titre" className="border-t border-gold/20">
-          <div className={`${section} text-center`}>
-            <p className="type-eyebrow text-gold">{t.star.eyebrow}</p>
+            <p className="type-eyebrow text-gold">{t.letter.eyebrow}</p>
             <h2 id="etoile-titre" className="type-hall-title mt-3 text-balance text-ivory-sheen">
-              {t.star.heading}
+              {t.letter.heading}
             </h2>
-            <p className="type-lead mx-auto mt-3 max-w-[40rem] text-muted">{t.star.intro}</p>
+            <p className="type-lead mx-auto mt-3 max-w-[40rem] text-balance text-muted">{t.letter.intro}</p>
             <div className="mt-8">
-              <LightStar t={t.star} missionTitles={t.missions.items} home={home} />
+              <LetterStar t={t.letter} missionTitles={t.missions.items} locale={locale} home={home} />
             </div>
           </div>
         </section>

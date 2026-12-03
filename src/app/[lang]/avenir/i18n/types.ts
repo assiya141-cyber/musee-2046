@@ -60,43 +60,43 @@ export type AvenirText = {
     items: Record<MissionId, { title: string; teaser: string; steps: [string, string, string]; link: string; language?: string }>;
   };
 
-  capsule: {
+  /** Fin de la visite : la lettre pour 2046 devient l'étoile du visiteur. */
+  letter: {
+    eyebrow: string;
     heading: string;
     intro: string;
+    /** La lettre */
     fieldLabel: string;
+    invitation: string;
     placeholder: string;
     /** {n} et {max} sont remplacés. */
     counter: string;
     privacy: string;
     seal: string;
-    sealing: string;
+    empty: string;
     sealedTitle: string;
     /** {date} est remplacé. */
     sealedOn: string;
     openIn: string;
-    download: string;
-    erase: string;
     reread: string;
     hide: string;
-    empty: string;
-    imageTitle: string;
-    imageFooter: string;
-  };
-
-  /** Fin de la visite : le visiteur allume son étoile. */
-  star: {
-    eyebrow: string;
-    heading: string;
-    intro: string;
-    /** Nom accessible du ciel. */
-    skyLabel: string;
-    button: string;
-    /** Nom de l'étoile quand aucune mission n'est choisie. */
-    starAlone: string;
-    /** {mission} est remplacé. */
-    starMission: string;
+    erase: string;
+    /** L'étoile */
+    light: string;
+    writeFirst: string;
+    /** Nom accessible du bouton-étoile. */
+    starName: string;
+    litText: string;
     final: string;
     home: string;
+    /** La petite fenêtre */
+    dialogTitle: string;
+    missionLabel: string;
+    noMission: string;
+    download: string;
+    close: string;
+    imageTitle: string;
+    imageFooter: string;
   };
 
   /** Petit lien tout en bas : sources et remerciements. */

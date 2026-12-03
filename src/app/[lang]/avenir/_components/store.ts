@@ -14,7 +14,8 @@ export type AvenirState = {
   /** Le souvenir du futur choisi par ce visiteur. */
   vote: MemoryId | null;
   mission: MissionId | null;
-  capsule: { text: string; sealedAt: string } | null;
+  /** La lettre pour 2046 ; `lit` : elle est devenue l'étoile du visiteur. */
+  capsule: { text: string; sealedAt: string; lit: boolean } | null;
 };
 
 const KEY = "musee2046.avenir";
@@ -35,7 +36,7 @@ function parse(raw: string | null): AvenirState {
       mission: isMissionId(v.mission) ? v.mission : null,
       capsule:
         c && typeof c.text === "string" && typeof c.sealedAt === "string"
-          ? { text: c.text.slice(0, CAPSULE_MAX), sealedAt: c.sealedAt }
+          ? { text: c.text.slice(0, CAPSULE_MAX), sealedAt: c.sealedAt, lit: c.lit === true }
           : null,
     };
   } catch {
@@ -95,7 +96,13 @@ export function chooseMission(id: MissionId) {
 }
 
 export function sealCapsule(text: string) {
-  write({ ...read(), capsule: { text: text.slice(0, CAPSULE_MAX), sealedAt: new Date().toISOString() } });
+  write({ ...read(), capsule: { text: text.slice(0, CAPSULE_MAX), sealedAt: new Date().toISOString(), lit: false } });
+}
+
+/** La lettre scellée devient l'étoile du visiteur. */
+export function lightStar() {
+  const { capsule } = read();
+  if (capsule) write({ ...read(), capsule: { ...capsule, lit: true } });
 }
 
 export function eraseCapsule() {
