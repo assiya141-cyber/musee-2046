@@ -46,9 +46,24 @@ type D1Text = {
     languages: string;
     legal: string;
   };
+  /** The header link to the exhibitions section. */
+  navExhibitions: string;
+  /** Beside the permanent halls: the temporary exhibition and the unusual collection (SUJET #8, #9). */
+  exhibits: {
+    heading: string;
+    intro: string;
+    /** What each card's big number counts. */
+    expoUnit: string;
+    insoliteUnit: string;
+    open: string;
+    /** "{title}": the exhibition's name, for screen readers. */
+    openLabel: string;
+  };
   closing: {
     heading: string;
     text: string;
+    /** The end of the visit: /avenir (SUJET #13). */
+    future: string;
     tour: string;
     accessible: string;
   };
@@ -112,8 +127,18 @@ const fr = {
   closing: {
     heading: "L’avenir se construit maintenant.",
     text: "Vous avez aperçu 2046. À votre tour : choisissez une réussite, comprenez comment elle est née, et imaginez la suivante.",
+    future: "Construire l’avenir",
     tour: "Commencer la visite guidée",
     accessible: "Version accessible",
+  },
+  navExhibitions: "Expositions",
+  exhibits: {
+    heading: "Expositions",
+    intro: "À côté des salles permanentes : une exposition qui ne dure qu’une nuit, et un cabinet de curiosités. Tout y est vrai.",
+    expoUnit: "éditions de la Nuit de l’Info",
+    insoliteUnit: "histoires vraies et surprenantes",
+    open: "Découvrir",
+    openLabel: "Découvrir : {title}",
   },
 } satisfies D1Text;
 
@@ -175,8 +200,18 @@ const ar = {
   closing: {
     heading: "المستقبل يُبنى الآن.",
     text: "لقد لمحتَ عام 2046. والآن دورك: اختر إنجازًا، وافهم كيف وُلد، وتخيّل الإنجاز الذي يليه.",
+    future: "لنبنِ المستقبل",
     tour: "ابدأ الزيارة الموجّهة",
     accessible: "النسخة الميسّرة",
+  },
+  navExhibitions: "المعارض",
+  exhibits: {
+    heading: "المعارض",
+    intro: "إلى جانب القاعات الدائمة: معرض لا يدوم سوى ليلة واحدة، وخزانة عجائب. وكلّ ما فيهما حقيقي.",
+    expoUnit: "دورة من ليلة المعلوماتية",
+    insoliteUnit: "قصص حقيقية ومدهشة",
+    open: "اكتشف",
+    openLabel: "اكتشف: {title}",
   },
 } satisfies D1Text;
 
@@ -238,8 +273,18 @@ const en = {
   closing: {
     heading: "The future is being built now.",
     text: "You have glimpsed 2046. Your turn: choose an achievement, understand how it was born, and imagine the next one.",
+    future: "Building the future",
     tour: "Start the guided tour",
     accessible: "Accessible version",
+  },
+  navExhibitions: "Exhibitions",
+  exhibits: {
+    heading: "Exhibitions",
+    intro: "Beside the permanent halls: an exhibition that lasts a single night, and a cabinet of curiosities. Everything in them is true.",
+    expoUnit: "editions of the Nuit de l’Info",
+    insoliteUnit: "true and surprising stories",
+    open: "Discover",
+    openLabel: "Discover: {title}",
   },
 } satisfies D1Text;
 
