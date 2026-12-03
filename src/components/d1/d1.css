@@ -1,0 +1,709 @@
+/*
+ * DESIGN1 (DESIGN1.md) — preview on the homepage only.
+ * Everything is scoped under `.d1`: the rest of the site is untouched.
+ * Apple's dark gallery (colours, type scale, radii) + Halo's glass.
+ */
+
+.d1 {
+  /* Surfaces */
+  --d1-black: #000000;
+  --d1-stage: #111111;
+  --d1-ink: #1d1d1f;
+  --d1-control: #333336;
+  /* Text */
+  --d1-porcelain: #f5f5f7;
+  --d1-steel: #86868b; /* 5.8:1 on #000, 5.2:1 on #111, 4.65:1 on #1d1d1f */
+  --d1-graphite: #6e6e73; /* borders only */
+  /* Signals */
+  --d1-blue: #0071e3; /* white on it: 4.7:1 */
+  --d1-blue-hover: #0077ed;
+  --d1-blue-active: #006edb;
+  --d1-link: #2997ff; /* 7:1 on #000 */
+  --d1-orange: #ff791b; /* the future: 6.5:1 on burnt */
+  --d1-burnt: #311400;
+  --d1-bronze: #c99a5b; /* light on the pieces, never text */
+  --d1-hairline: rgb(245 245 247 / 0.12);
+
+  --d1-font: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --d1-ease-ui: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --d1-ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* The keyboard ring: Sky Link, on a black gap. */
+  --focus: 0 0 0 2px var(--d1-black), 0 0 0 4px var(--d1-link);
+
+  background: var(--d1-black);
+  color: var(--d1-porcelain);
+  font-family: var(--d1-font);
+  -webkit-font-smoothing: antialiased;
+}
+.d1:lang(ar) {
+  --d1-font: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ── Type scale (Apple, with a phone size) ───────────────────────────── */
+
+.d1-hero,
+.d1-feature,
+.d1-section,
+.d1-metric,
+.d1-card-title,
+.d1-label,
+.d1-strong {
+  font-family: var(--d1-font);
+  font-weight: 600;
+}
+.d1-hero {
+  font-size: clamp(3rem, 4vw + 1.5rem, 5rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+.d1-feature {
+  font-size: clamp(2.5rem, 3vw + 1.25rem, 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.009em;
+}
+.d1-section {
+  font-size: clamp(2.25rem, 2.5vw + 1.1rem, 3.5rem);
+  line-height: 1.07;
+  letter-spacing: -0.005em;
+}
+.d1-metric {
+  font-size: clamp(2.5rem, 1vw + 2.2rem, 3rem);
+  line-height: 1;
+  letter-spacing: -0.003em;
+  font-variant-numeric: tabular-nums;
+}
+.d1-card-title {
+  font-size: clamp(1.5rem, 0.5vw + 1.35rem, 1.75rem);
+  line-height: 1.14;
+  letter-spacing: 0.007em;
+}
+.d1-label {
+  font-size: 1.0625rem;
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+}
+.d1-body {
+  font-family: var(--d1-font);
+  font-weight: 400;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
+}
+.d1-lead {
+  font-family: var(--d1-font);
+  font-weight: 400;
+  font-size: clamp(1.1875rem, 0.4vw + 1.05rem, 1.3125rem);
+  line-height: 1.38;
+  letter-spacing: -0.012em;
+}
+.d1-strong {
+  font-size: 0.875rem;
+  line-height: 1.29;
+  letter-spacing: -0.016em;
+}
+.d1-caption {
+  font-family: var(--d1-font);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.33;
+  letter-spacing: -0.01em;
+}
+
+/* Arabic: no tracking, taller lines. */
+.d1:lang(ar) :is(.d1-hero, .d1-feature, .d1-section, .d1-metric, .d1-card-title, .d1-label, .d1-body, .d1-lead, .d1-strong, .d1-caption) {
+  letter-spacing: 0;
+}
+.d1:lang(ar) :is(.d1-hero, .d1-feature, .d1-section) {
+  line-height: 1.25;
+}
+.d1:lang(ar) .d1-card-title {
+  line-height: 1.35;
+}
+.d1:lang(ar) :is(.d1-body, .d1-lead) {
+  line-height: 1.7;
+}
+.d1:lang(ar) :is(.d1-label, .d1-strong, .d1-caption) {
+  line-height: 1.5;
+}
+/* Latin figures keep the Latin face everywhere ("2046"). */
+.d1-latin {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.d1-steel {
+  color: var(--d1-steel);
+}
+.d1-future {
+  color: var(--d1-orange);
+}
+
+/* ── Surfaces ─────────────────────────────────────────────────────────── */
+
+.d1-band {
+  background: var(--d1-stage);
+}
+.d1-tile,
+.d1-media {
+  background: var(--d1-black);
+  border-radius: 28px;
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+.d1-band-black .d1-tile {
+  background: var(--d1-stage);
+}
+
+/* ── Glass (Halo), for the floating layer only ───────────────────────── */
+
+.d1-glass {
+  background: rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(20px) saturate(1.5) brightness(1.03);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(1.03);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.35),
+    inset 0 -2px 6px rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+}
+/* A dark veil under the text: it stays 4.5:1 over any light. */
+.d1-glass-dark {
+  background: rgb(17 17 17 / 0.72);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .d1-glass {
+    background: var(--d1-ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .d1-glass {
+    background: var(--d1-ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--d1-steel);
+  }
+}
+
+/* ── Buttons and links ───────────────────────────────────────────────── */
+
+.d1-btn,
+.d1-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding: 0.75rem 1.375rem;
+  border-radius: 9999px;
+  font-family: var(--d1-font);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s var(--d1-ease-ui),
+    color 0.2s var(--d1-ease-ui),
+    border-color 0.2s var(--d1-ease-ui);
+}
+.d1:lang(ar) :is(.d1-btn, .d1-btn-outline) {
+  letter-spacing: 0;
+}
+.d1-btn {
+  background: var(--d1-blue);
+  color: #fff;
+  &:hover {
+    background: var(--d1-blue-hover);
+  }
+  &:active {
+    background: var(--d1-blue-active);
+  }
+}
+.d1-btn-outline {
+  border: 1px solid var(--d1-porcelain);
+  color: var(--d1-porcelain);
+  &:hover {
+    background: var(--d1-porcelain);
+    color: var(--d1-black);
+  }
+}
+.d1-btn-sm {
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+}
+
+.d1-link {
+  color: var(--d1-link);
+  border-radius: 10px;
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ── Badges: ARCHIVE / SOUVENIR DU FUTUR ─────────────────────────────── */
+
+.d1-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 4px 6px;
+  border-radius: 5px;
+  font-family: var(--d1-font);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.33;
+  letter-spacing: -0.01em;
+  &[data-kind="archive"] {
+    color: var(--d1-porcelain);
+    box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  }
+  &[data-kind="futur"] {
+    color: var(--d1-orange);
+    background: var(--d1-burnt);
+  }
+}
+.d1:lang(ar) .d1-badge {
+  letter-spacing: 0;
+}
+
+/* ── Header: the global bar, then the local bar (sticky, glass) ──────── */
+
+.d1-global {
+  height: 44px;
+  background: var(--d1-stage);
+}
+.d1-navlink {
+  font-family: var(--d1-font);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: rgb(245 245 247 / 0.8);
+  transition: color 0.2s var(--d1-ease-ui);
+  &:hover,
+  &[aria-current] {
+    color: var(--d1-porcelain);
+  }
+}
+.d1:lang(ar) .d1-navlink {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+}
+
+.d1-local {
+  /* More opaque than the other glass: text scrolls under it. */
+  background: rgb(17 17 17 / 0.86);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: 52px;
+  border-bottom: 1px solid var(--d1-hairline);
+}
+
+/* The common header tools (memories, tour, accessible version, A+), in DESIGN1. */
+.d1 .header-tools {
+  flex-wrap: nowrap;
+  gap: 0.375rem;
+}
+.d1 .header-tool {
+  min-height: 2rem;
+  padding: 0.3em 0.85em;
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  color: var(--d1-porcelain);
+  font-family: var(--d1-font);
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  &:is(a, button):hover,
+  &[aria-current],
+  &[data-active] {
+    color: var(--d1-porcelain);
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+  }
+}
+.d1 .header-tool-key {
+  border-color: var(--d1-graphite);
+  font-size: 0.6875rem;
+  color: var(--d1-steel);
+}
+.d1 .memory-count-dot {
+  color: var(--d1-steel);
+}
+.d1 .memory-count-value {
+  font-family: var(--d1-font);
+  font-size: 0.75rem;
+  color: var(--d1-orange);
+}
+
+/* ── The stage (hero) ────────────────────────────────────────────────── */
+
+.d1-stage {
+  min-height: calc(100svh - 96px);
+}
+/* A warm light from one side on the Earth, as on a piece in a dark gallery. */
+.d1-stage-light {
+  background: radial-gradient(closest-side, rgb(201 154 91 / 0.16), rgb(201 154 91 / 0) 70%);
+}
+
+.d1-float {
+  width: 15rem;
+  border-radius: 20px;
+  padding: 1rem;
+}
+.d1-capsule {
+  border-radius: 36px;
+}
+
+/* ── Arrival on scroll ───────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .d1-reveal {
+      animation: d1-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+@keyframes d1-reveal {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* ── The intro, in DESIGN1 ───────────────────────────────────────────── */
+
+html[data-intro] .d1 .intro {
+  background: var(--d1-black);
+}
+.d1 .intro-year {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--d1-porcelain);
+  text-shadow: none;
+}
+/* The trip's caption, over a bar that fills from 2046 to 2026. */
+.d1 .intro-trip {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.d1 .intro-travel {
+  font-family: var(--d1-font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--d1-steel);
+}
+.d1 .intro-bar {
+  display: block;
+  width: min(16rem, 60vw);
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--d1-graphite);
+  overflow: hidden;
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--d1-porcelain);
+    transform-origin: 0 0;
+  }
+}
+.d1 .intro-text {
+  font-family: var(--d1-font);
+  color: var(--d1-steel);
+}
+.d1 .intro-skip {
+  border: 1px solid var(--d1-porcelain);
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  font-family: var(--d1-font);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  background: transparent;
+}
+
+/* ── Halls: each one told apart by what it holds ─────────────────────── */
+
+/* The hall's rank, large and quiet, in the corner of its picture. */
+.d1-hall-number {
+  font-size: clamp(2.5rem, 3vw + 1.25rem, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.009em;
+  font-variant-numeric: tabular-nums;
+  color: var(--d1-steel);
+}
+/* Progress through the museum: five short steps. */
+.d1-rank-step {
+  width: 1rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--d1-graphite);
+  &[data-on] {
+    background: var(--d1-porcelain);
+  }
+}
+
+/* The six pieces on 2006 → 2046: archives porcelain, the future orange. */
+.d1-strip {
+  position: relative;
+  height: 14px;
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 50%;
+    height: 1px;
+    background: var(--d1-graphite);
+  }
+}
+.d1-strip-today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--d1-steel);
+}
+.d1-strip-dot {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-inline-start: -5px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--d1-porcelain);
+  &[data-kind="futur"] {
+    background: var(--d1-orange);
+  }
+}
+
+/* The list that opens: a hairline above, a chevron that turns. */
+.d1-details {
+  border-top: 1px solid var(--d1-hairline);
+  padding-top: 1rem;
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: fit-content;
+    min-height: 2.75rem;
+    border-radius: 10px;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker {
+      display: none;
+    }
+    &::after {
+      content: "";
+      width: 0.5rem;
+      height: 0.5rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      rotate: 45deg;
+      translate: 0 -0.15rem;
+      transition: rotate 0.2s var(--d1-ease-ui);
+    }
+  }
+  &[open] > summary::after {
+    rotate: 225deg;
+    translate: 0 0.1rem;
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────── */
+
+.d1-footer {
+  background: var(--d1-stage);
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+.d1-footer-bottom {
+  border-top: 1px solid var(--d1-hairline);
+}
+[dir="rtl"] .d1 .intro-bar > span {
+  transform-origin: 100% 0;
+}
+
+/* Quick access to a hall: a small outline pill (DESIGN1 §6.4, 14px). */
+.d1-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-family: var(--d1-font);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  transition: box-shadow 0.2s var(--d1-ease-ui), background-color 0.2s var(--d1-ease-ui);
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+    background: rgb(245 245 247 / 0.06);
+  }
+}
+/* The key that starts the tour, shown on its button. */
+.d1-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  margin-inline-start: 0.25rem;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-family: var(--d1-font);
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+/* ── Header tools' panels (pop-up menus, DESIGN1 §5.1: glass on a veil) ── */
+
+.d1 .tool-panel {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(22rem, calc(100vw - 24px));
+  max-height: calc(100svh - 7rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+  border: 0;
+  border-radius: 28px;
+  color: var(--d1-porcelain);
+  background: rgb(29 29 31 / 0.94);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.35),
+    inset 0 -2px 6px rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+  font-family: var(--d1-font);
+  text-align: start;
+  white-space: normal;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .d1 .tool-panel {
+    background: var(--d1-ink);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+.d1 .tool-panel-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.24;
+}
+.d1 .tool-panel-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--d1-control);
+  color: var(--d1-porcelain);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.d1 .tool-panel-text {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.47;
+  color: rgb(245 245 247 / 0.78); /* ≥ 7:1 on #1d1d1f */
+}
+.d1 .tool-panel-label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.d1 .tool-panel-small {
+  font-size: 0.8125rem;
+  color: rgb(245 245 247 / 0.78);
+  font-variant-numeric: tabular-nums;
+}
+.d1 .tool-panel-link {
+  border-radius: 10px;
+  font-size: 0.9375rem;
+  color: var(--d1-link);
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.d1 .tool-panel-big {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.d1 .tool-meter {
+  flex: 1;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--d1-control);
+  overflow: hidden;
+  > span {
+    display: block;
+    height: 100%;
+    background: var(--d1-orange);
+    transform-origin: 0 0;
+  }
+}
+[dir="rtl"] .d1 .tool-meter > span {
+  transform-origin: 100% 0;
+}
+/* A memory: orange dot and its title when restored, a grey "faded" otherwise. */
+.d1 .tool-memory {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: rgb(245 245 247 / 0.78);
+  &[data-back] {
+    color: var(--d1-porcelain);
+  }
+}
+.d1 .tool-memory-dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  translate: 0 -1px;
+  [data-back] > & {
+    background: var(--d1-orange);
+    box-shadow: none;
+  }
+}
+/* Text size: three choices, the chosen one outlined in porcelain. */
+.d1 .tool-size {
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 0.25rem;
+  min-height: 6rem;
+  padding: 0.75rem 0.25rem;
+  border-radius: 20px;
+  background: var(--d1-black);
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  &[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--d1-porcelain);
+  }
+}
+.d1 .tool-size-a {
+  font-weight: 600;
+  line-height: 1;
+}
+.d1 .header-tool-value {
+  margin-inline-start: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+/* The counter is a button now: it shows it on hover. */
+.d1 button.memory-count {
+  cursor: pointer;
+}

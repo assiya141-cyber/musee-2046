@@ -13,9 +13,10 @@ accessible au plus grand nombre**, pour transmettre, inspirer et donner envie de
 - Ne néglige aucune exigence : avant de dire qu'une grande étape est terminée, vérifie la checklist.
 
 ## 2. Le design — obligatoire pour toutes les pages
-Couleurs, polices, composants et règles visuelles :
-@DESIGN.md
-Toutes les pages doivent ressembler à la page d'accueil existante. N'invente aucune couleur, police ou style.
+Couleurs, polices, composants et règles visuelles (en anglais) :
+@DESIGN1.md
+Toutes les pages doivent ressembler à la page d'accueil existante (la « galerie sombre » de DESIGN1).
+N'invente aucune couleur, police ou style. `DESIGN.md` est l'ancien design, gardé pour l'historique seulement.
 
 ## 3. L'équipe et qui possède quoi
 Team VOID : une équipe de débutantes à intermédiaires. Le nombre de membres peut changer.

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { HallCorridor } from "@/components/hall/hall-corridor";
@@ -8,12 +8,12 @@ import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds, type HallId } from "@/i18n/types";
 
-import { hallPieces, pieceHallOf } from "../hall-data";
+import { hallHref, hallPieces, hasPieces, pieceHallOf } from "../hall-data";
 import { salleText } from "../i18n";
 
 /** The five halls, prerendered in every language. */
 export async function generateStaticParams() {
-  return hallIds.map((id) => ({ id }));
+  return hallIds.filter(hasPieces).map((id) => ({ id }));
 }
 
 /*
@@ -50,6 +50,8 @@ export default async function SallePage({ params }: PageProps<"/[lang]/salle/[id
   const locale = await getLocale();
   const { id } = await params;
   if (!isHallId(id)) notFound();
+  // A hall without a corridor of pieces (humanity) lives in its own room.
+  if (!hasPieces(id)) redirect(hallHref(locale, id));
   const dict = await getDictionary(locale);
   const t = salleText(locale);
   const home = `/${locale}`;
