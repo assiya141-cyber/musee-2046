@@ -78,6 +78,31 @@ export function TunnelSection({
   const track = useRef<HTMLDivElement>(null);
   const portalRef = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const [tight, setTight] = useState(false);
+
+  // La place à l'arrivée : le bas du texte d'entrée (sans compter sa réserve) doit rester au-dessus
+  // de la bande des années, collée en bas. Sinon (écran agrandi par Windows, fenêtre basse…),
+  // les petites lignes montent juste après le titre. Déplacer ces lignes ne change pas la hauteur
+  // totale : la mesure est stable (avec une petite marge pour ne pas osciller).
+  useEffect(() => {
+    const el = intro.current;
+    if (!el || still) return;
+    const check = () => {
+      const bottom = Math.max(...Array.from(el.children, (c) => c.getBoundingClientRect().bottom)) + window.scrollY;
+      const limit = window.innerHeight - (band.current?.offsetHeight ?? 0) - 8;
+      setTight((was) => (was ? bottom > limit - 24 : bottom > limit));
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    window.addEventListener("resize", check);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", check);
+    };
+  }, [still]);
 
   // Le bouton de l'année en cours reste visible dans la bande (qui défile horizontalement).
   useEffect(() => {
@@ -152,16 +177,28 @@ export function TunnelSection({
           Téléphone : le texte en haut ; dessous, l'écran du tunnel (la carte, puis la scène).
         */}
         <div className="wrap grid gap-x-[clamp(1.5rem,4vw,4rem)] motion-safe:min-h-(--track) grid-rows-[auto_minmax(0,1fr)] lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)]">
-          {/* L'entrée : le titre, l'introduction, le bandeau, puis les petites lignes. */}
-          <div className="pt-[clamp(1rem,3svh,3rem)] pb-[clamp(1.5rem,4svh,2rem)] lg:col-start-1 lg:row-start-1">
+          {/*
+            L'entrée : le titre, l'introduction, le bandeau, puis les petites lignes.
+            Elle réserve sous elle la hauteur de la bande des années (padding-bottom).
+            Si la place manque à l'arrivée (`tight`, mesuré), les petites lignes passent
+            juste après le titre : elles ne sont jamais sous la bande.
+          */}
+          <div
+            ref={intro}
+            className="flex flex-col pt-[clamp(1rem,3svh,3rem)] pb-[calc(var(--band)+1rem)] lg:col-start-1 lg:row-start-1"
+          >
             <p className="type-eyebrow text-porcelain">{hero.eyebrow}</p>
             <h1 id="page-titre" className="type-section mt-[clamp(0.75rem,2svh,1.25rem)] text-balance text-porcelain">
               {hero.title}
             </h1>
-            {/* Écran peu haut (portable 1280×720) : l'introduction passe à la taille « body », pour que tout tienne au-dessus de la bande des années. */}
-            <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-steel [@media(max-height:800px)]:text-[1.0625rem] [@media(max-height:800px)]:leading-[1.47]">{hero.intro}</p>
-            {hero.banner}
-            <div className="mt-[clamp(1rem,3svh,1.75rem)] flex flex-col items-start gap-[clamp(0.5rem,1.6svh,1rem)]">
+            {/* Écran peu haut (portable 1280×720) : l'introduction passe à la taille « body ». */}
+            <div className={tight ? "order-2" : undefined}>
+              <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-steel [@media(max-height:800px)]:text-[1.0625rem] [@media(max-height:800px)]:leading-[1.47]">{hero.intro}</p>
+              {hero.banner}
+            </div>
+            <div
+              className={`flex flex-col items-start gap-[clamp(0.5rem,1.6svh,1rem)] ${tight ? "order-1 mt-[clamp(0.75rem,2svh,1.25rem)]" : "mt-[clamp(1rem,3svh,1.75rem)]"}`}
+            >
               <p className="type-small text-steel">{t.legend}</p>
               <span className="type-small hidden items-center gap-2 text-steel motion-safe:flex">
                 <MouseIcon className="h-[1.4rem] w-auto shrink-0" />
@@ -240,7 +277,7 @@ export function TunnelSection({
           défilable. C'est la frise de DESIGN1 (§6.16) : une capsule de verre (36 px) sur un voile
           sombre ; opaque si le visiteur demande moins de transparence ou plus de contraste.
         */}
-        <div className="z-10 pb-2 motion-safe:sticky motion-safe:bottom-0">
+        <div ref={band} className="z-10 pb-2 motion-safe:sticky motion-safe:bottom-0">
           <div className="wrap">
             <div className="glass rounded-[36px] [@media(prefers-contrast:more)]:[backdrop-filter:none] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none]">
             <div className="flex h-[calc(var(--band)-0.5rem)] items-center rounded-[36px] bg-charcoal-stage/[0.86] px-3 [@media(prefers-contrast:more)]:border [@media(prefers-contrast:more)]:border-steel [@media(prefers-contrast:more)]:bg-ink-surface [@media(prefers-reduced-transparency:reduce)]:bg-ink-surface">
@@ -278,7 +315,7 @@ function YearButton({ label, pressed, onClick }: { label: number; pressed: boole
       aria-pressed={pressed}
       aria-controls="tunnel-carte"
       onClick={onClick}
-      className="font-latin rounded-full border border-graphite bg-white/[0.04] px-3 py-1.5 text-[0.875rem] leading-[1.29] font-semibold tracking-normal tabular-nums normal-case text-porcelain transition-colors hover:border-porcelain aria-pressed:border-porcelain aria-pressed:bg-porcelain aria-pressed:text-gallery-black"
+      className="font-latin rounded-full border border-graphite bg-white/[0.04] px-3 py-1.5 text-[0.875rem] leading-[1.29] font-semibold tracking-normal normal-case text-porcelain lining-nums tabular-nums transition-colors hover:border-porcelain aria-pressed:border-porcelain aria-pressed:bg-porcelain aria-pressed:text-gallery-black"
     >
       {label}
     </button>
