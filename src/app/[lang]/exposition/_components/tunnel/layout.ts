@@ -15,7 +15,7 @@ export const YEAR_COUNT = 19;
 export const PORTAL = YEAR_COUNT;
 
 /** Le premier et le dernier arrêt d'année (le titre a quitté l'écran ; le portail n'est pas encore là). */
-const S_FIRST = 0.2;
+const S_FIRST = 0.24;
 const S_LAST = 0.82;
 const STEP = (S_LAST - S_FIRST) / (YEAR_COUNT - 1);
 
@@ -69,23 +69,19 @@ export function columnOf(i: number, count: number, max: number, rtl: boolean) {
 export type View = { pos: Vec3; look: Vec3 };
 
 /** L'entrée : on voit tout le couloir d'un coup (le graphique entier, en perspective). */
-const ENTRANCE: View = { pos: [0, 2.1, 5.5], look: [0, 1.1, -24] };
+const ENTRANCE: View = { pos: [0, 2.2, 6.5], look: [0, 1.1, -24] };
 /** Devant le portail. */
 const PORTAL_VIEW: View = { pos: [0, 2.1, PORTAL_Z + 8], look: [0, 2.3, PORTAL_Z] };
 
 /**
- * Devant la colonne `i`. Écran large : la colonne se place du côté du début
- * de lecture, la carte de l'année s'affiche de l'autre côté. Écran étroit
- * (`narrow`, la carte est en bas) : la caméra regarde vers la colonne.
+ * Devant la colonne `i` : la caméra la regarde, un peu de biais, pour voir
+ * aussi la suite du couloir (la carte de l'année est à côté de la scène).
  */
-function yearView(i: number, h: number, rtl: boolean, narrow: boolean): View {
+function yearView(i: number, h: number, rtl: boolean): View {
   const { x, z } = columnOf(i, 1, 1, rtl);
-  const end = rtl ? -1 : 1;
   const camX = x * 0.3;
-  const lookX = narrow ? x * 0.75 : camX + end * 1.1;
-  // Écran étroit : on regarde plus bas, pour que la colonne monte au-dessus de la carte.
-  const lookY = Math.min(1.9, Math.max(1.1, 0.6 + h * 0.35)) - (narrow ? 0.8 : 0);
-  return { pos: [camX, CORRIDOR.EYE, z + CORRIDOR.STAND], look: [lookX, lookY, z] };
+  const lookY = Math.min(1.7, Math.max(0.9, 0.5 + h * 0.35));
+  return { pos: [camX, CORRIDOR.EYE, z + CORRIDOR.STAND], look: [x * 0.75, lookY, z] };
 }
 
 /**
@@ -98,9 +94,9 @@ const smooth = (k: number) => k * k * (3 - 2 * k);
 const mix = (a: Vec3, b: Vec3, k: number): Vec3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 
 /** Où se tient la caméra et où elle regarde, à la position `s` (0–1) de la piste. */
-export function viewAt(s: number, rtl: boolean, heights: number[], narrow: boolean): View {
+export function viewAt(s: number, rtl: boolean, heights: number[]): View {
   const keys: { s: number; v: View }[] = [{ s: 0, v: ENTRANCE }];
-  for (let i = 0; i < YEAR_COUNT; i++) keys.push({ s: stopS(i), v: yearView(i, heights[i] ?? 1, rtl, narrow) });
+  for (let i = 0; i < YEAR_COUNT; i++) keys.push({ s: stopS(i), v: yearView(i, heights[i] ?? 1, rtl) });
   keys.push({ s: 1, v: PORTAL_VIEW });
   const x = Math.min(1, Math.max(0, s));
   let i = 0;

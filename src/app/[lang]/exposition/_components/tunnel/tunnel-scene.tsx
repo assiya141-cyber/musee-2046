@@ -341,7 +341,7 @@ function Rig({ bridge, still, rtl, heights }: { bridge: RefObject<TunnelBridge>;
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }
-    const v: View = still ? STILL_VIEW : viewAt(bridge.current.s, rtl, heights, aspect < 1);
+    const v: View = still ? STILL_VIEW : viewAt(bridge.current.s, rtl, heights);
     _pos.set(...v.pos);
     _look.set(...v.look);
     if (!cur.current || still) {
