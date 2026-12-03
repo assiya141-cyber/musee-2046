@@ -1,0 +1,80 @@
+/*
+ * Animations de la page « Le futur commence maintenant » (globals.css n'est pas modifié).
+ * Classes préfixées « avenir- » : Turbopack traite tout .css comme global.
+ * Chaque mouvement n'existe que si le visiteur n'a pas demandé « moins de mouvement ».
+ */
+
+/* ── 4. Cartes de mission qui se retournent ─────────────────────────────── */
+.avenir-flip {
+  perspective: 1400px;
+}
+.avenir-flip-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.avenir-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.avenir-back {
+  transform: rotateY(180deg);
+}
+.avenir-flip-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .avenir-flip-inner {
+    transition: transform 0.7s var(--ease-arrive);
+  }
+}
+/* Sans mouvement : pas de rotation, on montre simplement l'autre face. */
+@media (prefers-reduced-motion: reduce) {
+  .avenir-back,
+  .avenir-flip-inner[data-flipped="true"] {
+    transform: none;
+  }
+  .avenir-flip-inner[data-flipped="true"] .avenir-front,
+  .avenir-flip-inner:not([data-flipped="true"]) .avenir-back {
+    visibility: hidden;
+  }
+}
+
+/* ── 5. Capsule temporelle : le message se plie et se scelle ──────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .avenir-sealing {
+    animation: avenir-fold 1.1s var(--ease-arrive) forwards;
+  }
+  .avenir-sealed {
+    animation: avenir-seal 0.9s var(--ease-arrive) both;
+  }
+  .avenir-ring {
+    animation: avenir-ring 1.4s 0.2s var(--ease-arrive) both;
+  }
+}
+@keyframes avenir-fold {
+  to {
+    opacity: 0;
+    transform: scale(0.35) rotate(-4deg);
+    border-radius: 999px;
+  }
+}
+@keyframes avenir-seal {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes avenir-ring {
+  from {
+    stroke-dashoffset: 302;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
