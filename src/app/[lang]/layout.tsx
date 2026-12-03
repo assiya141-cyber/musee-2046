@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import Script from "next/script";
 
 import { AmbientSound } from "@/components/ambient/ambient-sound";
 import { ambientTexts } from "@/components/ambient/i18n";
@@ -93,10 +94,12 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       suppressHydrationWarning
       className={`${cormorant.variable} ${amiri.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-      </head>
       <body className="flex min-h-full flex-col bg-night text-ivory">
+        {/* next/script (beforeInteractive) puts it in <head> before hydration, without
+            React's "script tag while rendering" warning (the Next.js "1 Issue" badge). */}
+        <Script id="musee-boot" strategy="beforeInteractive">
+          {bootScript}
+        </Script>
         <a
           href="#contenu"
           className="sr-only z-[60] type-ui rounded-full bg-gold px-5 py-3 text-abyss focus:not-sr-only focus:fixed focus:start-3 focus:top-3"

@@ -26,8 +26,8 @@ export type AvenirText = {
     heading: string;
     intro: string;
     futureBadge: string;
-    /** « selon » + nom de la source. */
-    according: string;
+    /** Lien court vers la source du souvenir (le nom complet est lu par les lecteurs d'écran). */
+    source: string;
     sdgLabel: string;
     choose: string;
     chosen: string;

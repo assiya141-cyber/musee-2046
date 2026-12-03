@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 
-import { D1Footer } from "@/components/d1/d1-footer";
 import { D1Bars } from "@/components/d1/d1-header";
 import "@/components/d1/d1.css";
-import { ArrowIcon } from "@/components/icons";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
@@ -14,8 +12,9 @@ import { BuilderIcon, MissionIcon } from "./_components/builder-icons";
 import { HeroTimeline } from "./_components/hero-timeline";
 import { LetterStar } from "./_components/letter-star";
 import { Missions } from "./_components/missions";
+import { RevealButton, RevealContent } from "./_components/reveal";
 import { Vote } from "./_components/vote";
-import { builderIds, builders, memories, memoryIds, missionIds, missionLinks, sdgSource, SOURCES_CHECKED, type MissionId } from "./data";
+import { builderIds, builders, memories, memoryIdsBySdg, missionIds, missionLinks, sdgSource, SOURCES_CHECKED, type MissionId } from "./data";
 import { getAvenirText } from "./i18n/types";
 
 const PATH = "avenir";
@@ -45,8 +44,9 @@ export async function generateMetadata(): Promise<Metadata> {
  * écrit une lettre à 2046 qui devient son étoile dans le ciel des souvenirs (13, 14, 18).
  * Les sources restent consultables tout en bas, dans un lien repliable (16).
  *
- * Habillage DESIGN1 (DESIGN1.md), comme l'accueil : classes `d1-*`, en-tête
- * D1Bars et pied de page D1Footer.
+ * Habillage DESIGN1 (DESIGN1.md), comme l'accueil : classes `d1-*` et en-tête
+ * D1Bars. Pas de pied de page commun ici : la page finit sur l'étoile.
+ * Au chargement, seul le hero est visible ; « Descendre » ouvre la suite (reveal.tsx).
  */
 export default async function AvenirPage() {
   const locale = await getLocale();
@@ -56,7 +56,7 @@ export default async function AvenirPage() {
   const checked = new Intl.DateTimeFormat(intlLocale[locale], { dateStyle: "long" }).format(new Date(SOURCES_CHECKED));
   const nav = dict.collections.nav;
 
-  const salleIcons = Object.fromEntries(salleIds.map((id) => [id, <SalleIcon key={id} id={id} className="size-8" />])) as Record<SalleId, React.ReactNode>;
+  const salleIcons = Object.fromEntries(salleIds.map((id) => [id, <SalleIcon key={id} id={id} className="size-6" />])) as Record<SalleId, React.ReactNode>;
   const salleLinks = Object.fromEntries(salleIds.map((id) => [id, { title: salles.salles[id].title, href: salleHref(id) }])) as Record<
     SalleId,
     { title: string; href: string }
@@ -95,17 +95,15 @@ export default async function AvenirPage() {
             </div>
             <HeroTimeline label={t.hero.timelineLabel} text={t.hero.timelineText} now={t.hero.now} />
             <p className="d1-lead d1-steel max-w-[40rem] text-balance">{t.hero.sentence}</p>
-            <a href="#monde" className="d1-btn-outline">
-              {t.hero.scroll}
-              <ArrowIcon className="size-[1em] rotate-90" />
-            </a>
+            <RevealButton label={t.hero.scroll} />
           </div>
         </section>
 
+        <RevealContent>
         {/* 2. Quel monde voulons-nous en 2046 ? */}
         <section id="monde" aria-labelledby="monde-titre" className={`d1-band scroll-mt-14 ${band}`}>
           <div className={inner}>
-            <h2 id="monde-titre" className="d1-section d1-reveal text-balance">
+            <h2 id="monde-titre" tabIndex={-1} className="d1-section d1-reveal text-balance outline-none!">
               {t.vote.heading}
             </h2>
             <p className="d1-lead d1-steel d1-reveal mt-4">{t.vote.intro}</p>
@@ -205,7 +203,7 @@ export default async function AvenirPage() {
                   <div>
                     <h3 className="d1-strong text-[var(--d1-porcelain)]">{t.credits.sourcesGroups.memories}</h3>
                     <ul className="mt-2 grid gap-1.5">
-                      {memoryIds.map((id) => (
+                      {memoryIdsBySdg.map((id) => (
                         <li key={id}>
                           {t.vote.items[id].title} —{" "}
                           <a href={memories[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
@@ -231,9 +229,8 @@ export default async function AvenirPage() {
             </div>
           </details>
         </div>
+        </RevealContent>
       </main>
-
-      <D1Footer locale={locale} />
     </div>
   );
 }

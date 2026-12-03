@@ -39,6 +39,9 @@ export const memories: Record<MemoryId, { year: number; sdg: number; source: Sou
   society: { year: 2044, sdg: 1, source: { name: "Banque mondiale — 2026", url: "https://www.worldbank.org/3pr" } },
 };
 
+/** Les souvenirs dans l'ordre des ODD (1, 3, 7, 8, 9, 13) : l'ordre de lecture du vote. */
+export const memoryIdsBySdg: readonly MemoryId[] = [...memoryIds].sort((a, b) => memories[a].sdg - memories[b].sdg);
+
 /** Les 17 ODD, page officielle de l'ONU dans la langue du visiteur. */
 export const sdgSource: Record<Locale, Source> = {
   fr: { name: "ONU — Objectifs de développement durable", url: "https://www.un.org/sustainabledevelopment/fr/objectifs-de-developpement-durable/" },

@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 
 import type { SalleId } from "../../salles/data";
-import { memories, memoryIds, type Source } from "../data";
+import { memories, memoryIdsBySdg, type Source } from "../data";
 import type { AvenirText } from "../i18n/types";
 import { castVote, useAvenir } from "./store";
 
@@ -28,40 +28,41 @@ export function Vote({ t, sdgSource, icons, salles }: Props) {
 
   return (
     <>
-      <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {memoryIds.map((id) => {
+      {/* Ordre des ODD (1, 3, 7…) ; la grille suit le sens de lecture (de droite à gauche en arabe). */}
+      <ul className="mt-12 grid auto-rows-fr grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {memoryIdsBySdg.map((id) => {
           const m = memories[id];
           const item = t.items[id];
           const mine = vote === id;
           return (
-            <li key={id}>
+            <li key={id} className="flex">
               <article
-                className={`d1-media d1-reveal flex h-full flex-col p-7 ${mine ? "shadow-[inset_0_0_0_1px_var(--d1-porcelain)]!" : ""}`}
+                className={`d1-media d1-reveal flex w-full flex-col p-5 ${mine ? "shadow-[inset_0_0_0_1px_var(--d1-porcelain)]!" : ""}`}
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
                   <span>{icons[id]}</span>
-                  <span className="d1-strong d1-steel">
-                    {t.sdgLabel} <span className="d1-latin">{m.sdg}</span>
-                  </span>
-                </div>
-                <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <span className="d1-badge" data-kind="futur">
                     {t.futureBadge} <span className="d1-latin">{m.year}</span>
                   </span>
-                  <a href={salles[id].href} className="d1-link d1-strong">
+                  <span className="d1-strong d1-steel ms-auto">
+                    {t.sdgLabel} <span className="d1-latin">{m.sdg}</span>
+                  </span>
+                </div>
+                <h3 className="d1-label mt-4">{item.title}</h3>
+                {/* Deux lignes d'information, pas plus : le souvenir, puis sa salle et sa source. */}
+                <p className="d1-body d1-steel mt-2">{item.text}</p>
+                <p className="d1-strong d1-steel mt-2">
+                  <a href={salles[id].href} className="d1-link">
                     {salles[id].title}
                   </a>
-                </p>
-                <h3 className="d1-card-title mt-4">{item.title}</h3>
-                <p className="d1-body d1-steel mt-3">{item.text}</p>
-                <p className="d1-strong d1-steel mt-3">
-                  {t.according}{" "}
-                  <a href={m.source.url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
-                    {m.source.name}
+                  {" · "}
+                  <a href={m.source.url} target="_blank" rel="noopener noreferrer" className="d1-link">
+                    {t.source}
+                    <span className="sr-only"> : {m.source.name}</span>
                   </a>
                 </p>
-                <div className="mt-auto pt-6">
-                  <button type="button" aria-pressed={mine} onClick={() => castVote(id)} className={`${mine ? "d1-btn" : "d1-btn-outline"} w-full`}>
+                <div className="mt-auto pt-5">
+                  <button type="button" aria-pressed={mine} onClick={() => castVote(id)} className={`${mine ? "d1-btn" : "d1-btn-outline"} d1-btn-sm`}>
                     {mine ? t.chosen : t.choose}
                     <span className="sr-only"> — {item.title}</span>
                   </button>

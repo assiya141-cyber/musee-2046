@@ -22,7 +22,7 @@ const fr = {
     heading: "Quel monde voulons-nous en 2046 ?",
     intro: "Un souvenir du futur par salle. Vote pour celui que tu veux le plus voir arriver.",
     futureBadge: "Souvenir du futur",
-    according: "selon",
+    source: "Source",
     sdgLabel: "ODD",
     choose: "Je vote pour ce futur",
     chosen: "Mon vote",

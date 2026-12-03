@@ -22,7 +22,7 @@ const en = {
     heading: "What world do we want in 2046?",
     intro: "One memory of the future per hall. Vote for the one you most want to see happen.",
     futureBadge: "Memory of the future",
-    according: "according to",
+    source: "Source",
     sdgLabel: "SDG",
     choose: "I vote for this future",
     chosen: "My vote",
