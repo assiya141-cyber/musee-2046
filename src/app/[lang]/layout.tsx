@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Amiri, Cormorant_Garamond, Noto_Naskh_Arabic } from "next/font/google";
 
+import { AmbientSound } from "@/components/ambient/ambient-sound";
+import { ambientTexts } from "@/components/ambient/i18n";
 import { JourneyProvider } from "@/components/journey/journey-provider";
 import { directionOf, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -80,6 +82,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {dict.skipLink}
         </a>
         <JourneyProvider t={dict.journey}>{children}</JourneyProvider>
+        <AmbientSound t={ambientTexts[locale]} />
       </body>
     </html>
   );

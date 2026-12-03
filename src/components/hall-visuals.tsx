@@ -195,12 +195,57 @@ function FutureVisual({ uid }: { uid: string }) {
   );
 }
 
+/** Humanity & society: people of every height joined hand in hand, rising from an open book. */
+function HumanityVisual({ uid }: { uid: string }) {
+  // Heads along a gentle arc; the two shorter figures are children.
+  const people = [
+    { x: 40, y: 44, s: 0.9 },
+    { x: 60, y: 38, s: 0.72 },
+    { x: 80, y: 30, s: 1 },
+    { x: 100, y: 38, s: 0.72 },
+    { x: 120, y: 44, s: 0.9 },
+  ];
+  const hand = (p: (typeof people)[number]) => p.y + 12 * p.s;
+  return (
+    <>
+      <circle cx="80" cy="56" r="34" fill={`url(#${uid}-glow)`} stroke="none" />
+      {/* Joined hands: an arm from each figure down to the next one's. */}
+      {people.slice(1).map((p, i) => {
+        const a = people[i];
+        const mx = (a.x + p.x) / 2;
+        const my = Math.max(hand(a), hand(p)) + 5;
+        return <path key={p.x} d={`M${a.x + 3.5 * a.s} ${hand(a)}Q${mx} ${my + 3} ${p.x - 3.5 * p.s} ${hand(p)}`} />;
+      })}
+      {people.map((p) => (
+        <g key={p.x}>
+          <circle cx={p.x} cy={p.y} r={4.4 * p.s} fill="#0b1517" />
+          <path d={`M${p.x - 6 * p.s} ${p.y + 22 * p.s}C${p.x - 6 * p.s} ${p.y + 9 * p.s} ${p.x + 6 * p.s} ${p.y + 9 * p.s} ${p.x + 6 * p.s} ${p.y + 22 * p.s}`} fill="#0b1517" />
+        </g>
+      ))}
+      {/* The open book, its pages lit. */}
+      <path d="M80 82C69 77 54 76 40 80V100C54 96 69 97 80 102C91 97 106 96 120 100V80C106 76 91 77 80 82Z" fill="#0b1517" />
+      <path d="M80 82V102" />
+      <g strokeOpacity="0.45" strokeWidth="0.9">
+        <path d="M48 86q12-3 26 1M48 91q12-3 26 1M86 87q14-4 26-1M86 92q14-4 26-1" />
+      </g>
+      <g fill={`url(#${uid}-stroke)`} stroke="none">
+        <Sparkle x={80} y={14} r={4} />
+        <Sparkle x={28} y={24} r={2.6} />
+        <Sparkle x={134} y={22} r={3} />
+        <circle cx="62" cy="18" r="1.1" />
+        <circle cx="100" cy="16" r="1.1" />
+      </g>
+    </>
+  );
+}
+
 const visuals: Record<HallId, (p: { uid: string }) => React.ReactNode> = {
   ai: AiVisual,
   space: SpaceVisual,
   medicine: MedicineVisual,
   environment: EnvironmentVisual,
   "future-inventions": FutureVisual,
+  humanity: HumanityVisual,
 };
 
 export function HallVisual({ id, uid, className = "" }: { id: HallId; uid: string; className?: string }) {

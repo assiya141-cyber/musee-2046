@@ -1,9 +1,10 @@
-import { createRoot, extend, type ReconcilerRoot, type RootStore } from "@react-three/fiber";
+import { advance, createRoot, extend, type ReconcilerRoot, type RootStore } from "@react-three/fiber";
 import { createElement } from "react";
 import * as THREE from "three";
 
-import { EYE, roomCamera } from "./room-frame";
+import { roomCamera, type RoomCamera } from "./room-frame";
 import { RoomScene, type RoomQuality } from "./room-scene";
+import { showInside } from "./room-inside";
 
 /**
  * The hall's 3D canvas, owned here rather than by the page.
@@ -41,6 +42,8 @@ type Room = {
   /** The frame loop the page asks for, applied once ready. */
   wanted: Loop;
   probe: "no" | "waiting" | "done";
+  /** Where the visitor stands and looks (set by the page as they look around). */
+  view: RoomCamera;
 };
 
 let room: Room | null = null;
@@ -51,6 +54,19 @@ function viewport() {
 
 function render(r: Room) {
   r.root.render(createElement(RoomScene, { rtl: r.rtl, quality: r.quality }));
+}
+
+/** Puts the camera where the view says. */
+function place(r: Room) {
+  const { camera } = r.store.getState();
+  if (!(camera instanceof THREE.PerspectiveCamera)) return;
+  const v = r.view;
+  camera.fov = v.fov;
+  camera.near = 0.1;
+  camera.far = 4000;
+  camera.position.set(v.x, v.y, v.z);
+  camera.rotation.set(v.pitch, v.yaw, 0, "YXZ");
+  camera.updateProjectionMatrix();
 }
 
 function apply(r: Room) {
@@ -78,7 +94,7 @@ export function warmRoom(): Room {
     dpr: [1, coarse ? 2 : 1.5],
     // Nothing is drawn before the shaders are ready (see warm below).
     frameloop: "never",
-    camera: { fov: view.fov, position: [0, EYE, view.z], near: 0.1, far: 4000 },
+    camera: { fov: view.fov, position: [view.x, view.y, view.z], near: 0.1, far: 4000 },
     gl: { antialias: true, powerPreference: "high-performance" },
     onCreated: ({ gl }) => {
       // No synchronous shader checks in production: they stall the frame that compiles.
@@ -97,8 +113,10 @@ export function warmRoom(): Room {
     // During the tunnel the hall waits; at rest it may draw.
     wanted: document.documentElement.dataset.journey ? "never" : "demand",
     probe: "no",
+    view,
   };
   r.store = root.render(createElement(RoomScene, { rtl, quality: r.quality }));
+  place(r);
   room = r;
   // Once the scene has mounted: compile every shader without drawing, then let it draw.
   setTimeout(async () => {
@@ -136,6 +154,27 @@ export function adoptRoom(host: HTMLElement, rtl: boolean) {
     r.store.getState().setFrameloop("never");
     r.canvas.remove();
   };
+}
+
+/**
+ * Moves the visitor's view, and draws it in this very frame (not the next):
+ * the page moves the hall's signs in the same frame, so they never lag
+ * behind the walls they sit on.
+ */
+export function setRoomView(view: RoomCamera) {
+  const r = warmRoom();
+  r.view = view;
+  place(r);
+  const state = r.store.getState();
+  if (r.ready && state.frameloop !== "never") advance(performance.now(), false, state);
+}
+
+/** The room the visitor is in (its pieces hidden: room-inside.ts), or null for the main hall. Redraws. */
+export function setRoomInside(id: string | null) {
+  const r = warmRoom();
+  showInside(id);
+  const state = r.store.getState();
+  if (r.ready && state.frameloop !== "never") state.invalidate();
 }
 
 /**

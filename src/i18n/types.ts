@@ -4,8 +4,8 @@
  * type error at build time, never a blank string on the page.
  */
 
-/** The five thematic halls, in display order. Also used as section ids (#hall-<id>). */
-export const hallIds = ["ai", "space", "medicine", "environment", "future-inventions"] as const;
+/** The six thematic halls, in display order (also the order of the future guided tour). Also used as section ids (#hall-<id>). */
+export const hallIds = ["ai", "space", "medicine", "environment", "future-inventions", "humanity"] as const;
 
 export type HallId = (typeof hallIds)[number];
 
@@ -95,6 +95,10 @@ export type Dictionary = {
     sceneLabel: string;
     /** Tag on images that are still temporary stand-ins. */
     placeholder: string;
+    /** Hint on arrival: the hall can be looked around by dragging (mouse or finger). */
+    lookHint: string;
+    /** Button that turns the view back to the middle display. */
+    recenter: string;
   };
   /** The time-travel sequence between the homepage (2026) and the 2046 hall. */
   journey: {

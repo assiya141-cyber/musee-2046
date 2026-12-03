@@ -11,12 +11,14 @@ import { CalendarIcon, CubeIcon, HomeIcon, InfoIcon, TempleIcon } from "../icons
  * stays on this page. Same metal and type as the homepage header, so the
  * identity carries across the journey.
  */
-export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabel }: {
+export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabel, path = "/collections" }: {
   locale: Locale;
   t: Dictionary["collections"]["nav"];
   homeLabel: string;
   navLabel: string;
   languageLabel: string;
+  /** Page the language switch keeps the visitor on (default: the 2046 hall). */
+  path?: string;
 }) {
   const home = `/${locale}`;
   const items = [
@@ -60,7 +62,7 @@ export function CollectionsHeader({ locale, t, homeLabel, navLabel, languageLabe
               <li key={l} className="flex items-center">
                 {i > 0 && <span aria-hidden className="mx-3 h-4 w-px bg-ivory/35" />}
                 <Link
-                  href={`/${l}/collections`}
+                  href={`/${l}${path}`}
                   hrefLang={l}
                   lang={l}
                   aria-current={l === locale ? "true" : undefined}
