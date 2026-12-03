@@ -1,36 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ArrowIcon, MouseIcon } from "@/components/icons";
 
 import type { InsoliteTexts, ItemId } from "../../i18n/types";
+import { SceneBoundary, useOnClient, useReducedMotion } from "./scene-boundary";
 
 /** three.js n'est chargé que dans le navigateur, après le texte. */
 const CabinetCanvas = dynamic(() => import("./cabinet-canvas").then((m) => m.CabinetCanvas), { ssr: false });
-
-/** Si WebGL manque ou si la scène plante : la scène disparaît, le reste de la page demeure. */
-class SceneBoundary extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-const reducedQuery = "(prefers-reduced-motion: reduce)";
-const noSubscription = () => () => {};
-function subscribeMotion(onChange: () => void) {
-  const query = window.matchMedia(reducedQuery);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
-}
 
 /** Ce que le cabinet affiche de chaque cartel (préparé par la page, côté serveur). */
 export type CabinetPiece = {
@@ -77,10 +56,8 @@ export function CabinetSection({
   const current = order[0];
   const piece = pieces.find((p) => p.id === current) ?? pieces[0];
 
-  // Mouvement réduit (vrai sur le serveur : rien ne bouge avant d'en être sûr).
-  const still = useSyncExternalStore(subscribeMotion, () => window.matchMedia(reducedQuery).matches, () => true);
-  // Faux sur le serveur et pendant l'hydratation : la toile ne naît que dans le navigateur.
-  const onClient = useSyncExternalStore(noSubscription, () => true, () => false);
+  const still = useReducedMotion();
+  const onClient = useOnClient();
 
   // La scène ne se dessine que lorsqu'elle est à l'écran.
   const frame = useRef<HTMLDivElement>(null);
