@@ -75,6 +75,7 @@ export default async function CollectionInsolitePage() {
         <CabinetSection
           t={t.cabinet}
           surpriseLabel={t.gallery.surpriseLabel}
+          rtl={locale === "ar"}
           pieces={itemIds.map((id, i) => ({
             id,
             num: String(i + 1).padStart(2, "0"),
