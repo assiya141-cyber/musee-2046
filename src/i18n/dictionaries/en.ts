@@ -4,7 +4,7 @@ const en = {
   meta: {
     title: "Museum 2046 · A journey through time",
     description:
-      "Museum 2046: five halls, from artificial intelligence to the inventions of the future, to understand the sciences shaping 2046.",
+      "Museum 2046: six halls, from artificial intelligence to humanity and society, to understand the sciences and the human achievements shaping 2046.",
   },
   skipLink: "Skip to content",
   header: {
@@ -25,20 +25,29 @@ const en = {
     cta: "Explore",
     menuOpen: "Menu",
     menuClose: "Close",
+    tools: {
+      memories: "Memories restored",
+      memoriesValue: "{n} of {total}",
+      accessible: "Accessible version",
+      textSize: "Text size",
+      textSizeValue: "{n}%",
+      tour: "Guided tour",
+    },
   },
   hero: {
     eyebrow: ["Explore", "Discover", "Learn"],
     title: "Museum",
     tagline: ["A journey through time,", "into the future."],
-    primaryCta: "Explore Collections",
+    primaryCta: "Enter the museum",
+    tourCta: "Guided tour",
     trailer: "Watch Trailer",
     scroll: "Scroll to explore",
     sceneLabel:
       "A 3D wireframe globe of the Earth, turning slowly on its axis above the museum courtyard: gold coastlines on a fine grid of meridians and parallels.",
   },
   halls: {
-    heading: "The five halls",
-    intro: "Five halls to understand the sciences shaping our time, and those that will shape 2046.",
+    heading: "The six halls",
+    intro: "Six halls to understand the sciences and human achievements shaping our time, and those that will shape 2046.",
     highlightsLabel: "In this hall",
     items: {
       ai: {
@@ -86,32 +95,69 @@ const en = {
           "What laboratories are preparing today",
         ],
       },
+      humanity: {
+        title: "Humanity & Society Hall",
+        description: "Between 2006 and 2046, the human and social advances that made the future fairer: knowledge open to all, heritage protected, communities working together.",
+        highlights: [
+          "Education and access to knowledge, everywhere",
+          "Preserving culture and heritage for future generations",
+          "Social innovation, cooperation and inclusion for all",
+        ],
+      },
     },
   },
   collections: {
     meta: {
       title: "Explore the Museum",
-      description: "Five halls, countless discoveries: artificial intelligence, space, medicine, environment and the inventions of the future, as seen from 2046.",
+      description: "Six halls, countless discoveries: artificial intelligence, space, medicine, environment, the inventions of the future, and humanity and society, as seen from 2046.",
     },
     nav: { home: "Home", collections: "Collections", about: "About", visit: "Visit" },
     title: "Explore the Museum",
-    subtitle: "Five Halls. Countless Discoveries.",
+    subtitle: "Six Halls. Countless Discoveries.",
     intro: ["Step into a journey through human achievements,", "from groundbreaking innovations to visionary futures."],
-    cardsLabel: "The five halls",
+    cardsLabel: "The six halls",
     teasers: {
       ai: "Explore the rise of artificial intelligence.",
       space: "Journey beyond our world.",
       medicine: "Discover life-changing medical innovations.",
       environment: "Innovations for a sustainable tomorrow.",
       "future-inventions": "Imagine what’s next.",
+      humanity: "The human progress that shapes a better future.",
     },
     explore: "Explore",
     backHome: "Back to Home",
     credits: "Sources & Credits",
     footerWords: ["Discover", "Learn", "Imagine"],
     sceneLabel:
-      "The 2046 hall at night, seen from its polished marble floor: a wide curved wall in champagne metal with five tall lit exhibition displays, one for each hall, from artificial intelligence to future inventions. Above, balconies with plants, a glass dome on steel ribs, and through it a night city of tall lit towers with aircraft and flying cars. A few visitors stand at the displays.",
+      "The 2046 hall at night, seen from its polished marble floor: a wide curved wall in champagne metal with six tall lit exhibition displays, one for each hall, from artificial intelligence to humanity and society, around a central pier that carries the museum’s name. Above, balconies with plants, a glass dome on steel ribs, and through it a night city of tall lit towers with aircraft and flying cars. A few visitors stand at the displays.",
     placeholder: "Placeholder image",
+    lookHint: "Drag to look around",
+    recenter: "Back to centre",
+    loading: {
+      label: "Loading the museum",
+      lines: [
+        "You are back from 2046. Your memories are already fading…",
+        "An obscure AI, a prompt typed at random, and twenty years crossed.",
+        "In 2046, humanity found a way to live intelligently.",
+        "The museum gathers what you saw, before it all fades away.",
+      ],
+    },
+    finale: {
+      message: "You remember everything. Now it is up to you to build 2046.",
+      close: "Close the message",
+    },
+  },
+  intro: {
+    label: "Introduction",
+    text: "You are back from 2046. Your memories are already fading…",
+    skip: "Skip",
+    travel: "Journey back: from 2046 to today, 2026",
+  },
+  timeline: {
+    label: "Year",
+    today: "Today",
+    eras: { aube: "Dawn", jour: "Day", crepuscule: "Dusk", aurore: "Aurora" },
+    valueText: "{year}, {era} era",
   },
   journey: {
     travelling: "Travelling to 2046",

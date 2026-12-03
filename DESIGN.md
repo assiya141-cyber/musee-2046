@@ -1,9 +1,11 @@
-# DESIGN.md — Système de design du Musée 2046
+# DESIGN.md — Système de design du Musée 2046 (ANCIEN)
 
-> Ce design a été créé par l'autrice de la page d'accueil. Il est la RÉFÉRENCE visuelle de tout le site.
+> ⚠️ **Remplacé par `DESIGN1.md`.** Ce fichier est gardé pour l'historique : ne l'utilisez plus pour de nouvelles pages.
+
+> Ce design a été créé avec la page d'accueil. Il est la RÉFÉRENCE visuelle de tout le site.
 > Toutes les nouvelles pages doivent ressembler à la même maison : mêmes couleurs, mêmes polices, mêmes composants.
 > Source de vérité technique : `src/app/globals.css` (bloc `@theme` + les `@utility`). Ne jamais le modifier
-> sans l'accord de l'autrice de la page d'accueil.
+> sans en informer l'équipe (dans la Pull Request).
 
 ## 1. L'ambiance
 Un musée la nuit : une cour bleu-vert sombre, une lumière dorée chaude, des textes ivoire.
@@ -62,7 +64,7 @@ Ne pas créer d'autres tailles de texte : choisir dans cette liste.
 | Halo doré derrière une illustration | `card-niche` / `card-niche-strong` |
 | Ligne dorée sous un en-tête | `header-rule` |
 | Icônes (flèche, temple, menu…) | `src/components/icons.tsx` |
-| En-tête du site | `src/components/site-header.tsx` (appartient à l'autrice de la page d'accueil) |
+| En-tête du site | `src/components/site-header.tsx` (fichier commun : signaler toute modification) |
 
 Avant de créer un nouveau composant, vérifier s'il existe déjà dans `src/components/`.
 

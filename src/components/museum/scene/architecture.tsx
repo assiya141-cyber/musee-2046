@@ -4,12 +4,12 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-import { FASCIA, FRAME_DEPTH, frameOf, SILL, WALL_R, WALL_TOP, type Bay } from "../room-frame";
+import { FASCIA, FRAME_DEPTH, frameOf, PIER, SILL, WALL_R, WALL_TOP, type Bay } from "../room-frame";
 import { bayTransform, DEG, materials } from "./common";
 
 /**
- * The hall's architecture (ph.png): the curved wall with the five framed
- * display openings, the pillars between them, the cornice, the first
+ * The hall's architecture (ph.png): the curved wall with the six framed
+ * display openings, the central pier and the pillars between them, the cornice, the first
  * balcony (whose fascia carries the title), the upper galleries that pass
  * over the visitor's sides, and the glass dome on its steel ribs.
  *
@@ -21,7 +21,7 @@ export const DOME_R = 22;
 const DOME_BASE = 11;
 const DOME_RISE = 0.7;
 /** The upper galleries: only on the visitor's sides and behind (|angle| ≥ this). */
-const UPPER_FROM = 58;
+const UPPER_FROM = 68;
 const UPPER = { r: 11.6, bottom: 11, top: 11.9 };
 
 /* ── Shapes ───────────────────────────────────────────────────────────── */
@@ -156,7 +156,8 @@ function Wall({ list }: { list: Bay[] }) {
     const lit: THREE.BufferGeometry[] = [];
     const h = WALL_TOP - 0.62;
     for (const a of [...between, ...around]) {
-      const wide = between.includes(a) ? 1.05 : 0.8;
+      // The central pier, under the title, is the widest.
+      const wide = Math.abs(a) < 0.5 ? PIER - 0.3 : between.includes(a) ? 1.05 : 0.8;
       body.push(onWall(new THREE.BoxGeometry(wide, h, 0.6), a, 0, 0.3 + h / 2, 0.3));
       body.push(onWall(new THREE.BoxGeometry(wide + 0.22, 0.34, 0.72), a, 0, 0.17, 0.36));
       body.push(onWall(new THREE.BoxGeometry(wide + 0.16, 0.24, 0.68), a, 0, WALL_TOP - 0.5, 0.34));
@@ -239,7 +240,7 @@ function Balconies() {
     });
     // Slim columns carrying the upper galleries, standing on the hall's floor at the visitor's sides.
     const columns: THREE.BufferGeometry[] = [];
-    for (const a of [64, 84, 110, -64, -84, -110]) {
+    for (const a of [76, 94, 116, -76, -94, -116]) {
       const c = new THREE.CylinderGeometry(0.28, 0.32, UPPER.bottom, 18);
       const rr = a * DEG;
       c.translate((UPPER.r + 0.3) * Math.sin(rr), UPPER.bottom / 2, -(UPPER.r + 0.3) * Math.cos(rr));
@@ -249,7 +250,7 @@ function Balconies() {
       fronts: mergeGeometries([fascia, fascia2, ...ends].map((g) => g.toNonIndexed())),
       slabs: mergeGeometries([floor1, floor2, under2].map((g) => g.toNonIndexed())),
       rails: mergeGeometries([rail1, rail2].map((g) => g.toNonIndexed())),
-      // A band of dark glass on the fascia above the middle display, for the inscribed title.
+      // A band of dark glass on the fascia above the central pier and the middle pair, for the inscribed title.
       plaque: wallPiece(-23, 23, bottom + 0.14, top - 0.14, r - 0.02),
       metal: mergeGeometries([hand1, ringLine(UPPER.r + 0.12, UPPER.top + 1.07, 0.04, a1, a2), ...columns].map((g) => g.toNonIndexed())),
       lines: mergeGeometries(
@@ -284,7 +285,7 @@ function Dome() {
     const meridians = 32;
     const crown = 82 * DEG;
     for (let i = 0; i < meridians; i++) {
-      // Half a bay off the axis: no rib crosses the middle display or the point of light above it.
+      // Half a bay off the axis: no rib crosses the central pier's title or the point of light above it.
       const a = ((i + 0.5) / meridians) * Math.PI * 2;
       const pts: THREE.Vector3[] = [new THREE.Vector3(Math.sin(a) * DOME_R, FASCIA.top, -Math.cos(a) * DOME_R)];
       for (let k = 0; k <= 20; k++) {

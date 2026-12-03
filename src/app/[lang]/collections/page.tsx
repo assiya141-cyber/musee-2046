@@ -4,9 +4,15 @@ import Link from "next/link";
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { ArrowIcon, DocumentIcon } from "@/components/icons";
 import { MuseumRoom } from "@/components/museum/museum-room";
+import { novaTexts } from "@/components/nova/i18n";
+import { NovaRobot } from "@/components/nova/nova-robot";
+import { RoomLoader } from "@/components/museum/room-loader";
+import { Timeline } from "@/components/timeline/timeline";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds } from "@/i18n/types";
+
+import { hallPath } from "./_salle/slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -24,10 +30,13 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * "Explore the Museum": the 2046 hall (ph.png), the destination of the
  * journey from the homepage. One screen: the hall in 3D, seen in first
- * person, with the five exhibition displays in its curved wall. The title
+ * person, with the five exhibition displays in its curved wall; the visitor
+ * looks around by dragging, and walks into a hall's room by choosing it
+ * (/[lang]/collections/<hall>). The title
  * is inscribed above the middle display and each display is a link to its
- * hall (MuseumRoom lays them onto the 3D architecture). Two small controls
- * in the lower corners: back home, and the sources and credits.
+ * hall (MuseumRoom lays them onto the 3D architecture). NOVA, the guide,
+ * stands beside the visitor in a lower corner (NovaRobot). Two small
+ * controls in the lower corners: back home, and the sources and credits.
  */
 export default async function CollectionsPage() {
   const locale = await getLocale();
@@ -43,6 +52,7 @@ export default async function CollectionsPage() {
         homeLabel={dict.header.homeLabel}
         navLabel={dict.header.navLabel}
         languageLabel={dict.header.languageLabel}
+        tools={dict.header.tools}
       />
 
       <main id="contenu" className="absolute inset-0">
@@ -52,11 +62,15 @@ export default async function CollectionsPage() {
           title={t.title}
           description={`${t.subtitle} ${t.intro.join(" ")}`}
           hallsLabel={t.cardsLabel}
-          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}#hall-${id}` }))}
+          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}${hallPath(id)}` }))}
+          lookHint={t.lookHint}
+          recenter={t.recenter}
+          finale={t.finale}
         />
+        <NovaRobot label={novaTexts[locale].greet} welcome={novaTexts[locale].welcome} voice={novaTexts[locale].voice} rtl={locale === "ar"} />
       </main>
 
-      <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[clamp(0.9rem,2.4svh,1.6rem)]">
+      <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
         <Link href={home} className="hall-corner pointer-events-auto">
           <ArrowIcon className="size-[1.1em] -scale-x-100 rtl:scale-x-100" />
           {t.backHome}
@@ -66,6 +80,10 @@ export default async function CollectionsPage() {
           {t.credits}
         </Link>
       </footer>
+
+      <Timeline t={dict.timeline} />
+
+      <RoomLoader label={t.loading.label} lines={t.loading.lines} />
     </div>
   );
 }

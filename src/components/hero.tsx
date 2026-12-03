@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
-import courtyard from "../../public/images/courtyard.png";
+import courtyard from "../../public/images/courtyard.webp";
 import { HallCards } from "./hall-cards";
 import { ArrowIcon, MouseIcon } from "./icons";
 import { GlobeSlot } from "./globe/globe-slot";
@@ -65,7 +66,7 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             <h1 id="hero-title" className="type-hero mt-[clamp(0.9rem,2.4svh,2rem)]">
               <span className="text-ivory-sheen block">{hero.title}</span>
               {/* "2046" is drawn in the Latin serif in every language, as in the wordmark. */}
-              <span className="text-gold font-latin -mt-[0.1em] block text-[1.17em]">2046</span>
+              <span className="text-gold font-latin hero-2046 -mt-[0.1em] block text-[1.17em]">2046</span>
             </h1>
 
             <p className="type-tagline mt-[clamp(0.6rem,1.4svh,1.25rem)] text-ivory">
@@ -74,12 +75,16 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               {hero.tagline[1]}
             </p>
 
-            <div className="mt-[clamp(1rem,2.8svh,2rem)] flex flex-wrap items-center gap-8">
+            <div className="mt-[clamp(1rem,2.8svh,2rem)] flex flex-wrap items-center gap-4">
               {/* Travels to the 2046 hall (the journey); a plain link without JavaScript. */}
               <JourneyLink href={`/${locale}/collections`} className="btn-gold btn-gold-lg">
                 {hero.primaryCta}
                 <ArrowIcon className="size-[1.1em] rtl:-scale-x-100" />
               </JourneyLink>
+              {/* The guided tour (also the G key, from anywhere). */}
+              <Link href={`/${locale}/visite`} className="btn-outline">
+                {hero.tourCta}
+              </Link>
               {/* "Watch Trailer" stays hidden until the video exists. */}
             </div>
           </div>
@@ -107,7 +112,7 @@ export function Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
       </div>
 
       <div className="wrap relative z-10 shrink-0 pb-[clamp(1.25rem,7.5svh,4.5rem)] pt-[clamp(1.5rem,1.2svh,1.5rem)] lg:pt-[clamp(0.5rem,1.2svh,1rem)]">
-        <HallCards />
+        <HallCards t={dict.halls} />
       </div>
     </div>
   );
