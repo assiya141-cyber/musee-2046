@@ -6,6 +6,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
 import { CabinetSection } from "./_components/cabinet/cabinet-section";
+import { CartelStory } from "./_components/cartel-story";
 import { PageHeader } from "./_components/page-header";
 import { items } from "./data";
 import ar from "./i18n/ar";
@@ -78,14 +79,14 @@ export default async function CollectionInsolitePage() {
         <CabinetSection
           hero={{ eyebrow: t.eyebrow, title: t.title, intro: t.intro }}
           t={t.cabinet}
-          surpriseLabel={t.gallery.surpriseLabel}
+          essentialLabel={t.gallery.essentialLabel}
           pieces={itemIds.map((id, i) => ({
             id,
             num: String(i + 1).padStart(2, "0"),
             year: items[id].year,
             title: t.items[id].title,
             place: t.items[id].place,
-            surprise: t.items[id].surprise,
+            essential: t.items[id].essential,
             object: t.cabinet.objects[id],
           }))}
         />
@@ -211,27 +212,25 @@ export default async function CollectionInsolitePage() {
                         </div>
                       </dl>
 
-                      <p className="type-body mt-5 text-ivory-dim">
-                        {it.story}
-                      </p>
-
-                      <div className="mt-5 border-s border-gold/50 ps-4">
-                        <h4 className="type-eyebrow text-gold">
-                          {t.gallery.surpriseLabel}
-                        </h4>
-                        <p className="type-body mt-3 text-ivory">
-                          {it.surprise}
-                        </p>
-                      </div>
-
-                      {it.note && (
-                        <p className="type-small mt-4 text-muted">
-                          <strong className="font-semibold text-ivory-dim">
-                            {t.gallery.noteLabel}{" "}
-                          </strong>
-                          {it.note}
-                        </p>
-                      )}
+                      {/* L'essentiel, puis l'histoire repliée et la lecture à voix haute (exigence 15). */}
+                      <CartelStory
+                        id={id}
+                        locale={locale}
+                        title={it.title}
+                        essential={it.essential}
+                        story={it.story}
+                        surprise={it.surprise}
+                        note={it.note}
+                        labels={{
+                          essential: t.gallery.essentialLabel,
+                          readMore: t.gallery.readMore,
+                          readLess: t.gallery.readLess,
+                          listen: t.gallery.listen,
+                          stop: t.gallery.stop,
+                          surprise: t.gallery.surpriseLabel,
+                          note: t.gallery.noteLabel,
+                        }}
+                      />
 
                       <a
                         href={`#sources-${id}`}

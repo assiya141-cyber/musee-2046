@@ -40,7 +40,8 @@ export type CabinetPiece = {
   year: number;
   title: string;
   place: string;
-  surprise: string;
+  /** L'essentiel : une phrase courte et simple. */
+  essential: string;
   /** Ce que montre l'objet en 3D. */
   object: string;
 };
@@ -62,12 +63,12 @@ export function CabinetSection({
   hero,
   pieces,
   t,
-  surpriseLabel,
+  essentialLabel,
 }: {
   hero: { eyebrow: string; title: string; intro: string };
   pieces: CabinetPiece[];
   t: InsoliteTexts["cabinet"];
-  surpriseLabel: string;
+  essentialLabel: string;
 }) {
   // L'ordre des places : la première est la place principale, les autres forment l'arc.
   const [order, setOrder] = useState<ItemId[]>(() => [FIRST, ...pieces.map((p) => p.id).filter((id) => id !== FIRST)]);
@@ -192,8 +193,8 @@ export function CabinetSection({
             <h3 className="type-tagline mt-3 text-balance text-ivory">{piece.title}</h3>
             <p className="type-small mt-3 text-muted italic">{piece.object}</p>
             <div className="mt-5 border-s border-gold/50 ps-4">
-              <p className="type-eyebrow text-gold">{surpriseLabel}</p>
-              <p className="type-body mt-3 text-ivory">{piece.surprise}</p>
+              <p className="type-eyebrow text-gold">{essentialLabel}</p>
+              <p className="type-body mt-3 max-w-[65ch] text-ivory">{piece.essential}</p>
             </div>
             <a
               href={`#cartel-${piece.id}`}

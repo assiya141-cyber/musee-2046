@@ -16,10 +16,12 @@ export type ItemOrigin = "chance" | "madScientist" | "collective" | "team" | "le
 
 export type ItemTexts = {
   title: string;
+  /** L'essentiel : une phrase courte et simple (style FALC). */
+  essential: string;
   /** Lieu, affiché à côté de l'année. */
   place: string;
-  /** L'histoire humaine : 3 ou 4 phrases. */
-  story: string;
+  /** L'histoire humaine, en paragraphes courts (1 ou 2 phrases chacun). */
+  story: readonly string[];
   /** Une phrase : pourquoi c'est surprenant. */
   surprise: string;
   /** Nuance honnête, si besoin. */
@@ -32,6 +34,8 @@ export type InsoliteTexts = {
   meta: { title: string; description: string };
   /** Nom de cette page dans le menu de l'en-tête. */
   navLabel: string;
+  /** Lien depuis la version simplifiée du musée. */
+  simpleLink: string;
   eyebrow: string;
   title: string;
   intro: string;
@@ -52,6 +56,13 @@ export type InsoliteTexts = {
     surpriseLabel: string;
     noteLabel: string;
     sourceLink: string;
+    essentialLabel: string;
+    /** Bouton qui déplie l'histoire complète. */
+    readMore: string;
+    readLess: string;
+    /** Lecture à voix haute. */
+    listen: string;
+    stop: string;
   };
   items: Record<ItemId, ItemTexts>;
   /** Le cabinet des curiosités en 3D, en haut de la page. */
