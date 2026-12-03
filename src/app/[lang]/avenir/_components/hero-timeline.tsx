@@ -16,6 +16,7 @@ type Props = { label: string; text: string; now: string };
  * La frise du temps revient de 2046 à 2026 : le repère glisse et l'année
  * défile. Décorative pour les lecteurs d'écran, qui lisent `text` à la place.
  * Avec « moins de mouvement », la frise est directement sur 2026.
+ * Couleurs DESIGN1 : le futur (2026 → 2046) en orange, comme la frise des salles.
  */
 export function HeroTimeline({ label, text, now }: Props) {
   const [year, setYear] = useState(FROM);
@@ -40,20 +41,20 @@ export function HeroTimeline({ label, text, now }: Props) {
     <figure aria-label={label} className="w-full max-w-[44rem]">
       <p className="sr-only">{text}</p>
       <div aria-hidden>
-        <p className="font-latin text-center text-[clamp(4rem,12vw,8.5rem)] leading-none tabular-nums text-gold">{year}</p>
+        <p className={`d1-metric d1-latin text-center ${arrived ? "" : "d1-future"}`}>{year}</p>
 
-        <div className="relative mx-[1.25rem] mt-[clamp(2rem,4vw,3rem)] h-12">
+        <div className="relative mx-[1.25rem] mt-8 h-12">
           {/* La ligne du temps 2006 → 2046 */}
-          <div className="absolute inset-x-0 top-1/2 h-px bg-gold/40" />
-          {/* Le chemin parcouru en revenant de 2046 */}
+          <div className="absolute inset-x-0 top-1/2 h-px bg-[var(--d1-graphite)]" />
+          {/* Le chemin parcouru en revenant de 2046 : le futur, en orange */}
           <div
-            className="absolute top-1/2 end-0 h-px -translate-y-px bg-gold-light"
+            className="absolute top-1/2 end-0 h-px -translate-y-px bg-[var(--d1-orange)]"
             style={{ insetInlineStart: `${at(year)}%` }}
           />
           {[2006, 2026, 2046].map((y) => (
             <span key={y} className="absolute top-1/2 -translate-x-1/2 rtl:translate-x-1/2" style={{ insetInlineStart: `${at(y)}%` }}>
-              <span className="block size-2 -translate-y-1/2 rounded-full bg-gold/70" />
-              <span className="type-small font-latin mt-2 block text-muted">{y}</span>
+              <span className="block size-2 -translate-y-1/2 rounded-full bg-[var(--d1-steel)]" />
+              <span className="d1-caption d1-steel d1-latin mt-2 block">{y}</span>
             </span>
           ))}
           {/* Le repère du voyageur */}
@@ -61,13 +62,11 @@ export function HeroTimeline({ label, text, now }: Props) {
             className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2"
             style={{ insetInlineStart: `${at(year)}%` }}
           >
-            <span className="block size-4 rounded-full border-2 border-gold-light bg-night" />
+            <span className="block size-4 rounded-full border-2 border-[var(--d1-porcelain)] bg-[var(--d1-black)]" />
           </span>
         </div>
 
-        <p className={`type-eyebrow mt-8 text-center text-gold-light transition-opacity duration-700 ${arrived ? "opacity-100" : "opacity-0"}`}>
-          {now}
-        </p>
+        <p className={`d1-strong mt-8 text-center transition-opacity duration-700 ${arrived ? "opacity-100" : "opacity-0"}`}>{now}</p>
       </div>
     </figure>
   );

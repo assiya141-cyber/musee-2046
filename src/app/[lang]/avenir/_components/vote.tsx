@@ -16,12 +16,11 @@ type Props = {
   salles: Record<SalleId, { title: string; href: string }>;
 };
 
-const link = "break-words text-gold-light underline underline-offset-4 hover:text-ivory";
-
 /**
  * « Quel monde voulons-nous en 2046 ? » : six souvenirs du futur, un par salle.
  * Le visiteur vote ; le résultat (son monde de 2046 et l'ODD de l'ONU
  * correspondant) s'affiche tout de suite. Le vote reste sur l'appareil.
+ * Cartes noires DESIGN1 (d1-media) sur la bande anthracite.
  */
 export function Vote({ t, sdgSource, icons, salles }: Props) {
   const { vote } = useAvenir();
@@ -29,7 +28,7 @@ export function Vote({ t, sdgSource, icons, salles }: Props) {
 
   return (
     <>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {memoryIds.map((id) => {
           const m = memories[id];
           const item = t.items[id];
@@ -37,40 +36,32 @@ export function Vote({ t, sdgSource, icons, salles }: Props) {
           return (
             <li key={id}>
               <article
-                className={`glass-card flex h-full flex-col rounded-[1.1rem] p-5 ${mine ? "border-gold-light! bg-teal-soft/60" : ""}`}
+                className={`d1-media d1-reveal flex h-full flex-col p-7 ${mine ? "shadow-[inset_0_0_0_1px_var(--d1-porcelain)]!" : ""}`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-gold">{icons[id]}</span>
-                  <span className="type-small rounded-full border border-gold/40 px-2.5 py-0.5 text-gold-light">
-                    {t.sdgLabel} <span className="font-latin">{m.sdg}</span>
+                  <span>{icons[id]}</span>
+                  <span className="d1-strong d1-steel">
+                    {t.sdgLabel} <span className="d1-latin">{m.sdg}</span>
                   </span>
                 </div>
-                <p className="type-small mt-3 text-muted">
-                  <a href={salles[id].href} className="underline-offset-4 hover:text-gold-light hover:underline">
+                <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <span className="d1-badge" data-kind="futur">
+                    {t.futureBadge} <span className="d1-latin">{m.year}</span>
+                  </span>
+                  <a href={salles[id].href} className="d1-link d1-strong">
                     {salles[id].title}
                   </a>
-                  {" · "}
-                  <span className="italic">{t.futureBadge}</span> <span className="font-latin">{m.year}</span>
                 </p>
-                <h3 className="type-card-title mt-2 text-ivory">{item.title}</h3>
-                <p className="type-small mt-2 text-ivory-dim">{item.text}</p>
-                <p className="type-small mt-2 text-muted">
+                <h3 className="d1-card-title mt-4">{item.title}</h3>
+                <p className="d1-body d1-steel mt-3">{item.text}</p>
+                <p className="d1-strong d1-steel mt-3">
                   {t.according}{" "}
-                  <a href={m.source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                  <a href={m.source.url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
                     {m.source.name}
                   </a>
                 </p>
-                <div className="mt-auto pt-4">
-                  <button
-                    type="button"
-                    aria-pressed={mine}
-                    onClick={() => castVote(id)}
-                    className={
-                      mine
-                        ? "btn-gold w-full justify-center"
-                        : "type-ui w-full rounded-full border border-gold/60 px-4 py-2.5 text-gold-light transition-colors hover:border-gold-light hover:text-ivory"
-                    }
-                  >
+                <div className="mt-auto pt-6">
+                  <button type="button" aria-pressed={mine} onClick={() => castVote(id)} className={`${mine ? "d1-btn" : "d1-btn-outline"} w-full`}>
                     {mine ? t.chosen : t.choose}
                     <span className="sr-only"> — {item.title}</span>
                   </button>
@@ -84,18 +75,18 @@ export function Vote({ t, sdgSource, icons, salles }: Props) {
       {/* Le résultat, annoncé aux lecteurs d'écran dès le vote */}
       <div aria-live="polite" className="mt-6">
         {vote && (
-          <div className="glass-panel rounded-[1.1rem] p-5">
-            <h3 className="type-eyebrow text-gold">{t.resultHeading}</h3>
-            <p className="type-body mt-2 text-ivory">
+          <div className="d1-tile p-7">
+            <h3 className="d1-label">{t.resultHeading}</h3>
+            <p className="d1-body mt-2">
               {fill(t.result, { title: t.items[vote].title, sdg: memories[vote].sdg, name: t.sdgNames[memories[vote].sdg] })}
             </p>
           </div>
         )}
       </div>
 
-      <p className="type-small mt-5 max-w-[52rem] text-muted">
+      <p className="d1-body d1-steel mt-6 max-w-[65ch]">
         {t.sdgNote}{" "}
-        <a href={sdgSource.url} target="_blank" rel="noopener noreferrer" className={link}>
+        <a href={sdgSource.url} target="_blank" rel="noopener noreferrer" className="d1-link">
           {sdgSource.name}
         </a>
         {" — "}

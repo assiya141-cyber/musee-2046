@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
+import { D1Footer } from "@/components/d1/d1-footer";
+import { D1Bars } from "@/components/d1/d1-header";
+import "@/components/d1/d1.css";
 import { ArrowIcon } from "@/components/icons";
-import { SiteHeader } from "@/components/site-header";
-import { localeLabels, locales, type Locale } from "@/i18n/config";
+import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 
 import { salleIds, type SalleId } from "../salles/data";
@@ -19,8 +21,9 @@ import { getAvenirText } from "./i18n/types";
 const PATH = "avenir";
 /** Chiffres occidentaux en arabe, comme sur le reste du site. */
 const intlLocale: Record<Locale, string> = { fr: "fr-FR", ar: "ar-u-nu-latn", en: "en-GB" };
-const link = "break-words text-gold-light underline underline-offset-4 hover:text-ivory";
-const section = "wrap py-[clamp(3.5rem,8vw,6.5rem)]";
+/** Conteneur et rythme des sections, comme sur l'accueil (DESIGN1 §4.1). */
+const inner = "mx-auto max-w-[1200px] px-5";
+const band = "py-[clamp(4.75rem,9vw,7.5rem)]";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -35,36 +38,15 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** Sélecteur de langue qui reste sur cette page (celui de l'en-tête ramène à l'accueil). */
-function LanguageSwitch({ locale, label }: { locale: Locale; label: string }) {
-  return (
-    <nav aria-label={label}>
-      <ul className="flex items-center gap-1 rounded-full border border-gold/50 p-1">
-        {locales.map((l) => (
-          <li key={l}>
-            <a
-              href={`/${l}/${PATH}`}
-              hrefLang={l}
-              lang={l}
-              aria-current={l === locale ? "page" : undefined}
-              className="type-ui block rounded-full px-3 py-1.5 text-ivory transition-colors hover:text-gold-light aria-[current=page]:bg-gold aria-[current=page]:text-abyss"
-            >
-              <span aria-hidden>{localeLabels[l].short}</span>
-              <span className="sr-only">{localeLabels[l].native}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 /**
  * Fin du musée : « Le futur commence maintenant ». Le visiteur revient de 2046
  * à 2026 (exigences 10, 14), choisit le monde qu'il veut (11, 17), découvre qui
  * construit l'avenir (4, 5, 16), choisit une mission concrète (12, 13), puis
  * écrit une lettre à 2046 qui devient son étoile dans le ciel des souvenirs (13, 14, 18).
  * Les sources restent consultables tout en bas, dans un lien repliable (16).
+ *
+ * Habillage DESIGN1 (DESIGN1.md), comme l'accueil : classes `d1-*`, en-tête
+ * D1Bars et pied de page D1Footer.
  */
 export default async function AvenirPage() {
   const locale = await getLocale();
@@ -72,76 +54,86 @@ export default async function AvenirPage() {
   const home = `/${locale}`;
   const salleHref = (id: SalleId) => `/${locale}/salles/${id}`;
   const checked = new Intl.DateTimeFormat(intlLocale[locale], { dateStyle: "long" }).format(new Date(SOURCES_CHECKED));
+  const nav = dict.collections.nav;
 
-  const salleIcons = Object.fromEntries(salleIds.map((id) => [id, <SalleIcon key={id} id={id} className="size-10" />])) as Record<SalleId, React.ReactNode>;
+  const salleIcons = Object.fromEntries(salleIds.map((id) => [id, <SalleIcon key={id} id={id} className="size-8" />])) as Record<SalleId, React.ReactNode>;
   const salleLinks = Object.fromEntries(salleIds.map((id) => [id, { title: salles.salles[id].title, href: salleHref(id) }])) as Record<
     SalleId,
     { title: string; href: string }
   >;
-  const missionIcons = Object.fromEntries(missionIds.map((id) => [id, <MissionIcon key={id} id={id} className="size-10" />])) as Record<
+  const missionIcons = Object.fromEntries(missionIds.map((id) => [id, <MissionIcon key={id} id={id} className="size-8" />])) as Record<
     MissionId,
     React.ReactNode
   >;
   const links = Object.fromEntries(missionIds.map((id) => [id, missionLinks[id][locale]])) as Record<MissionId, string>;
 
   return (
-    <div className="relative flex-1 bg-night text-ivory">
-      <SiteHeader locale={locale} t={dict.header} hallLinks={salleIds.map((id) => ({ href: salleHref(id), label: salles.salles[id].title }))} />
+    <div className="d1 relative flex-1">
+      <D1Bars
+        locale={locale}
+        path={`/${PATH}`}
+        homeLabel={dict.header.homeLabel}
+        navLabel={dict.header.navLabel}
+        languageLabel={dict.header.languageLabel}
+        tools={dict.header.tools}
+        items={[
+          { href: home, label: nav.home },
+          { href: `${home}/collections`, label: nav.collections },
+          { href: `${home}/visite`, label: nav.visit },
+        ]}
+      />
 
       <main id="contenu">
-        <div aria-hidden className="h-(--header-h)" />
-
         {/* 1. Le retour de 2046 à 2026 */}
-        <section aria-labelledby="titre" className="bg-space">
-          <div className="wrap flex min-h-[calc(100svh-var(--header-h))] flex-col items-center justify-center gap-[clamp(2rem,5vh,3.5rem)] py-12 text-center">
-            <div className="self-end">
-              <LanguageSwitch locale={locale} label={t.languageLabel} />
-            </div>
+        <section aria-labelledby="titre">
+          <div className={`${inner} d1-stage flex flex-col items-center justify-center gap-[clamp(2rem,5vh,3.5rem)] py-16 text-center`}>
             <div>
-              <p className="type-eyebrow text-gold">{t.hero.eyebrow}</p>
-              <h1 id="titre" className="type-section mt-4 text-balance text-ivory-sheen">
+              <p className="d1-strong d1-steel">{t.hero.eyebrow}</p>
+              <h1 id="titre" className="d1-hero mx-auto mt-3 max-w-[18ch] text-balance">
                 {t.hero.title}
               </h1>
             </div>
             <HeroTimeline label={t.hero.timelineLabel} text={t.hero.timelineText} now={t.hero.now} />
-            <p className="type-lead max-w-[40rem] text-balance text-ivory-dim">{t.hero.sentence}</p>
-            <a href="#monde" className="btn-gold">
+            <p className="d1-lead d1-steel max-w-[40rem] text-balance">{t.hero.sentence}</p>
+            <a href="#monde" className="d1-btn-outline">
               {t.hero.scroll}
-              <ArrowIcon className="size-[1.1em] rotate-90" />
+              <ArrowIcon className="size-[1em] rotate-90" />
             </a>
           </div>
         </section>
 
         {/* 2. Quel monde voulons-nous en 2046 ? */}
-        <section id="monde" aria-labelledby="monde-titre" className="scroll-mt-(--header-h) border-t border-gold/20">
-          <div className={section}>
-            <h2 id="monde-titre" className="type-hall-title text-balance text-ivory-sheen">
+        <section id="monde" aria-labelledby="monde-titre" className={`d1-band scroll-mt-14 ${band}`}>
+          <div className={inner}>
+            <h2 id="monde-titre" className="d1-section d1-reveal text-balance">
               {t.vote.heading}
             </h2>
-            <p className="type-lead mt-3 text-muted">{t.vote.intro}</p>
+            <p className="d1-lead d1-steel d1-reveal mt-4">{t.vote.intro}</p>
             <Vote t={t.vote} sdgSource={sdgSource[locale]} icons={salleIcons} salles={salleLinks} />
           </div>
         </section>
 
         {/* 3. Qui construit l'avenir ? */}
-        <section aria-labelledby="batir-titre" className="border-t border-gold/20 bg-space">
-          <div className={section}>
-            <h2 id="batir-titre" className="type-hall-title text-balance text-ivory-sheen">
+        <section aria-labelledby="batir-titre" className={`d1-band-black ${band}`}>
+          <div className={inner}>
+            <h2 id="batir-titre" className="d1-section d1-reveal text-balance">
               {t.builders.heading}
             </h2>
-            <p className="type-lead mt-3 text-muted">{t.builders.intro}</p>
-            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
+            <p className="d1-lead d1-steel d1-reveal mt-4">{t.builders.intro}</p>
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {builderIds.map((id) => {
                 const b = t.builders.items[id];
                 return (
-                  <li key={id} className="glass-card flex flex-col rounded-[1.1rem] p-5">
-                    <BuilderIcon id={id} className="size-11 text-gold" />
-                    <h3 className="type-eyebrow mt-4 text-gold">{b.label}</h3>
-                    <p className="type-card-title mt-2 text-ivory">{b.title}</p>
-                    <p className="type-small mt-2 text-ivory-dim">{b.text}</p>
-                    <p className="type-small mt-auto pt-4 text-muted">
-                      <span className="italic">{t.builders.realBadge}</span> · <span className="font-latin">{builders[id].year}</span> ·{" "}
-                      <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                  <li key={id} className="d1-tile d1-reveal flex flex-col p-7">
+                    <BuilderIcon id={id} className="size-8" />
+                    <h3 className="d1-strong d1-steel mt-5">{b.label}</h3>
+                    <p className="d1-card-title mt-2">{b.title}</p>
+                    <p className="d1-body d1-steel mt-3">{b.text}</p>
+                    <p className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-6">
+                      <span className="d1-badge" data-kind="archive">
+                        {t.builders.realBadge} <span className="d1-latin">{builders[id].year}</span>
+                      </span>
+                      <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link d1-strong">
                         {t.builders.source}
                       </a>
                     </p>
@@ -152,94 +144,96 @@ export default async function AvenirPage() {
           </div>
         </section>
 
-        {/* 4. Choisissez votre mission */}
-        <section aria-labelledby="mission-titre" className="border-t border-gold/20">
-          <div className={section}>
-            <h2 id="mission-titre" className="type-hall-title text-balance text-ivory-sheen">
+        {/* 4. Choisis ta mission */}
+        <section aria-labelledby="mission-titre" className={`d1-band ${band}`}>
+          <div className={inner}>
+            <h2 id="mission-titre" className="d1-section d1-reveal text-balance">
               {t.missions.heading}
             </h2>
-            <p className="type-lead mt-3 text-muted">{t.missions.intro}</p>
+            <p className="d1-lead d1-steel d1-reveal mt-4">{t.missions.intro}</p>
             <Missions t={t.missions} links={links} icons={missionIcons} />
           </div>
         </section>
 
         {/* 5. Allume ton étoile : la lettre pour 2046 devient l'étoile du visiteur */}
-        <section aria-labelledby="etoile-titre" className="border-t border-gold/20 bg-space">
-          <div className={`${section} text-center`}>
-            <p className="type-eyebrow text-gold">{t.letter.eyebrow}</p>
-            <h2 id="etoile-titre" className="type-hall-title mt-3 text-balance text-ivory-sheen">
+        <section aria-labelledby="etoile-titre" className={band}>
+          <div className={`${inner} text-center`}>
+            <p className="d1-strong d1-steel d1-reveal">{t.letter.eyebrow}</p>
+            <h2 id="etoile-titre" className="d1-section d1-reveal mt-3 text-balance">
               {t.letter.heading}
             </h2>
-            <p className="type-lead mx-auto mt-3 max-w-[40rem] text-balance text-muted">{t.letter.intro}</p>
-            <div className="mt-8">
+            <p className="d1-lead d1-steel d1-reveal mx-auto mt-4 max-w-[40rem] text-balance">{t.letter.intro}</p>
+            <div className="mt-12">
               <LetterStar t={t.letter} missionTitles={t.missions.items} locale={locale} home={home} />
             </div>
           </div>
         </section>
 
         {/* Sources et remerciements : un petit lien discret, tout en bas */}
-        <details className="wrap border-t border-gold/20 py-6">
-          <summary className="type-small w-fit cursor-pointer text-muted underline underline-offset-4 hover:text-ivory">
-            {t.credits.summary}
-          </summary>
-          <div className="mt-6 grid gap-10 pb-4 lg:grid-cols-[1fr_2fr]">
-            <div>
-              <h2 className="type-eyebrow text-gold">{t.credits.teamHeading}</h2>
-              <p className="type-body mt-3 text-ivory">{t.credits.team}</p>
-              <p className="type-small mt-1 text-muted">{t.credits.members}</p>
-            </div>
-            <div>
-              <h2 className="type-eyebrow text-gold">{t.credits.sourcesHeading}</h2>
-              <p className="type-small mt-2 text-muted">{t.credits.checked.replace("{date}", checked)}</p>
-              <div className="type-small mt-4 grid gap-6 text-ivory-dim md:grid-cols-2">
-                <div>
-                  <h3 className="text-gold-light">{t.credits.sourcesGroups.builders}</h3>
-                  <ul className="mt-2 grid gap-1.5">
-                    {builderIds.map((id) => (
-                      <li key={id}>
-                        {t.builders.items[id].title} —{" "}
-                        <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
-                          {builders[id].source.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                  <h3 className="mt-5 text-gold-light">{t.credits.sourcesGroups.sdg}</h3>
-                  <p className="mt-2">
-                    <a href={sdgSource[locale].url} target="_blank" rel="noopener noreferrer" className={link}>
-                      {sdgSource[locale].name}
-                    </a>
-                  </p>
-                </div>
-                <div>
-                  <h3 className="text-gold-light">{t.credits.sourcesGroups.memories}</h3>
-                  <ul className="mt-2 grid gap-1.5">
-                    {memoryIds.map((id) => (
-                      <li key={id}>
-                        {t.vote.items[id].title} —{" "}
-                        <a href={memories[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
-                          {memories[id].source.name}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                  <h3 className="mt-5 text-gold-light">{t.credits.sourcesGroups.missions}</h3>
-                  <ul className="mt-2 grid gap-1.5">
-                    {missionIds.map((id) => (
-                      <li key={id}>
-                        {t.missions.items[id].title} —{" "}
-                        <a href={links[id]} target="_blank" rel="noopener noreferrer" className={link}>
-                          {t.missions.items[id].link}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
+        <div className={`${inner} pb-12`}>
+          <details className="d1-details">
+            <summary className="d1-strong d1-steel">{t.credits.summary}</summary>
+            <div className="mt-6 grid gap-10 pb-4 lg:grid-cols-[1fr_2fr]">
+              <div>
+                <h2 className="d1-label">{t.credits.teamHeading}</h2>
+                <p className="d1-body mt-3">{t.credits.team}</p>
+                <p className="d1-strong d1-steel mt-1">{t.credits.members}</p>
+              </div>
+              <div>
+                <h2 className="d1-label">{t.credits.sourcesHeading}</h2>
+                <p className="d1-strong d1-steel mt-2">{t.credits.checked.replace("{date}", checked)}</p>
+                <div className="d1-body d1-steel mt-5 grid gap-8 md:grid-cols-2">
+                  <div>
+                    <h3 className="d1-strong text-[var(--d1-porcelain)]">{t.credits.sourcesGroups.builders}</h3>
+                    <ul className="mt-2 grid gap-1.5">
+                      {builderIds.map((id) => (
+                        <li key={id}>
+                          {t.builders.items[id].title} —{" "}
+                          <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
+                            {builders[id].source.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <h3 className="d1-strong mt-6 text-[var(--d1-porcelain)]">{t.credits.sourcesGroups.sdg}</h3>
+                    <p className="mt-2">
+                      <a href={sdgSource[locale].url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
+                        {sdgSource[locale].name}
+                      </a>
+                    </p>
+                  </div>
+                  <div>
+                    <h3 className="d1-strong text-[var(--d1-porcelain)]">{t.credits.sourcesGroups.memories}</h3>
+                    <ul className="mt-2 grid gap-1.5">
+                      {memoryIds.map((id) => (
+                        <li key={id}>
+                          {t.vote.items[id].title} —{" "}
+                          <a href={memories[id].source.url} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
+                            {memories[id].source.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                    <h3 className="d1-strong mt-6 text-[var(--d1-porcelain)]">{t.credits.sourcesGroups.missions}</h3>
+                    <ul className="mt-2 grid gap-1.5">
+                      {missionIds.map((id) => (
+                        <li key={id}>
+                          {t.missions.items[id].title} —{" "}
+                          <a href={links[id]} target="_blank" rel="noopener noreferrer" className="d1-link break-words">
+                            {t.missions.items[id].link}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </details>
+          </details>
+        </div>
       </main>
+
+      <D1Footer locale={locale} />
     </div>
   );
 }

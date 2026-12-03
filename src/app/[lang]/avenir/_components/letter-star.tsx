@@ -21,8 +21,9 @@ type Props = {
 /** Chiffres occidentaux en arabe, comme sur le reste du site. */
 const intlLocale: Record<Locale, string> = { fr: "fr-FR", ar: "ar-u-nu-latn", en: "en-GB" };
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ""));
-const ghost = "type-ui rounded-full border border-gold/60 px-4 py-2.5 text-gold-light transition-colors hover:border-gold-light hover:text-ivory";
-const quiet = "type-ui px-2 py-2.5 text-muted underline underline-offset-4 hover:text-ivory";
+/** Boutons et liens DESIGN1, comme sur l'accueil. */
+const outline = "d1-btn-outline";
+const quiet = "d1-link d1-strong px-1 py-2.5";
 
 /** Durées de l'animation : la lettre se plie, puis le point de lumière monte. */
 const FOLD_MS = 700;
@@ -40,8 +41,8 @@ const SKY = Array.from({ length: 48 }, (_, i) => ({
   delay: `${-((i * 7) % 11)}s`,
 }));
 
-/** Couleurs du design (DESIGN.md) pour l'image téléchargée. */
-const C = { night: "#0a1a1d", teal: "#12292b", gold: "#c99a5b", goldLight: "#f0d3a0", ivory: "#f4ede1", muted: "#b9c1bd" };
+/** Couleurs DESIGN1 (DESIGN1.md §2) pour l'image téléchargée. */
+const C = { night: "#000000", teal: "#111111", gold: "#6e6e73", goldLight: "#f5f5f7", ivory: "#f5f5f7", muted: "#86868b" };
 
 /** Coupe la lettre en lignes qui tiennent dans la largeur. */
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
@@ -106,14 +107,17 @@ async function download(text: string, date: string, t: AvenirText["letter"], rtl
   a.click();
 }
 
-/** L'étoile du visiteur, dessinée en or clair avec un halo doux. */
+/**
+ * L'étoile du visiteur : une pièce éclairée dans la galerie sombre (DESIGN1 §1),
+ * en porcelaine, avec la lumière bronze des pièces autour.
+ */
 function StarShape({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 120 120" aria-hidden className={className}>
       <defs>
         <radialGradient id="avenir-star-halo">
-          <stop offset="0%" stopColor="currentColor" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
+          <stop offset="0%" stopColor="var(--d1-bronze)" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="var(--d1-bronze)" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="60" cy="60" r="58" fill="url(#avenir-star-halo)" />
@@ -214,10 +218,10 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
   return (
     <div
       ref={sky}
-      className="relative mx-auto max-w-[52rem] overflow-hidden rounded-[1.5rem] border border-gold/20 bg-abyss/60 px-[clamp(1rem,4vw,2.5rem)] pb-[clamp(1.5rem,4vw,2.5rem)] text-center"
+      className="d1-media relative mx-auto max-w-[52rem] overflow-hidden px-[clamp(1.25rem,4vw,2.5rem)] pb-[clamp(1.75rem,4vw,2.5rem)] text-center"
     >
       {/* Les souvenirs du musée : des étoiles pâles qui scintillent à peine */}
-      <svg aria-hidden className="pointer-events-none absolute inset-0 size-full text-ice" preserveAspectRatio="none">
+      <svg aria-hidden className="pointer-events-none absolute inset-0 size-full text-[var(--d1-porcelain)]" preserveAspectRatio="none">
         {SKY.map((s, i) => (
           <circle
             key={i}
@@ -240,7 +244,7 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
             aria-label={t.starName}
             aria-haspopup="dialog"
             onClick={() => dialog.current?.showModal()}
-            className={`rounded-full p-1 text-gold-light transition-transform hover:scale-105 ${justLit ? "avenir-star" : ""}`}
+            className={`rounded-full p-1 text-[var(--d1-porcelain)] transition-transform duration-200 hover:scale-105 ${justLit ? "avenir-star" : ""}`}
           >
             <StarShape className="size-[clamp(6rem,14vw,8rem)]" />
           </button>
@@ -251,17 +255,17 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
       <span
         ref={dot}
         aria-hidden
-        className={`avenir-dot pointer-events-none absolute inset-x-0 top-0 mx-auto size-3 rounded-full bg-gold-light ${phase === "rising" ? "avenir-rising" : "hidden"}`}
+        className={`avenir-dot pointer-events-none absolute inset-x-0 top-0 mx-auto size-3 rounded-full bg-[var(--d1-porcelain)] ${phase === "rising" ? "avenir-rising" : "hidden"}`}
       />
 
       <div className="relative">
         {lit ? (
           /* Après l'allumage */
           <div ref={litNote} tabIndex={-1} className={`flex flex-col items-center outline-none ${justLit ? "avenir-star-after" : ""}`}>
-            <p className="type-body text-ivory-dim">{t.litText}</p>
-            <p className="type-tagline mt-8 max-w-[32rem] text-balance text-ivory">{t.final}</p>
-            <Link href={home} className="btn-gold mt-8">
-              <HomeIcon className="size-[1.1em]" />
+            <p className="d1-body d1-steel">{t.litText}</p>
+            <p className="d1-feature mt-10 max-w-[18ch] text-balance">{t.final}</p>
+            <Link href={home} className="d1-btn mt-10">
+              <HomeIcon className="size-[1em]" />
               {t.home}
             </Link>
           </div>
@@ -269,18 +273,18 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
           <>
             <div
               ref={panel}
-              className={`glass-panel mx-auto max-w-[40rem] rounded-[1.5rem] p-[clamp(1.25rem,3vw,2rem)] ${phase !== "idle" ? "avenir-folding" : ""}`}
+              className={`d1-band mx-auto max-w-[40rem] rounded-[28px] p-[clamp(1.5rem,3vw,2.25rem)] shadow-[inset_0_1px_0_var(--d1-hairline)] ${phase !== "idle" ? "avenir-folding" : ""}`}
             >
               {capsule ? (
                 /* La lettre est scellée */
                 <div ref={sealedNote} tabIndex={-1} className="outline-none">
-                  <p className="type-card-title text-gold-light">{t.sealedTitle}</p>
-                  <p className="type-small mt-1 text-muted">
+                  <p className="d1-card-title">{t.sealedTitle}</p>
+                  <p className="d1-strong d1-steel mt-2">
                     {fill(t.sealedOn, { date })} · {t.openIn}
                   </p>
-                  {open && <p className="type-body mt-4 whitespace-pre-line italic text-ivory">{capsule.text}</p>}
-                  <div className="mt-4 flex flex-wrap justify-center gap-3">
-                    <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={ghost}>
+                  {open && <p className="d1-body mt-4 whitespace-pre-line">{capsule.text}</p>}
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className={`${outline} d1-btn-sm`}>
                       {open ? t.hide : t.reread}
                     </button>
                     <button type="button" onClick={erase} className={quiet}>
@@ -297,10 +301,10 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
                   }}
                   className="text-start"
                 >
-                  <label htmlFor={field} className="type-eyebrow text-gold">
+                  <label htmlFor={field} className="d1-label">
                     {t.fieldLabel}
                   </label>
-                  <p className="type-small mt-2 text-ivory-dim">{t.invitation}</p>
+                  <p className="d1-body d1-steel mt-2">{t.invitation}</p>
                   <textarea
                     id={field}
                     value={draft}
@@ -313,16 +317,16 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
                     placeholder={t.placeholder}
                     aria-describedby={help}
                     aria-invalid={error || undefined}
-                    className="type-body mt-3 w-full resize-y rounded-xl border border-gold/40 bg-abyss/60 p-4 text-ivory placeholder:text-muted focus:border-gold-light"
+                    className="d1-body mt-4 w-full resize-y rounded-[20px] bg-[var(--d1-black)] p-4 text-[var(--d1-porcelain)] shadow-[inset_0_0_0_1px_var(--d1-graphite)] placeholder:text-[var(--d1-steel)] focus:shadow-[inset_0_0_0_1px_var(--d1-porcelain)]"
                   />
-                  <div id={help} className="type-small mt-2 flex flex-wrap justify-between gap-2 text-muted">
+                  <div id={help} className="d1-strong d1-steel mt-3 flex flex-wrap justify-between gap-2">
                     <span>{t.privacy}</span>
-                    <span>{fill(t.counter, { n: draft.length, max: CAPSULE_MAX })}</span>
+                    <span className="d1-latin">{fill(t.counter, { n: draft.length, max: CAPSULE_MAX })}</span>
                   </div>
-                  <p role="alert" className="type-small mt-2 text-gold-light">
+                  <p role="alert" className="d1-strong mt-2">
                     {error ? t.empty : ""}
                   </p>
-                  <button type="submit" className={`${ghost} mt-2`}>
+                  <button type="submit" className={`${outline} mt-3`}>
                     {t.seal}
                   </button>
                 </form>
@@ -333,7 +337,7 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
               type="button"
               onClick={light}
               aria-disabled={!capsule || undefined}
-              className={`mt-6 ${capsule ? "btn-gold btn-gold-lg" : `${ghost} opacity-80`} ${phase !== "idle" ? "invisible" : ""}`}
+              className={`mt-8 ${capsule ? "d1-btn" : outline} ${phase !== "idle" ? "invisible" : ""}`}
             >
               {capsule ? t.light : t.writeFirst}
             </button>
@@ -346,24 +350,24 @@ export function LetterStar({ t, missionTitles, locale, home }: Props) {
         <dialog
           ref={dialog}
           aria-labelledby={dialogTitle}
-          className="avenir-dialog glass-panel m-auto w-[min(36rem,calc(100vw-2rem))] rounded-[1.5rem] bg-night p-[clamp(1.25rem,4vw,2rem)] text-start text-ivory"
+          className="avenir-dialog d1-glass d1-glass-dark m-auto w-[min(36rem,calc(100vw-2rem))] rounded-[28px] p-[clamp(1.5rem,4vw,2.25rem)] text-start text-[var(--d1-porcelain)]"
         >
-          <h3 id={dialogTitle} className="type-card-title text-gold-light">
+          <h3 id={dialogTitle} className="d1-card-title">
             {t.dialogTitle}
           </h3>
-          <p className="type-small mt-1 text-muted">
+          <p className="d1-strong d1-steel mt-2">
             {fill(t.sealedOn, { date })} · {t.openIn}
           </p>
-          <p className="type-body mt-5 whitespace-pre-line italic text-ivory">{capsule.text}</p>
-          <dl className="mt-5 border-t border-gold/20 pt-4">
-            <dt className="type-small text-muted">{t.missionLabel}</dt>
-            <dd className="type-body mt-1 text-ivory">{mission ? missionTitles[mission].title : t.noMission}</dd>
+          <p className="d1-body mt-5 whitespace-pre-line">{capsule.text}</p>
+          <dl className="mt-5 border-t border-[var(--d1-hairline)] pt-4">
+            <dt className="d1-strong d1-steel">{t.missionLabel}</dt>
+            <dd className="d1-body mt-1">{mission ? missionTitles[mission].title : t.noMission}</dd>
           </dl>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => dialog.current?.close()} className="btn-gold">
+            <button type="button" onClick={() => dialog.current?.close()} className="d1-btn">
               {t.close}
             </button>
-            <button type="button" onClick={() => download(capsule.text, date, t, locale === "ar")} className={ghost}>
+            <button type="button" onClick={() => download(capsule.text, date, t, locale === "ar")} className={outline}>
               {t.download}
             </button>
             <button type="button" onClick={erase} className={quiet}>
