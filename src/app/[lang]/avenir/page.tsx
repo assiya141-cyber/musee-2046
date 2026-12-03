@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { ArrowIcon, HomeIcon } from "@/components/icons";
+import { ArrowIcon } from "@/components/icons";
 import { SiteHeader } from "@/components/site-header";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -11,8 +10,8 @@ import { getSallesText } from "../salles/i18n/types";
 import { SalleIcon } from "../salles/salle-icons";
 import { BuilderIcon, MissionIcon } from "./_components/builder-icons";
 import { Capsule } from "./_components/capsule";
-import { ExitSummary } from "./_components/exit-summary";
 import { HeroTimeline } from "./_components/hero-timeline";
+import { LightStar } from "./_components/light-star";
 import { Missions } from "./_components/missions";
 import { Vote } from "./_components/vote";
 import { builderIds, builders, memories, memoryIds, missionIds, missionLinks, sdgSource, SOURCES_CHECKED, type MissionId } from "./data";
@@ -64,8 +63,9 @@ function LanguageSwitch({ locale, label }: { locale: Locale; label: string }) {
 /**
  * Fin du musée : « Le futur commence maintenant ». Le visiteur revient de 2046
  * à 2026 (exigences 10, 14), choisit le monde qu'il veut (11, 17), découvre qui
- * construit l'avenir (4, 5, 16), choisit une mission concrète (12, 13), écrit à
- * 2046 (18), puis sort du musée (crédits et sources).
+ * construit l'avenir (4, 5, 16), choisit une mission concrète (12, 13), écrit une
+ * lettre à 2046 (18), puis allume son étoile avant de sortir (13, 14, 18).
+ * Les sources restent consultables tout en bas, dans un lien repliable (16).
  */
 export default async function AvenirPage() {
   const locale = await getLocale();
@@ -124,7 +124,7 @@ export default async function AvenirPage() {
           </div>
         </section>
 
-        {/* 3. Comment construire ce futur ? */}
+        {/* 3. Qui construit l'avenir ? */}
         <section aria-labelledby="batir-titre" className="border-t border-gold/20 bg-space">
           <div className={section}>
             <h2 id="batir-titre" className="type-hall-title text-balance text-ivory-sheen">
@@ -164,7 +164,7 @@ export default async function AvenirPage() {
           </div>
         </section>
 
-        {/* 5. Un message de 2026 pour 2046 */}
+        {/* 5. Une lettre pour 2046 */}
         <section aria-labelledby="capsule-titre" className="border-t border-gold/20 bg-space">
           <div className={`${section} text-center`}>
             <h2 id="capsule-titre" className="type-hall-title text-balance text-ivory-sheen">
@@ -177,79 +177,82 @@ export default async function AvenirPage() {
           </div>
         </section>
 
-        {/* 6. Sortie du musée */}
-        <section aria-labelledby="sortie-titre" className="border-t border-gold/20">
-          <div className={section}>
-            <p className="type-eyebrow text-gold">{t.exit.eyebrow}</p>
-            <h2 id="sortie-titre" className="type-hall-title mt-3 text-ivory-sheen">
-              {t.exit.heading}
+        {/* 6. Allumez votre étoile : la fin de la visite */}
+        <section aria-labelledby="etoile-titre" className="border-t border-gold/20">
+          <div className={`${section} text-center`}>
+            <p className="type-eyebrow text-gold">{t.star.eyebrow}</p>
+            <h2 id="etoile-titre" className="type-hall-title mt-3 text-balance text-ivory-sheen">
+              {t.star.heading}
             </h2>
+            <p className="type-lead mx-auto mt-3 max-w-[40rem] text-muted">{t.star.intro}</p>
             <div className="mt-8">
-              <ExitSummary t={t.exit} title={t.meta.title} missionTitles={t.missions.items} voteTitles={t.vote.items} />
+              <LightStar t={t.star} missionTitles={t.missions.items} home={home} />
             </div>
-            <Link href={home} className="btn-gold btn-gold-lg mt-8">
-              <HomeIcon className="size-[1.1em]" />
-              {t.exit.home}
-            </Link>
+          </div>
+        </section>
 
-            <div className="mt-[clamp(3rem,6vw,4.5rem)] grid gap-10 border-t border-gold/20 pt-10 lg:grid-cols-[1fr_2fr]">
-              <div>
-                <h3 className="type-eyebrow text-gold">{t.exit.creditsHeading}</h3>
-                <p className="type-body mt-3 text-ivory">{t.exit.team}</p>
-                <p className="type-small mt-1 text-muted">{t.exit.members}</p>
-              </div>
-              <div>
-                <h3 className="type-eyebrow text-gold">{t.exit.sourcesHeading}</h3>
-                <p className="type-small mt-2 text-muted">{t.exit.checked.replace("{date}", checked)}</p>
-                <div className="type-small mt-4 grid gap-6 text-ivory-dim md:grid-cols-2">
-                  <div>
-                    <h4 className="text-gold-light">{t.exit.sourcesGroups.builders}</h4>
-                    <ul className="mt-2 grid gap-1.5">
-                      {builderIds.map((id) => (
-                        <li key={id}>
-                          {t.builders.items[id].title} —{" "}
-                          <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
-                            {builders[id].source.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                    <h4 className="mt-5 text-gold-light">{t.exit.sourcesGroups.sdg}</h4>
-                    <p className="mt-2">
-                      <a href={sdgSource[locale].url} target="_blank" rel="noopener noreferrer" className={link}>
-                        {sdgSource[locale].name}
-                      </a>
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="text-gold-light">{t.exit.sourcesGroups.memories}</h4>
-                    <ul className="mt-2 grid gap-1.5">
-                      {memoryIds.map((id) => (
-                        <li key={id}>
-                          {t.vote.items[id].title} —{" "}
-                          <a href={memories[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
-                            {memories[id].source.name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                    <h4 className="mt-5 text-gold-light">{t.exit.sourcesGroups.missions}</h4>
-                    <ul className="mt-2 grid gap-1.5">
-                      {missionIds.map((id) => (
-                        <li key={id}>
-                          {t.missions.items[id].title} —{" "}
-                          <a href={links[id]} target="_blank" rel="noopener noreferrer" className={link}>
-                            {t.missions.items[id].link}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+        {/* Sources et remerciements : un petit lien discret, tout en bas */}
+        <details className="wrap border-t border-gold/20 py-6">
+          <summary className="type-small w-fit cursor-pointer text-muted underline underline-offset-4 hover:text-ivory">
+            {t.credits.summary}
+          </summary>
+          <div className="mt-6 grid gap-10 pb-4 lg:grid-cols-[1fr_2fr]">
+            <div>
+              <h2 className="type-eyebrow text-gold">{t.credits.teamHeading}</h2>
+              <p className="type-body mt-3 text-ivory">{t.credits.team}</p>
+              <p className="type-small mt-1 text-muted">{t.credits.members}</p>
+            </div>
+            <div>
+              <h2 className="type-eyebrow text-gold">{t.credits.sourcesHeading}</h2>
+              <p className="type-small mt-2 text-muted">{t.credits.checked.replace("{date}", checked)}</p>
+              <div className="type-small mt-4 grid gap-6 text-ivory-dim md:grid-cols-2">
+                <div>
+                  <h3 className="text-gold-light">{t.credits.sourcesGroups.builders}</h3>
+                  <ul className="mt-2 grid gap-1.5">
+                    {builderIds.map((id) => (
+                      <li key={id}>
+                        {t.builders.items[id].title} —{" "}
+                        <a href={builders[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                          {builders[id].source.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <h3 className="mt-5 text-gold-light">{t.credits.sourcesGroups.sdg}</h3>
+                  <p className="mt-2">
+                    <a href={sdgSource[locale].url} target="_blank" rel="noopener noreferrer" className={link}>
+                      {sdgSource[locale].name}
+                    </a>
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-gold-light">{t.credits.sourcesGroups.memories}</h3>
+                  <ul className="mt-2 grid gap-1.5">
+                    {memoryIds.map((id) => (
+                      <li key={id}>
+                        {t.vote.items[id].title} —{" "}
+                        <a href={memories[id].source.url} target="_blank" rel="noopener noreferrer" className={link}>
+                          {memories[id].source.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <h3 className="mt-5 text-gold-light">{t.credits.sourcesGroups.missions}</h3>
+                  <ul className="mt-2 grid gap-1.5">
+                    {missionIds.map((id) => (
+                      <li key={id}>
+                        {t.missions.items[id].title} —{" "}
+                        <a href={links[id]} target="_blank" rel="noopener noreferrer" className={link}>
+                          {t.missions.items[id].link}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
           </div>
-        </section>
+        </details>
       </main>
     </div>
   );

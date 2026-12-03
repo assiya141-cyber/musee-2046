@@ -83,19 +83,26 @@ export type AvenirText = {
     imageFooter: string;
   };
 
-  exit: {
+  /** Fin de la visite : le visiteur allume son étoile. */
+  star: {
     eyebrow: string;
     heading: string;
-    summaryHeading: string;
-    mission: string;
-    vote: string;
-    none: string;
-    share: string;
-    shareText: string;
-    copied: string;
-    shareFailed: string;
+    intro: string;
+    /** Nom accessible du ciel. */
+    skyLabel: string;
+    button: string;
+    /** Nom de l'étoile quand aucune mission n'est choisie. */
+    starAlone: string;
+    /** {mission} est remplacé. */
+    starMission: string;
+    final: string;
     home: string;
-    creditsHeading: string;
+  };
+
+  /** Petit lien tout en bas : sources et remerciements. */
+  credits: {
+    summary: string;
+    teamHeading: string;
     team: string;
     members: string;
     sourcesHeading: string;
