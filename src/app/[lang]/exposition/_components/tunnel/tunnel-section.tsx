@@ -158,7 +158,8 @@ export function TunnelSection({
             <h1 id="page-titre" className="type-section mt-[clamp(0.75rem,2svh,1.25rem)] text-balance text-porcelain">
               {hero.title}
             </h1>
-            <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-steel">{hero.intro}</p>
+            {/* Écran peu haut (portable 1280×720) : l'introduction passe à la taille « body », pour que tout tienne au-dessus de la bande des années. */}
+            <p className="type-lead mt-[clamp(0.75rem,2.5svh,1.5rem)] text-steel [@media(max-height:800px)]:text-[1.0625rem] [@media(max-height:800px)]:leading-[1.47]">{hero.intro}</p>
             {hero.banner}
             <div className="mt-[clamp(1rem,3svh,1.75rem)] flex flex-col items-start gap-[clamp(0.5rem,1.6svh,1rem)]">
               <p className="type-small text-steel">{t.legend}</p>
@@ -277,7 +278,7 @@ function YearButton({ label, pressed, onClick }: { label: number; pressed: boole
       aria-pressed={pressed}
       aria-controls="tunnel-carte"
       onClick={onClick}
-      className="type-eyebrow font-latin rounded-full border border-graphite bg-white/[0.04] px-3 py-1.5 tabular-nums text-porcelain transition-colors hover:border-porcelain aria-pressed:border-porcelain aria-pressed:bg-porcelain aria-pressed:text-gallery-black"
+      className="font-latin rounded-full border border-graphite bg-white/[0.04] px-3 py-1.5 text-[0.875rem] leading-[1.29] font-semibold tracking-normal tabular-nums normal-case text-porcelain transition-colors hover:border-porcelain aria-pressed:border-porcelain aria-pressed:bg-porcelain aria-pressed:text-gallery-black"
     >
       {label}
     </button>
