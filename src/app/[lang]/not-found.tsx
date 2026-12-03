@@ -9,12 +9,12 @@ export default async function NotFound() {
 
   return (
     <main id="contenu" className="wrap flex flex-1 flex-col justify-center gap-6 py-24">
-      <p className="type-hero text-gold" aria-hidden>
+      <p className="type-hero font-latin text-steel" aria-hidden>
         404
       </p>
-      <h1 className="type-tagline text-ivory">{dict.notFound.title}</h1>
-      <p className="type-ui text-muted">{dict.notFound.text}</p>
-      <Link href={`/${locale}`} className="type-ui w-fit text-gold-light underline underline-offset-4">
+      <h1 className="type-section text-porcelain">{dict.notFound.title}</h1>
+      <p className="type-lead text-steel">{dict.notFound.text}</p>
+      <Link href={`/${locale}`} className="btn-gold mt-4 w-fit">
         {dict.notFound.back}
       </Link>
     </main>

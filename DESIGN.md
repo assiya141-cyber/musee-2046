@@ -1,4 +1,6 @@
-# DESIGN.md — Système de design du Musée 2046
+# DESIGN.md — Système de design du Musée 2046 (ANCIEN)
+
+> ⚠️ **Remplacé par `DESIGN1.md`.** Ce fichier est gardé pour l'historique : ne l'utilisez plus pour de nouvelles pages.
 
 > Ce design a été créé par l'autrice de la page d'accueil. Il est la RÉFÉRENCE visuelle de tout le site.
 > Toutes les nouvelles pages doivent ressembler à la même maison : mêmes couleurs, mêmes polices, mêmes composants.
