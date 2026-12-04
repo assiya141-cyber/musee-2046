@@ -4,7 +4,6 @@ import Link from "next/link";
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { ArrowIcon, DocumentIcon } from "@/components/icons";
 import { MuseumRoom } from "@/components/museum/museum-room";
-import { novaTexts } from "@/components/nova/i18n";
 import { NovaRobot } from "@/components/nova/nova-robot";
 import { RoomLoader } from "@/components/museum/room-loader";
 import { locales } from "@/i18n/config";
@@ -12,6 +11,7 @@ import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds } from "@/i18n/types";
 
 import { hallHref } from "../salle/hall-data";
+import { novaHalls } from "./_salle/nova";
 
 import { SkyDrift } from "./sky-drift";
 
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * "Explore the Museum": the 2046 hall (ph.png), the destination of the
  * journey from the homepage. One screen: the hall in 3D, seen in first
- * person, with the five exhibition displays in its curved wall; the visitor
+ * person, with the six exhibition displays in its curved wall; the visitor
  * looks around by dragging, and walks into a hall by choosing it: its
  * corridor of pieces (/[lang]/salle/<id>, via hallHref). The title
  * is inscribed above the middle display and each display is a link to its
@@ -70,7 +70,7 @@ export default async function CollectionsPage() {
           recenter={t.recenter}
           finale={t.finale}
         />
-        <NovaRobot label={novaTexts[locale].greet} welcome={novaTexts[locale].welcome} voice={novaTexts[locale].voice} rtl={locale === "ar"} />
+        <NovaRobot locale={locale} place={{ kind: "rotunda" }} halls={novaHalls(dict, locale)} />
       </main>
 
       <footer className="hall-corners wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[clamp(0.9rem,2.4svh,1.6rem)]">
