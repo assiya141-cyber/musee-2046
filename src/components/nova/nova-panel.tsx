@@ -244,9 +244,7 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
           <Choice main onClick={() => actions.go({ kind: "discover" })}>
             {t.actions.discover}
           </Choice>
-          {tourChoice(false)}
           <Choice onClick={() => actions.go({ kind: "choose" })}>{t.actions.otherHall}</Choice>
-          {hall.memoryIds.length > 0 && memoriesChoice}
         </>
       );
       break;

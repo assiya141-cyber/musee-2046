@@ -30,7 +30,7 @@ export const ar = {
     back: "رجوع",
     enter: "دخول القاعة",
     otherHall: "قاعة أخرى",
-    discover: "ما ستكتشفونه هنا",
+    discover: "اكتشاف القاعة",
     readText: "قراءة النسخة النصية",
     memories: "ذكرياتي",
     previous: "القاعة السابقة",

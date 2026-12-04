@@ -14,11 +14,14 @@
 
 /** What NOVA must never cover (what a page does not have is simply skipped). */
 const OBSTACLES = [
-  // The site's header and its tools (not a hall's entrance, which is also a <header>).
+  // The site's header and its tools bar (not a hall's entrance, which is also a <header>).
   "header:not(.hall-intro)",
+  ".d1-local",
   ".tool-panel",
-  // The main hall: the six displays and the title above them.
+  // The main hall: the six displays, their names, the title above them, and the halls' band on phones.
   ".hall-display[data-placed]",
+  ".hall-label",
+  ".hall-strip-link",
   ".hall-inscription",
   // Controls in the corners, the look hint, a room's name and controls.
   ".hall-corner",
@@ -46,7 +49,7 @@ const OBSTACLES = [
 export const MARGIN = 8;
 const GAP = 10;
 /** Below this height a panel is not worth opening by itself. */
-export const PANEL_MIN = 150;
+export const PANEL_MIN = 200;
 /** A panel this tall shows most scenes without scrolling. */
 const PANEL_IDEAL = 280;
 
@@ -58,6 +61,19 @@ export type NovaDock = { x: number; y: number; w: number; h: number; mode: "robo
 export type NovaPanelSpot = { x: number; y: number; width: number; anchor: "top" | "bottom"; room: number };
 export type NovaSpot = { dock: NovaDock; panel: NovaPanelSpot | null };
 
+/**
+ * The visible part of the window: without its scrollbar, and without what a
+ * page wider than a phone's screen pushes off it (the visual viewport).
+ */
+export function viewport() {
+  const html = document.documentElement;
+  const vv = window.visualViewport;
+  return {
+    w: Math.min(html.clientWidth || window.innerWidth, vv?.width ?? window.innerWidth),
+    h: Math.min(html.clientHeight || window.innerHeight, vv?.height ?? window.innerHeight),
+  };
+}
+
 const overlaps = (a: Rect, b: Rect) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
 const area = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
@@ -65,8 +81,7 @@ const rectOf = (d: { x: number; y: number; w: number; h: number }): Rect => ({ l
 
 /** The visible obstacles, as rectangles of the window (NOVA's own elements excepted). */
 export function obstacles(own: Element | null): Rect[] {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const { w: vw, h: vh } = viewport();
   const out: Rect[] = [];
   for (const el of document.querySelectorAll(OBSTACLES)) {
     if (own?.contains(el)) continue;
@@ -79,14 +94,21 @@ export function obstacles(own: Element | null): Rect[] {
   return out;
 }
 
-/** How many obstacles a rectangle covers (to keep a spot while it stays free, and for the tests). */
+/**
+ * How many obstacles a rectangle covers or comes within half a margin of
+ * (to keep a spot only while it stays clear: things that slide in move her).
+ */
 export function covers(rect: Rect, rects: Rect[]) {
-  return rects.filter((r) => overlaps(rect, r)).length;
+  const m = MARGIN / 2;
+  const near = { left: rect.left - m, top: rect.top - m, right: rect.right + m, bottom: rect.bottom + m };
+  const { w, h } = viewport();
+  const off = rect.left < 0 || rect.top < 0 || rect.right > w || rect.bottom > h ? 1 : 0;
+  return rects.filter((r) => overlaps(near, r)).length + off;
 }
 
 /** The free vertical runs of the column [x0, x1], from the top of the window to its bottom. */
 function freeRuns(rects: Rect[], x0: number, x1: number): [number, number][] {
-  const vh = window.innerHeight;
+  const vh = viewport().h;
   const taken = rects
     .filter((r) => r.right > x0 && r.left < x1)
     .map((r) => [Math.max(0, r.top), Math.min(vh, r.bottom)] as [number, number])
@@ -103,7 +125,7 @@ function freeRuns(rects: Rect[], x0: number, x1: number): [number, number][] {
 
 /** The best room for the panel near the dock, or null if there is none at all. */
 function panelSpot(rects: Rect[], dock: NovaDock, panelWidth: number): NovaPanelSpot | null {
-  const vw = window.innerWidth;
+  const vw = viewport().w;
   const width = Math.min(panelWidth, vw - 2 * MARGIN);
   const own = rectOf(dock);
   const all = [...rects, own];
@@ -150,8 +172,7 @@ export function findSpot({
   button: Size;
   panelWidth: number;
 }): NovaSpot {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const { w: vw, h: vh } = viewport();
   // The end edge first (the right one, the left one in Arabic), then the start edge.
   const sides: ("left" | "right")[] = rtl ? ["left", "right"] : ["right", "left"];
 
@@ -192,8 +213,7 @@ export function findSpot({
 
 /** When the visitor opens her panel and no room is free: over the page, beside her button, until it changes. */
 export function overSpot(dock: NovaDock, panelWidth: number, top: number): NovaPanelSpot {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const { w: vw, h: vh } = viewport();
   const width = Math.min(panelWidth, vw - 2 * MARGIN);
   const x = dock.x + dock.w / 2 > vw / 2 ? vw - MARGIN - width : MARGIN;
   const above = dock.y - top > vh - dock.y - dock.h;

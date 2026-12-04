@@ -1148,9 +1148,10 @@ html:lang(ar) {
   }
 }
 
+/* Her words scroll inside when room is short; her choices below stay in view. */
 .nova-panel-body {
   flex: 1 1 auto;
-  min-height: 0;
+  min-height: 4.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

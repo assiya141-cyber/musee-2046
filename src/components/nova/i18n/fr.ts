@@ -26,7 +26,7 @@ export const fr = {
     back: "Retour",
     enter: "Entrer dans la salle",
     otherHall: "Une autre salle",
-    discover: "Ce que vous allez découvrir",
+    discover: "Découvrir la salle",
     readText: "Lire la version texte",
     memories: "Mes souvenirs",
     previous: "Salle précédente",

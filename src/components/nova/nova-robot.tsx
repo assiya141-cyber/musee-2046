@@ -30,7 +30,7 @@ const CHECK_MS = 800;
  * layer's corner and height (the window, or a room's stage), to turn the
  * window's coordinates into her layer's.
  */
-type Layout = { spot: NovaSpot; over: NovaPanelSpot; ox: number; oy: number; height: number };
+type Layout = { spot: NovaSpot; over: NovaPanelSpot; ox: number; oy: number; height: number; need: number };
 const same = (a: Layout | null, b: Layout) => JSON.stringify(a) === JSON.stringify(b);
 
 /**
@@ -81,6 +81,8 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
   const [announce, setAnnounce] = useState("");
 
   const layoutRef = useRef<Layout | null>(null);
+  /** The height her panel needs for this scene: its top line, its choices, and three lines of her words. */
+  const needRef = useRef(PANEL_MIN);
   const forcedRef = useRef(false);
   const openRef = useRef(false);
   useEffect(() => {
@@ -172,16 +174,30 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
       if (!el) return null;
       // On a room's stage: only when the stage is in view (its text version scrolls below).
       if (anchor === "stage" && window.scrollY > 4) return layoutRef.current?.spot ?? null;
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const shown = el.querySelector<HTMLElement>(".nova-panel");
+      if (shown) {
+        const part = (selector: string) => shown.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
+        needRef.current = Math.round(part(".nova-panel-head") + part(".nova-choices") + part(".nova-panel-note") + 4.5 * rem);
+      }
+      /** Keeps her spot; only what her panel needs may have changed. */
+      const keep = (spot: NovaSpot) => {
+        const kept = layoutRef.current;
+        if (kept && kept.need !== needRef.current) {
+          layoutRef.current = { ...kept, need: needRef.current };
+          setLayout(layoutRef.current);
+        }
+        return spot;
+      };
       const rects = obstacles(el);
       const current = layoutRef.current?.spot ?? null;
       if (current && !again) {
-        if (forcedRef.current) return current;
+        if (forcedRef.current) return keep(current);
         const box = dock.current?.getBoundingClientRect();
-        const panel = el.querySelector(".nova-panel")?.getBoundingClientRect();
+        const panel = shown?.getBoundingClientRect();
         const free = (!box || covers(box, rects) === 0) && (!panel || covers(panel, rects) === 0);
-        if (free && current.dock.mode === "robot") return current;
+        if (free && current.dock.mode === "robot") return keep(current);
       }
-      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
       const robotH = Math.round(Math.min(7 * rem, Math.max(5.5 * rem, window.innerHeight * 0.14)));
       const panelWidth = 23 * rem;
       const next = findSpot({
@@ -194,16 +210,17 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
       // Her button keeps its place while it is free, unless the robot now fits.
       if (current && !again && current.dock.mode === "button" && next.dock.mode === "button") {
         const box = dock.current?.getBoundingClientRect();
-        if (box && covers(box, rects) === 0) return current;
+        if (box && covers(box, rects) === 0) return keep(current);
       }
       const origin = el.getBoundingClientRect();
-      const header = document.querySelector("header:not(.hall-intro)")?.getBoundingClientRect().bottom ?? 0;
+      const header = Math.max(0, ...[...document.querySelectorAll("header:not(.hall-intro), .d1-local")].map((h) => h.getBoundingClientRect().bottom));
       const layout: Layout = {
         spot: next,
         over: overSpot(next.dock, panelWidth, header + 8),
         ox: origin.left,
         oy: origin.top,
         height: origin.height,
+        need: needRef.current,
       };
       if (!same(layoutRef.current, layout)) {
         layoutRef.current = layout;
@@ -242,8 +259,10 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
         const followed = novaStore.takeFollow();
         if (first) novaStore.setWelcomed();
         const found = fit(true);
-        // Her panel opens by itself only where it has room, and not once the visitor has closed it.
-        const show = (first || !novaStore.minimised()) && (found?.panel?.room ?? 0) >= PANEL_MIN;
+        // Her panel opens by itself only on a wide landscape screen, where it has room, and not once the
+        // visitor has closed it (the team's rule for her welcome); elsewhere she arrives, and a touch opens it.
+        const wide = window.matchMedia("(min-width: 48rem) and (orientation: landscape)").matches;
+        const show = wide && (first || !novaStore.minimised()) && (found?.panel?.room ?? 0) >= PANEL_MIN;
 
         if (voiceSupported()) setVoice("idle");
         setScreen(hallId ? { kind: "here", chosen: followed } : { kind: "home", first });
@@ -291,8 +310,11 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
     let later = 0;
     const check = (again: boolean) => {
       const next = fit(again);
-      // No room left for her panel (a card opened, pieces came by): it steps aside, unless the visitor asked for it.
-      if (openRef.current && !forcedRef.current && next && (next.panel?.room ?? 0) < PANEL_MIN) setOpen(false);
+      if (!openRef.current || forcedRef.current || !next || (next.panel?.room ?? 0) >= needRef.current) return;
+      // No room left for her panel (a card opened, pieces came by, the visitor walked on): it steps
+      // aside; one the visitor opened and is reading in place goes over the page instead.
+      if (byHerself.current || again) setOpen(false);
+      else setForced(true);
     };
     const moved = () => {
       // The visitor moves on: a panel opened over the page goes back to its own room, or closes.
@@ -328,15 +350,21 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
   useEffect(() => {
     if (!open || !byHerself.current) return;
     const stepAside = () => {
+      // Taken up by the visitor in the meantime: it stays.
+      if (!byHerself.current) return;
       byHerself.current = false;
       silence();
       setOpen(false);
     };
+    // A touch or a key inside her panel: the visitor takes it up, and it is theirs from then on.
+    const inside = (e: Event) => host.current?.contains(e.target as Node | null) ?? false;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key.startsWith("Arrow") && !host.current?.contains(e.target as Node | null)) stepAside();
+      if (inside(e)) byHerself.current = false;
+      else if (e.key.startsWith("Arrow")) stepAside();
     };
     const onPointer = (e: PointerEvent) => {
-      if (!host.current?.contains(e.target as Node | null)) stepAside();
+      if (inside(e)) byHerself.current = false;
+      else stepAside();
     };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer, true);
@@ -484,7 +512,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
     byHerself.current = false;
     novaStore.setMinimised(false);
     const found = fit(true);
-    setForced((found?.panel?.room ?? 0) < PANEL_MIN);
+    setForced((found?.panel?.room ?? 0) < needRef.current);
     const now = performance.now() + 100;
     const c = cue.current;
     c.wave = [now + 300, now + 300 + 1900];
@@ -539,7 +567,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
   // Her place, from the window's coordinates to her layer's (the window itself, or the room's stage).
   const d = layout?.spot.dock;
   const dockStyle: CSSProperties | undefined = layout && d ? { left: d.x - layout.ox, top: d.y - layout.oy, width: d.w, height: d.h } : undefined;
-  const inRoom = layout?.spot.panel && layout.spot.panel.room >= PANEL_MIN ? layout.spot.panel : null;
+  const inRoom = layout?.spot.panel && layout.spot.panel.room >= layout.need ? layout.spot.panel : null;
   const panelSpot = layout ? (forced || !inRoom ? layout.over : inRoom) : null;
   const panelStyle: CSSProperties | undefined =
     layout && panelSpot
