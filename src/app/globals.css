@@ -2670,7 +2670,8 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   bottom: auto;
   inset-inline-start: auto;
   inset-inline-end: clamp(1rem, 2vw, 2rem);
-  width: min(30rem, calc(100vw - 2rem));
+  /* Wide and short: the welcome reads in a few long lines and stays above the displays. */
+  width: min(42rem, calc(100vw - 2rem));
   padding: 1rem 1.25rem 1.1rem;
   border: 0;
   border-radius: 28px;
