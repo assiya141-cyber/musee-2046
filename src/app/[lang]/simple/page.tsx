@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { CollectionsHeader } from "@/components/collections/collections-header";
+import { MakersBlock } from "@/components/hall/makers-block";
 import { PHOTO_HEIGHT, PHOTO_WIDTH, piecePhotoSrc } from "@/components/hall/piece-photos";
 import { ArrowIcon } from "@/components/icons";
 import { locales } from "@/i18n/config";
@@ -138,6 +139,11 @@ export default async function SimplePage() {
                             <p className="type-body mt-3 text-ivory-2">{p.text}</p>
                             <h5 className="type-overline piece-card-rule mt-5">{s.card.why}</h5>
                             <p className="type-body mt-2 text-ivory">{p.why}</p>
+                            {p.makers ? (
+                              <div className="mt-5">
+                                <MakersBlock makers={p.makers} era={p.kind} t={s.makers} links heading="h5" headingClass="piece-card-rule" />
+                              </div>
+                            ) : null}
                             {p.future2046 ? (
                               <p className="type-body mt-4 text-ivory-2">
                                 <strong className="font-semibold text-gold-light">{t.in2046}</strong> {p.future2046}

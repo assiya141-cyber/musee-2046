@@ -29,8 +29,11 @@ import { PieceCard } from "./piece-card";
  * - Opening a memory of the future restores it (§6): the scan line, and
  *   the counter in the header grows.
  * - The Time Lens: a glass disc to drag over an archive piece to see it in
- *   2046 (not on low-end devices nor with reduced motion: the card's
- *   "Voir en 2046" button does the same).
+ *   2046 (not with reduced motion: the card's "Voir en 2046" button does
+ *   the same; on a weak device it stays, lighter). Over a piece whose people are
+ *   known (content/makers.ts), it shows them instead: their portraits in
+ *   the vitrine, their names and story under the lens (the card says the
+ *   same, for everyone).
  * - Screen readers hear "Salle de l'IA, 2024" as the year changes.
  * - Coming from the rotunda (hall-entry/): the visitor waits at the door
  *   behind the doorway's light, steps in as it fades, then walks on to the
@@ -321,7 +324,8 @@ export function HallCorridor({
 
   /* ── The Time Lens ─────────────────────────────────────────────────── */
 
-  const lensAllowed = webgl && !reduced && level > 0;
+  // Always there to find who is behind a piece, even on a weak device (the scene then draws it only over a piece).
+  const lensAllowed = webgl && !reduced;
   const lensRadius = 80;
   const size = useSyncExternalStore(subscribeSize, windowSize, () => null);
   // Where the visitor put it; until then, the middle of the corridor, a little low.
@@ -367,6 +371,11 @@ export function HallCorridor({
     moveLens(lensPos.x + m[0], lensPos.y + m[1]);
   };
   const overPiece = pieces.find((p) => p.id === lensOver);
+  /** Under the lens: the people behind the piece (when known), else the piece in 2046. */
+  const overPeople = overPiece?.makers?.people.length ? overPiece.makers : null;
+  const overNames = overPeople ? new Intl.ListFormat(locale, { type: "conjunction" }).format(overPeople.people.map((p) => p.name)) : "";
+  /** This hall's lens shows people (its hint and "how to visit" say so). */
+  const lensMakers = useMemo(() => pieces.some((p) => p.kind === "archive" && p.makers?.people.length), [pieces]);
 
   /* ── Render ────────────────────────────────────────────────────────── */
 
@@ -488,7 +497,7 @@ export function HallCorridor({
                   <div className="hall-how-panel d1-glass d1-glass-dark">
                     <p className="d1-label">{t.entrance.howLabel}</p>
                     <ol className="hall-how mt-3">
-                      {[t.entrance.how[0], t.entrance.how[1], lensAllowed ? t.entrance.how[2] : t.entrance.howNoLens].map((step, i) => (
+                      {[t.entrance.how[0], t.entrance.how[1], lensAllowed ? (lensMakers ? t.entrance.howLensMakers : t.entrance.how[2]) : t.entrance.howNoLens].map((step, i) => (
                         <li key={i} className="d1-body">
                           <span aria-hidden className="hall-how-n d1-latin">
                             {i + 1}
@@ -578,9 +587,18 @@ export function HallCorridor({
             onKeyDown={onLensKey}
           />
           <p id="time-lens-hint" className="sr-only">
-            {t.lens.hint}
+            {lensMakers ? t.lens.hintMakers : t.lens.hint}
           </p>
-          {overPiece?.future2046 ? (
+          {overPeople ? (
+            <p
+              className="time-lens-caption glass type-small"
+              style={{ left: lensPos.x, top: lensPos.y + lensRadius + 10 }}
+            >
+              <span className="type-overline block">{t.makers.label}</span>
+              <span className="block font-semibold text-porcelain">{overNames}</span>
+              {overPeople.how}
+            </p>
+          ) : overPiece?.future2046 ? (
             <p
               className="time-lens-caption glass type-small"
               style={{ left: lensPos.x, top: lensPos.y + lensRadius + 10 }}
@@ -592,7 +610,11 @@ export function HallCorridor({
         </>
       ) : null}
       <p aria-live="polite" className="sr-only">
-        {overPiece?.future2046 ? t.lens.seen.replace("{title}", overPiece.title).replace("{text}", overPiece.future2046) : ""}
+        {overPeople && overPiece
+          ? t.lens.seenMakers.replace("{title}", overPiece.title).replace("{names}", overNames).replace("{how}", overPeople.how)
+          : overPiece?.future2046
+            ? t.lens.seen.replace("{title}", overPiece.title).replace("{text}", overPiece.future2046)
+            : ""}
       </p>
 
       {openPiece ? (

@@ -1,3 +1,4 @@
+import type { MakerKind } from "@/content/makers";
 import type { PieceHall } from "@/content/pieces";
 
 /**
@@ -43,6 +44,8 @@ export type SalleText = {
     how: readonly [string, string, string];
     /** The third step when the lens is not shown (reduced motion, weak device). */
     howNoLens: string;
+    /** The third step in a hall whose lens shows the people behind the pieces (content/makers.ts). */
+    howLensMakers: string;
     keyboard: string;
     simple: string;
     /** Link to the hall's written exhibitions (AI and medicine). */
@@ -76,6 +79,19 @@ export type SalleText = {
     /** Under the picture when it is AI-generated (piece-photos.ts). */
     aiImage: string;
   };
+  /** Who is behind a piece (content/makers.ts): at its stop in the hall, in its card, in /simple. */
+  makers: {
+    /** The block's heading. */
+    label: string;
+    /** The kinds of people the subject names (SUJET.md B4). */
+    kinds: Record<MakerKind, string>;
+    /** A portrait's alternative text: "{name}". */
+    portrait: string;
+    /** Under a photograph: "{author}" (the licence and Wikimedia Commons follow, as links). */
+    photo: string;
+    /** Memories of the future: why there is no face. */
+    imagined: string;
+  };
   /** The Time Lens (reference/DESIGN.md §6). */
   lens: {
     label: string;
@@ -83,5 +99,9 @@ export type SalleText = {
     hint: string;
     /** What it shows over an archive piece: "{title}", "{text}". */
     seen: string;
+    /** How to use it, in a hall where it shows the people behind the pieces. */
+    hintMakers: string;
+    /** What it shows over a piece whose people are known: "{title}", "{names}", "{how}". */
+    seenMakers: string;
   };
 };
