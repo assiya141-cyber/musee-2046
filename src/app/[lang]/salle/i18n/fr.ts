@@ -62,6 +62,7 @@ const fr = {
     future: "Vu en 2046",
     restored: "Souvenir restauré : {title}. {n} sur {total}.",
     image: "Illustration : {title}, {year}",
+    aiImage: "Illustration générée par IA",
   },
   lens: {
     label: "Lentille du temps",

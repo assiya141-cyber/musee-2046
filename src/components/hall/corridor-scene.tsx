@@ -16,6 +16,7 @@ import { easeScan, prefersReducedMotion, SCAN_MS } from "./ease";
 import { FloatingFloor, SLAB_Y } from "./floating-floor";
 import { HeroPiece } from "./hero-objects";
 import { drawPieceArt, drawPlate, fontsOf } from "./piece-art";
+import { cachedPiecePhoto, loadPiecePhoto } from "./piece-photos";
 
 /**
  * The hall's corridor in 3D (reference/DESIGN.md §4.3, §6, §7.1).
@@ -167,18 +168,21 @@ function makeVitrineMaterials(piece: HallPiece, tag: string, rtl: boolean, inval
   const art = canvasTexture(1024, 768);
   const future = piece.future2046 ? canvasTexture(1024, 768) : null;
   const plate = canvasTexture(1024, 200);
-  whenFontsReady(() => {
+  const paint = () => {
     const fonts = fontsOf(rtl);
-    drawPieceArt(art.ctx, piece, { tag, rtl, fonts });
+    drawPieceArt(art.ctx, piece, { tag, rtl, fonts, photo: cachedPiecePhoto(piece.id) });
     art.texture.needsUpdate = true;
     if (future) {
-      drawPieceArt(future.ctx, piece, { tag, rtl, fonts, in2046: true });
+      drawPieceArt(future.ctx, piece, { tag, rtl, fonts, in2046: true, photo: cachedPiecePhoto(piece.id, true) });
       future.texture.needsUpdate = true;
     }
     drawPlate(plate.ctx, piece, fonts, rtl);
     plate.texture.needsUpdate = true;
     invalidate();
-  });
+  };
+  whenFontsReady(paint);
+  // The pictures (piece-photos.ts) replace the drawing once loaded.
+  void Promise.all([loadPiecePhoto(piece.id), future ? loadPiecePhoto(piece.id, true) : null]).then(paint);
   const picture = new THREE.ShaderMaterial({
     ...pictureShader,
     uniforms: {

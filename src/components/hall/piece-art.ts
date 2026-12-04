@@ -15,6 +15,10 @@ import type { HallPiece } from "./corridor-layout";
  * `in2046`: the archive piece as it is in 2046 (the Time Lens and the
  * card's "Voir en 2046"): the same emblem in a cooler Porcelain light, the
  * year 2046 in orange.
+ *
+ * `photo`: when the piece has its AI-generated picture (piece-photos.ts),
+ * the picture replaces the bronze pool and the emblem; the year and the tag
+ * stay. The drawing stays the fallback while the picture loads or if it fails.
  */
 
 /** DESIGN1 tokens (§2): surfaces, text, signals and the bronze of the pieces. */
@@ -51,6 +55,8 @@ export type ArtOptions = {
   rtl: boolean;
   in2046?: boolean;
   fonts: Fonts;
+  /** The piece's picture (piece-photos.ts), loaded: drawn instead of the emblem. */
+  photo?: HTMLImageElement | null;
 };
 
 /* ── Emblems: line drawings lit in bronze, one family per hall ─────────── */
@@ -230,6 +236,32 @@ export function drawPieceArt(ctx: CanvasRenderingContext2D, piece: HallPiece, o:
   // The ground: Gallery Black, a warm bronze pool behind the piece (cooler Porcelain in 2046).
   ctx.fillStyle = C.black;
   ctx.fillRect(0, 0, w, h);
+  if (o.photo) drawPhoto(ctx, o.photo);
+  else drawEmblem(ctx, piece, o, future, s, lx);
+
+  // The year (in 2046 view: 2046): Inter 600, orange for everything 2026–2046. Over a picture: smaller, at its foot.
+  const year = String(o.in2046 ? 2046 : piece.year);
+  const ys = Math.round(s * (o.photo ? 0.085 : 0.12));
+  drawYearAndTag(ctx, piece, o, future, year, ys, h * (o.photo ? 0.93 : 0.87), s);
+}
+
+/** The picture, cropped to fill the canvas (centred), with a shade at its foot for the year. */
+function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
+  const { width: w, height: h } = ctx.canvas;
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * k;
+  const dh = img.naturalHeight * k;
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const shade = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  shade.addColorStop(0, "rgba(0,0,0,0)");
+  shade.addColorStop(1, "rgba(0,0,0,.85)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+}
+
+/** The drawing made in code: the bronze pool and the hall's emblem. */
+function drawEmblem(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, future: boolean, s: number, lx: number) {
+  const { width: w, height: h } = ctx.canvas;
   const pool = ctx.createRadialGradient(lx, h * 0.3, 0, w * 0.5, h * 0.45, Math.max(w, h) * 0.62);
   pool.addColorStop(0, o.in2046 ? "rgba(245,245,247,.16)" : "rgba(201,154,91,.26)");
   pool.addColorStop(0.45, o.in2046 ? "rgba(245,245,247,.05)" : "rgba(201,154,91,.08)");
@@ -253,17 +285,17 @@ export function drawPieceArt(ctx: CanvasRenderingContext2D, piece: HallPiece, o:
   const rand = seeded(hash(piece.id + (o.in2046 ? ":2046" : "")));
   emblems[piece.hall]({ ctx, cx: w * 0.5, cy: h * 0.42, r: s * 0.24, rand, future });
   ctx.restore();
+}
 
-  // The year (in 2046 view: 2046): Inter 600, orange for everything 2026–2046.
-  const year = String(o.in2046 ? 2046 : piece.year);
-  const ys = Math.round(s * 0.12);
+function drawYearAndTag(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, future: boolean, year: string, ys: number, yBase: number, s: number) {
+  const { width: w } = ctx.canvas;
   ctx.font = `600 ${ys}px ${o.fonts.year}`;
   ctx.direction = "ltr";
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = future ? C.orange : C.porcelain;
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-ys * 0.015}px`;
-  ctx.fillText(year, w / 2, h * 0.87);
+  ctx.fillText(year, w / 2, yBase);
   if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
 
   // The tag, in the top start corner, as the site's badge (§6.13): 5px corners, never uppercase.

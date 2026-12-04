@@ -62,6 +62,7 @@ const en = {
     future: "Seen in 2046",
     restored: "Memory restored: {title}. {n} of {total}.",
     image: "Illustration: {title}, {year}",
+    aiImage: "AI-generated illustration",
   },
   lens: {
     label: "Time Lens",
