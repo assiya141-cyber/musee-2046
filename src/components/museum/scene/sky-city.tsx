@@ -76,7 +76,7 @@ const skyShader = {
         float rays = 0.65 + 0.35 * sin(az * 60.0 + sin(az * 13.0) * 3.0);
         float rise = smoothstep(centre - 0.06, centre + 0.12, h);
         vec3 tint = mix(vec3(0.098, 0.886, 0.565), vec3(0.33, 0.2, 1.0), rise);
-        col += tint * ribbon * rays * 0.55 * uAurora * smoothstep(0.08, 0.25, h);
+        col += tint * ribbon * rays * 0.28 * uAurora * smoothstep(0.08, 0.25, h);
       }
       // The Earth's point of light, where the journey left it: a bright star with a soft halo.
       float a = acos(clamp(dot(d, uStar), -1.0, 1.0));
@@ -166,16 +166,16 @@ const cityShader = {
       vec3 lightCol = mix(cool, warm, step(0.62, hash(id.yx + vSeed)));
       lightCol = mix(lightCol, uWindows, 0.8);
       lightCol *= 0.45 + 0.75 * hash(id * 1.3 + 2.0);
-      vec3 facade = vec3(0.02, 0.03, 0.06) + vec3(0.03, 0.04, 0.08) * vRise;
-      vec3 col = facade + lightCol * lit * 0.85;
+      vec3 facade = vec3(0.004, 0.004, 0.005) + vec3(0.003, 0.003, 0.004) * vRise;
+      vec3 col = facade + lightCol * lit * 0.6;
       // Bands of light every few floors on some towers, glowing edges on others.
       float banded = step(0.6, fract(vSeed * 7.3));
-      col += mix(vec3(0.7, 0.8, 1.0), uWindows, 0.6) * banded * step(0.92, fract(vCell.y / 6.0)) * 0.7 * uDensity;
+      col += mix(vec3(0.7, 0.8, 1.0), uWindows, 0.6) * banded * step(0.92, fract(vCell.y / 6.0)) * 0.25 * uDensity;
       float edge = step(0.82, fract(vSeed * 13.1)) * (step(fract(vCell.x / 64.0) * 64.0, 0.12)) ;
-      col += mix(vec3(0.35, 0.6, 1.0), uWindows, 0.5) * edge * uDensity;
-      col = mix(col, vec3(0.015, 0.02, 0.045), vRoof);
+      col += mix(vec3(0.35, 0.6, 1.0), uWindows, 0.5) * edge * 0.3 * uDensity;
+      col = mix(col, vec3(0.003, 0.003, 0.004), vRoof);
       float haze = smoothstep(500.0, 2200.0, vDist);
-      col = mix(col, uSkyHorizon * 0.55, haze * 0.7);
+      col = mix(col, uSkyHorizon * 0.12, haze * 0.5);
       gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
     }
@@ -250,7 +250,7 @@ export function City() {
     }
     const tipGeo = new THREE.BufferGeometry();
     tipGeo.setAttribute("position", new THREE.Float32BufferAttribute(tips, 3));
-    const beacons = new THREE.Points(tipGeo, new THREE.PointsMaterial({ color: light("#ff9a8a", 1.4), size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0.9 }));
+    const beacons = new THREE.Points(tipGeo, new THREE.PointsMaterial({ color: light("#ff9a8a", 0.9), size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0.9 }));
     return { mesh, beacons, needles: { body: mergeGeometries(parts), crowns: mergeGeometries(crowns) } };
   }, []);
   return (
@@ -258,15 +258,15 @@ export function City() {
       <primitive object={mesh} />
       <primitive object={beacons} />
       <mesh geometry={needles.body}>
-        <meshStandardMaterial color="#1d2740" metalness={0.6} roughness={0.4} emissive="#1a2a55" emissiveIntensity={0.9} />
+        <meshStandardMaterial color="#121418" metalness={0.6} roughness={0.4} emissive="#0c0f16" emissiveIntensity={0.5} />
       </mesh>
       <mesh geometry={needles.crowns}>
-        <meshBasicMaterial color={light("#a9c6ff", 1.6)} />
+        <meshBasicMaterial color={light("#d7e0ee", 0.9)} />
       </mesh>
       {/* The city's floor, dark, far below. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]}>
         <circleGeometry args={[2900, 48]} />
-        <meshBasicMaterial color="#070b1a" />
+        <meshBasicMaterial color="#060608" />
       </mesh>
     </group>
   );
@@ -319,13 +319,13 @@ export function Traffic() {
   return (
     <group>
       <mesh geometry={bodies}>
-        <meshStandardMaterial color="#2a3550" metalness={0.7} roughness={0.3} emissive="#24365e" emissiveIntensity={0.8} />
+        <meshStandardMaterial color="#15171c" metalness={0.7} roughness={0.3} emissive="#10131a" emissiveIntensity={0.4} />
       </mesh>
       <points geometry={heads}>
-        <pointsMaterial color={light("#eaf2ff", 2.2)} size={2.6} sizeAttenuation={false} />
+        <pointsMaterial color={light("#eaf2ff", 1.2)} size={2.6} sizeAttenuation={false} />
       </points>
       <points geometry={tails}>
-        <pointsMaterial color={light("#ff6a5a", 1.6)} size={2} sizeAttenuation={false} />
+        <pointsMaterial color={light("#ff6a5a", 1.0)} size={2} sizeAttenuation={false} />
       </points>
       <lineSegments geometry={trails}>
         <lineBasicMaterial color={light("#8fb4ff", 0.8)} transparent opacity={0.35} blending={THREE.AdditiveBlending} depthWrite={false} />

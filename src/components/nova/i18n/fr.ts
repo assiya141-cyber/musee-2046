@@ -9,8 +9,10 @@ export const fr = {
 
   welcome: {
     title: "Bonjour, je suis NOVA",
-    lines: ["Je vous accompagne à travers les découvertes et les inventions de 2006 à 2046."],
-    question: "Par où voulez-vous commencer ?",
+    lines: [
+      "Derrière chaque vitrine, une salle : à gauche les vraies réussites de 2006 à 2026, à droite les souvenirs que vous avez rapportés de 2046.",
+    ],
+    question: "Choisissez une salle, et sauvez vos souvenirs avant qu’ils ne s’effacent !",
   },
   again: {
     title: "Me revoici !",
@@ -26,7 +28,6 @@ export const fr = {
     otherHall: "Une autre salle",
     discover: "Ce que vous allez découvrir",
     readText: "Lire la version texte",
-    pieces: "Voir les pièces de la salle",
     memories: "Mes souvenirs",
     previous: "Salle précédente",
     next: "Salle suivante",
@@ -74,7 +75,6 @@ export const fr = {
     count: (n, total) => (n <= 1 ? `${n} souvenir restauré sur ${total}.` : `${n} souvenirs restaurés sur ${total}.`),
     here: (n, total) => `Dans cette salle : ${n} sur ${total}.`,
     how: "Ouvrez une pièce marquée « Souvenir du futur » pour la restaurer.",
-    where: "Les souvenirs de cette salle se restaurent parmi ses pièces.",
     done: "Vous avez restauré tous les souvenirs du futur. Merci !",
   },
 

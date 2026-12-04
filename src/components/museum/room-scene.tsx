@@ -47,17 +47,17 @@ function NightSky() {
   return <Sky star={star} starSize={size} />;
 }
 
-/** Reflections for the metal: a warm, studio-like room of light, rendered once. */
+/** Reflections for the metal: a dark gallery with a few warm lines (DESIGN1), rendered once. */
 function Reflections() {
   return (
     <Environment frames={1} resolution={128}>
-      <color attach="background" args={["#05070f"]} />
-      <Lightformer form="ring" intensity={1.4} color="#ffd29a" scale={10} position={[0, 7, -6]} rotation={[Math.PI / 2, 0, 0]} />
-      <Lightformer form="rect" intensity={0.9} color="#ffcf96" scale={[30, 1.2, 1]} position={[0, 4, -12]} />
-      <Lightformer form="rect" intensity={0.7} color="#ffcf96" scale={[30, 1, 1]} position={[0, 4, 12]} rotation={[0, Math.PI, 0]} />
-      <Lightformer form="rect" intensity={0.8} color="#4f6fc0" scale={[30, 30, 1]} position={[0, 16, 0]} rotation={[Math.PI / 2, 0, 0]} />
-      <Lightformer form="rect" intensity={0.5} color="#ffd8a8" scale={[1, 12, 1]} position={[-10, 3, 0]} rotation={[0, Math.PI / 2, 0]} />
-      <Lightformer form="rect" intensity={0.5} color="#ffd8a8" scale={[1, 12, 1]} position={[10, 3, 0]} rotation={[0, -Math.PI / 2, 0]} />
+      <color attach="background" args={["#000000"]} />
+      <Lightformer form="ring" intensity={0.8} color="#e8c28c" scale={10} position={[0, 7, -6]} rotation={[Math.PI / 2, 0, 0]} />
+      <Lightformer form="rect" intensity={0.6} color="#e8c28c" scale={[30, 1.2, 1]} position={[0, 4, -12]} />
+      <Lightformer form="rect" intensity={0.25} color="#e8c28c" scale={[30, 1, 1]} position={[0, 4, 12]} rotation={[0, Math.PI, 0]} />
+      <Lightformer form="rect" intensity={0.25} color="#5a6170" scale={[30, 30, 1]} position={[0, 16, 0]} rotation={[Math.PI / 2, 0, 0]} />
+      <Lightformer form="rect" intensity={0.7} color="#e8c28c" scale={[1, 12, 1]} position={[-10, 3, 0]} rotation={[0, Math.PI / 2, 0]} />
+      <Lightformer form="rect" intensity={0.15} color="#e8c28c" scale={[1, 12, 1]} position={[10, 3, 0]} rotation={[0, -Math.PI / 2, 0]} />
     </Environment>
   );
 }
@@ -129,11 +129,11 @@ export function RoomScene({ rtl, quality, finale = false }: { rtl: boolean; qual
       <FrameReporter />
       {/* The finale holds the sky at full Aurore. */}
       <EraDriver override={finale ? 2046 : null} />
-      <color attach="background" args={["#03060f"]} />
-      {/* Night blue from the dome, warm from the architecture's lights. */}
-      <hemisphereLight args={["#3b5596", "#2a1c0e", 0.38]} />
-      <directionalLight position={[0, 14, 12]} color="#ffe2b8" intensity={0.6} />
-      <pointLight position={[0, 6.2, -9]} color="#ffcf92" intensity={45} distance={26} decay={1.4} />
+      <color attach="background" args={["#000000"]} />
+      {/* A dim night fill, and warm bronze light from one side (DESIGN1 §6.6). */}
+      <hemisphereLight args={["#2b2f38", "#140e08", 0.22]} />
+      <directionalLight position={[-9, 12, 8]} color="#f3d2a2" intensity={0.75} />
+      <pointLight position={[0, 6.2, -9]} color="#e0b47c" intensity={30} distance={26} decay={1.4} />
       <Reflections />
       <NightSky />
       <City />

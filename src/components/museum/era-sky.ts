@@ -25,13 +25,13 @@ type Look = {
 /** Each era's look, at the middle of its years. */
 const ANCHORS: [number, Look][] = [
   // Aube 2006–2015: beginnings, a few warm windows.
-  [2010.5, { top: "#1B1530", horizon: "#B5627A", windows: "#ffbe7a", density: 0.4, blackout: 0 }],
+  [2010.5, { top: "#0d0a14", horizon: "#5a3340", windows: "#ffbe7a", density: 0.22, blackout: 0 }],
   // Jour 2016–2026: acceleration, white light everywhere.
-  [2021, { top: "#0E2547", horizon: "#3D7BB8", windows: "#f2f5ff", density: 1, blackout: 0 }],
+  [2021, { top: "#0a1424", horizon: "#24476a", windows: "#f2f5ff", density: 0.45, blackout: 0 }],
   // Crépuscule 2027–2036: crises, red light cut by blackouts.
-  [2031.5, { top: "#140A12", horizon: "#B4462E", windows: "#ff5a40", density: 0.55, blackout: 1 }],
+  [2031.5, { top: "#0b0609", horizon: "#5e2418", windows: "#ff5a40", density: 0.3, blackout: 1 }],
   // Aurore 2037–2046: humanity pulls through, a soft green.
-  [2041.5, { top: "#03070F", horizon: "#1C8C7A", windows: "#9af2cc", density: 0.8, blackout: 0 }],
+  [2041.5, { top: "#020407", horizon: "#0f4a41", windows: "#9af2cc", density: 0.35, blackout: 0 }],
 ];
 
 export type SkyState = {

@@ -12,10 +12,8 @@ export type NovaHall = {
   title: string;
   description: string;
   highlights: readonly string[];
-  /** The hall's page for the visitor (hallHref: its corridor of pieces, or its room). */
+  /** The hall's page (the team's hallHref: its corridor of pieces, or its room), as its display links to it. */
   href: string;
-  /** Its room, behind its display in the main hall (/collections/<slug>). */
-  roomHref: string;
   /** Its memories of the future (the team's memory ids): what NOVA counts, never changes. */
   memoryIds: readonly string[];
 };
@@ -41,4 +39,6 @@ export type NovaPlace =
       text: "ready" | "translating" | "preparing";
       /** The team's tag words (corridor), as on the pieces. */
       tags?: { archive: string; futur: string };
+      /** The hall's text version, on its own page (corridor: the team's textsHref), if it has one. */
+      textsHref?: string;
     };

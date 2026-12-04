@@ -29,8 +29,6 @@ export type NovaTexts = {
     otherHall: string;
     discover: string;
     readText: string;
-    /** From a hall's room: to its gallery of pieces, where its memories are restored. */
-    pieces: string;
     memories: string;
     previous: string;
     next: string;
@@ -67,8 +65,6 @@ export type NovaTexts = {
     /** "In this hall: 1 out of 3". */
     here: (n: number, total: number) => string;
     how: string;
-    /** From a room: where its memories are. */
-    where: string;
     done: string;
   };
 

@@ -41,6 +41,7 @@ const en = {
     howNoLens: "Open an archive piece and choose “See in 2046”.",
     keyboard: "With a keyboard: Tab goes from piece to piece, Enter opens its card.",
     simple: "Accessible version",
+    texts: "Read the hall's exhibitions as text",
   },
   exit: {
     eyebrow: "End of the hall",
@@ -61,6 +62,7 @@ const en = {
     future: "Seen in 2046",
     restored: "Memory restored: {title}. {n} of {total}.",
     image: "Illustration: {title}, {year}",
+    aiImage: "AI-generated illustration",
   },
   lens: {
     label: "Time Lens",

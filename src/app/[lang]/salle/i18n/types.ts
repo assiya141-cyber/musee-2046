@@ -45,6 +45,8 @@ export type SalleText = {
     howNoLens: string;
     keyboard: string;
     simple: string;
+    /** Link to the hall's written exhibitions (AI and medicine). */
+    texts: string;
   };
   /** At the far end of the hall, in 2046. */
   exit: {
@@ -71,6 +73,8 @@ export type SalleText = {
     restored: string;
     /** Alternative text of the card's picture: "{title}", "{year}". */
     image: string;
+    /** Under the picture when it is AI-generated (piece-photos.ts). */
+    aiImage: string;
   };
   /** The Time Lens (reference/DESIGN.md §6). */
   lens: {

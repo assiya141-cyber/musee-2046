@@ -1,4 +1,4 @@
-import { hallHref, hallPieces, hasPieces, pieceHallOf } from "@/app/[lang]/salle/hall-data";
+import { hallHref, hallPieces, hasPieces, pieceHallOf, textsHref } from "@/app/[lang]/salle/hall-data";
 import { salleText } from "@/app/[lang]/salle/i18n";
 import type { HallText } from "@/components/exhibition/hall-text-version";
 import { stationsOf } from "@/components/hall/corridor-layout";
@@ -7,12 +7,10 @@ import { piecesByHall } from "@/content/pieces";
 import type { Locale } from "@/i18n/config";
 import { hallIds, type Dictionary, type HallId } from "@/i18n/types";
 
-import { hallPath } from "./slugs";
-
 /**
  * The six halls as NOVA presents them: their approved names, descriptions
- * and highlights, the team's own addresses (hallHref, and the room behind
- * each display), and the ids of their memories of the future.
+ * and highlights, the team's own address for each (hallHref, as the
+ * displays use it), and the ids of their memories of the future.
  */
 export function novaHalls(dict: Dictionary, locale: Locale): NovaHall[] {
   return hallIds.map((id) => {
@@ -23,7 +21,6 @@ export function novaHalls(dict: Dictionary, locale: Locale): NovaHall[] {
       description: hall.description,
       highlights: hall.highlights,
       href: hallHref(locale, id),
-      roomHref: `/${locale}${hallPath(id)}`,
       memoryIds: hasPieces(id) ? piecesByHall(pieceHallOf(id)).filter((p) => p.kind === "futur").map((p) => p.id) : [],
     };
   });
@@ -62,5 +59,6 @@ export function novaCorridorPlace(id: HallId, locale: Locale): NovaPlace {
     exhibits,
     text: exhibits.length > 0 ? "ready" : "preparing",
     tags: salleText(locale).tags,
+    textsHref: textsHref(locale, id),
   };
 }

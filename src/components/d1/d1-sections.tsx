@@ -7,7 +7,18 @@ import { ArrowIcon } from "@/components/icons";
 import type { Locale } from "@/i18n/config";
 import { hallIds, type Dictionary } from "@/i18n/types";
 
+import expoAr from "@/app/[lang]/exposition/i18n/ar";
+import expoEn from "@/app/[lang]/exposition/i18n/en";
+import expoFr from "@/app/[lang]/exposition/i18n/fr";
+import insoliteAr from "@/app/[lang]/collection-insolite/i18n/ar";
+import insoliteEn from "@/app/[lang]/collection-insolite/i18n/en";
+import insoliteFr from "@/app/[lang]/collection-insolite/i18n/fr";
+
 import { d1Text } from "./text";
+
+/** The two exhibitions' own texts (each page keeps its texts in its folder). */
+const expoTexts = { fr: expoFr, ar: expoAr, en: expoEn };
+const insoliteTexts = { fr: insoliteFr, ar: insoliteAr, en: insoliteEn };
 
 /** DESIGN1 §6.8: the museum in numbers. Colour only where the number means it (the future). */
 export function D1Metrics({ locale }: { locale: Locale }) {
@@ -182,7 +193,7 @@ export function D1Halls({
                       <Link
                         href={hallHref(locale, id)}
                         aria-label={d1.enterLabel.replace("{hall}", hall.title)}
-                        className="d1-link d1-label inline-flex items-center gap-1.5"
+                        className="d1-btn-outline d1-btn-sm"
                       >
                         {d1.enter}
                         <ArrowIcon className="size-[0.9em] rtl:-scale-x-100" />
@@ -199,7 +210,91 @@ export function D1Halls({
   );
 }
 
-/** DESIGN1: the call to act at the end of the page (SUJET.md #13). */
+/**
+ * Beside the permanent halls (SUJET #8, #9): the temporary exhibition and
+ * the unusual collection, as two cards, each with its own number. Their
+ * titles and descriptions come from their own pages' texts.
+ */
+export function D1Exhibitions({ locale }: { locale: Locale }) {
+  const t = d1Text(locale).exhibits;
+  const expo = expoTexts[locale];
+  const insolite = insoliteTexts[locale];
+  const cards = [
+    {
+      id: "expo",
+      href: `/${locale}/exposition`,
+      kicker: expo.banner.label,
+      badge: expo.banner.onlyOneNight,
+      value: "20",
+      unit: t.expoUnit,
+      title: expo.title,
+      text: expo.meta.description,
+      note: expo.banner.permanentNote,
+    },
+    {
+      id: "insolite",
+      href: `/${locale}/collection-insolite`,
+      kicker: insolite.navLabel,
+      badge: null,
+      value: "7",
+      unit: t.insoliteUnit,
+      title: insolite.title,
+      text: insolite.meta.description,
+      note: null,
+    },
+  ];
+  return (
+    <section
+      id="expositions"
+      aria-labelledby="d1-exhibits"
+      className="d1-band-black scroll-mt-14 py-[clamp(4.75rem,9vw,7.5rem)]"
+    >
+      <div className="mx-auto max-w-[1200px] px-5">
+        <h2 id="d1-exhibits" className="d1-section d1-reveal">
+          {t.heading}
+        </h2>
+        <p className="d1-lead d1-steel d1-reveal mt-4 max-w-[46rem]">{t.intro}</p>
+        <ul className="mt-12 grid gap-6 md:grid-cols-2">
+          {cards.map((c) => (
+            <li key={c.id} className="d1-reveal">
+              <article aria-labelledby={`d1-ex-${c.id}`} className="d1-tile flex h-full flex-col p-7 md:p-10">
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="d1-strong d1-steel">{c.kicker}</p>
+                  {c.badge && (
+                    <span className="d1-badge" data-kind="archive">
+                      {c.badge}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-8 flex items-baseline gap-3">
+                  <span className="d1-metric d1-latin">{c.value}</span>
+                  <span className="d1-strong d1-steel">{c.unit}</span>
+                </p>
+                <h3 id={`d1-ex-${c.id}`} className="d1-card-title mt-6">
+                  {c.title}
+                </h3>
+                <p className="d1-body d1-steel mt-4">{c.text}</p>
+                {c.note && <p className="d1-caption d1-steel mt-4">{c.note}</p>}
+                <p className="mt-auto pt-8">
+                  <Link href={c.href} aria-label={t.openLabel.replace("{title}", c.title)} className="d1-btn-outline d1-btn-sm">
+                    {t.open}
+                    <ArrowIcon className="size-[0.9em] rtl:-scale-x-100" />
+                  </Link>
+                </p>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * DESIGN1: the call to act at the end of the page (SUJET.md #13). The one
+ * blue button leads to the end of the visit (/avenir); the guided tour and
+ * the accessible version stay beside it.
+ */
 export function D1Closing({ locale }: { locale: Locale }) {
   const t = d1Text(locale).closing;
   return (
@@ -211,16 +306,21 @@ export function D1Closing({ locale }: { locale: Locale }) {
         <h2 id="d1-closing" className="d1-feature d1-reveal max-w-[18ch]">
           {t.heading}
         </h2>
-        <p className="d1-lead d1-steel d1-reveal mt-6">{t.text}</p>
+        <p className="d1-lead d1-steel d1-reveal mt-6 max-w-[40rem]">{t.text}</p>
         <div className="d1-reveal mt-10 flex flex-wrap justify-center gap-4">
-          <Link href={`/${locale}/visite`} className="d1-btn">
-            {t.tour}
+          <Link href={`/${locale}/avenir`} className="d1-btn">
+            {t.future}
             <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
           </Link>
-          <Link href={`/${locale}/simple`} className="d1-btn-outline">
-            {t.accessible}
+          <Link href={`/${locale}/visite`} className="d1-btn-outline">
+            {t.tour}
           </Link>
         </div>
+        <p className="d1-reveal mt-6">
+          <Link href={`/${locale}/simple`} className="d1-link d1-body">
+            {t.accessible}
+          </Link>
+        </p>
       </div>
     </section>
   );

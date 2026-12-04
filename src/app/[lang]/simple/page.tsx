@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { CollectionsHeader } from "@/components/collections/collections-header";
+import { PHOTO_HEIGHT, PHOTO_WIDTH, piecePhotoSrc } from "@/components/hall/piece-photos";
 import { ArrowIcon } from "@/components/icons";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
@@ -22,6 +24,25 @@ export async function generateMetadata(): Promise<Metadata> {
       languages: Object.fromEntries(locales.map((l) => [l, `/${l}/simple`])),
     },
   };
+}
+
+/** A piece's AI-generated picture (piece-photos.ts), said as such; nothing if it has none. */
+function PiecePhoto({ id, alt, note }: { id: string; alt: string; note: string }) {
+  const src = piecePhotoSrc(id);
+  if (!src) return null;
+  return (
+    <figure className="mb-5">
+      <Image
+        src={src}
+        alt={alt}
+        width={PHOTO_WIDTH}
+        height={PHOTO_HEIGHT}
+        sizes="(min-width: 1024px) 24rem, 100vw"
+        className="aspect-video w-full rounded-[20px] bg-black object-cover"
+      />
+      <figcaption className="type-small mt-2 text-ivory-3">{note}</figcaption>
+    </figure>
+  );
 }
 
 /**
@@ -102,6 +123,7 @@ export default async function SimplePage() {
                       .map((p) => (
                         <li key={p.id}>
                           <article aria-labelledby={`piece-${p.id}`} className="glass h-full p-6">
+                            <PiecePhoto id={p.id} alt={s.card.image.replace("{title}", p.title).replace("{year}", String(p.year))} note={s.card.aiImage} />
                             <p className="type-overline">
                               {p.year} · {field} · {p.place}
                             </p>

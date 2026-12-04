@@ -16,6 +16,14 @@ export function hasPieces(id: HallId): boolean {
   return (Object.values(hallIdOf) as HallId[]).includes(id);
 }
 
+/** The halls with written exhibitions approved by the team (/salle/<id>/textes). */
+export const HALLS_WITH_TEXTS: readonly HallId[] = ["ai", "medicine"];
+
+export const hasTexts = (id: string): id is HallId => (HALLS_WITH_TEXTS as readonly string[]).includes(id);
+
+/** Where a hall's written exhibitions are, if it has any. */
+export const textsHref = (locale: Locale, id: HallId) => (hasTexts(id) ? `/${locale}/salle/${id}/textes` : undefined);
+
 /** A hall's page: its corridor of pieces (/salle), or its room (/collections) when it has none. */
 export function hallHref(locale: Locale, id: HallId): string {
   return hasPieces(id) ? `/${locale}/salle/${id}` : `/${locale}${hallPath(id)}`;

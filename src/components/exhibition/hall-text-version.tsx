@@ -31,6 +31,7 @@ export function HallTextVersion({
   hallTitle,
   path,
   text,
+  roomHref = "#salle",
 }: {
   locale: Locale;
   hallNumber: number;
@@ -38,6 +39,8 @@ export function HallTextVersion({
   /** Path of the hall under the locale, e.g. "/collections/ia". */
   path: string;
   text: HallText;
+  /** Where "Back to the 3D hall" leads: the room above (default), or the hall's corridor. */
+  roomHref?: string;
 }) {
   const ui = exhibitionUiTexts[locale];
   const exhibits = text.kind === "document" || text.kind === "structured" ? text.data.exhibits : [];
@@ -45,8 +48,8 @@ export function HallTextVersion({
   return (
     <section id="texte" aria-labelledby="texte-titre" className="relative scroll-mt-4 bg-night pt-[clamp(3rem,6vw,5rem)]">
       <header className="wrap">
-        <a href="#salle" className="hall-corner">
-          <ArrowIcon className="size-[1.1em] -rotate-90" />
+        <a href={roomHref} className="hall-corner">
+          <ArrowIcon className={roomHref.startsWith("#") ? "size-[1.1em] -rotate-90" : "size-[1.1em] -scale-x-100 rtl:scale-x-100"} />
           {ui.room.backToRoom}
         </a>
         <div className="header-rule mt-[clamp(2rem,4vw,3rem)] max-w-[52rem] pb-[clamp(2rem,4vw,3rem)]">

@@ -11,8 +11,8 @@ import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds } from "@/i18n/types";
 
+import { hallHref } from "../salle/hall-data";
 import { novaHalls } from "./_salle/nova";
-import { hallPath } from "./_salle/slugs";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -31,8 +31,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * "Explore the Museum": the 2046 hall (ph.png), the destination of the
  * journey from the homepage. One screen: the hall in 3D, seen in first
  * person, with the six exhibition displays in its curved wall; the visitor
- * looks around by dragging, and walks into a hall's room by choosing it
- * (/[lang]/collections/<hall>). The title
+ * looks around by dragging, and walks into a hall by choosing it: its
+ * corridor of pieces (/[lang]/salle/<id>, via hallHref). The title
  * is inscribed above the middle display and each display is a link to its
  * hall (MuseumRoom lays them onto the 3D architecture). NOVA, the guide,
  * stands beside the visitor in a lower corner (NovaRobot). Two small
@@ -62,7 +62,7 @@ export default async function CollectionsPage() {
           title={t.title}
           description={`${t.subtitle} ${t.intro.join(" ")}`}
           hallsLabel={t.cardsLabel}
-          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: `${home}${hallPath(id)}` }))}
+          halls={hallIds.map((id) => ({ id, title: dict.halls.items[id].title, href: hallHref(locale, id) }))}
           lookHint={t.lookHint}
           recenter={t.recenter}
           finale={t.finale}
@@ -70,14 +70,14 @@ export default async function CollectionsPage() {
         <NovaRobot locale={locale} place={{ kind: "rotunda" }} halls={novaHalls(dict, locale)} />
       </main>
 
-      <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
+      <footer className="hall-corners wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
         <Link href={home} className="hall-corner pointer-events-auto">
           <ArrowIcon className="size-[1.1em] -scale-x-100 rtl:scale-x-100" />
-          {t.backHome}
+          <span className="hall-corner-text">{t.backHome}</span>
         </Link>
         <Link href={`${home}#credits`} className="hall-corner pointer-events-auto">
           <DocumentIcon className="size-[1.1em]" />
-          {t.credits}
+          <span className="hall-corner-text">{t.credits}</span>
         </Link>
       </footer>
 

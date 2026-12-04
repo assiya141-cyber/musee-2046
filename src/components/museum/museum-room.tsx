@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
+import { HallVisual } from "@/components/hall-visuals";
 import { ArrowIcon } from "@/components/icons";
 import { MEMORY_TOTAL, useRestored } from "@/components/memories/memory-store";
 import { useYear } from "@/components/timeline/year-store";
@@ -88,6 +89,8 @@ export function MuseumRoom({
   const stage = useRef<HTMLDivElement>(null);
   const titleEl = useRef<HTMLHeadingElement>(null);
   const linkEls = useRef<(HTMLAnchorElement | null)[]>([]);
+  /** The upright name of each hall, over its display's sign (always level, whatever the view). */
+  const labelEls = useRef<(HTMLSpanElement | null)[]>([]);
   const yearEl = useRef<HTMLParagraphElement>(null);
   const look = useRef<LookController | null>(null);
   const setView = useRef<((view: RoomCamera) => void) | null>(null);
@@ -120,6 +123,18 @@ export function MuseumRoom({
   /** What is laid onto the hall: the title, then the six displays. */
   const pinnables = useMemo<Pinnable[]>(() => [titleArea(), ...list.map((bay) => bayLinkArea(bay))], [list]);
   const signs = useMemo(() => list.map((bay) => bayLinkArea(bay).sign), [list]);
+  /** Each display's sign, in the hall: its middle (where the upright name stands) and its two ends (how wide it may be). */
+  const labelPoints = useMemo(
+    () =>
+      list.map((bay) => {
+        const { corners, sign } = bayLinkArea(bay);
+        const [tl, tr, br, bl] = corners;
+        const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+        const at = (u: number) => mix(mix(tl, tr, u), mix(bl, br, u), sign.top + sign.height / 2);
+        return { mid: at(sign.left + sign.width / 2), start: at(sign.left), end: at(sign.left + sign.width) };
+      }),
+    [list],
+  );
 
   /** Lays the title and the links onto the hall as seen from `view`. */
   const place = useCallback(
@@ -147,6 +162,22 @@ export function MuseumRoom({
         el.style.transform = quadMatrix(box.width, box.height, points as [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }]);
         el.setAttribute("data-placed", "");
       });
+      // The halls' names: upright, centred on their signs, only while on screen.
+      labelPoints.forEach((point, i) => {
+        const label = labelEls.current[i];
+        if (!label) return;
+        const p = project(view, s.w, s.h, point.mid);
+        if (!p || p.x < 0 || p.x > s.w || p.y < 0 || p.y > s.h) {
+          label.removeAttribute("data-placed");
+          return;
+        }
+        // No wider than its sign (a little margin), so two names never touch.
+        const a = project(view, s.w, s.h, point.start);
+        const b = project(view, s.w, s.h, point.end);
+        if (a && b) label.style.maxWidth = `${Math.max(136, Math.abs(b.x - a.x) + 16)}px`;
+        label.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        label.setAttribute("data-placed", "");
+      });
       // The year stands in the gold circle in the middle of the floor,
       // and never lower than the year slider (on a portrait phone the visitor stands in it).
       const year = yearEl.current;
@@ -159,7 +190,7 @@ export function MuseumRoom({
         }
       }
     },
-    [pinnables],
+    [pinnables, labelPoints],
   );
 
   const onView = useCallback(
@@ -348,6 +379,13 @@ export function MuseumRoom({
   };
 
   const slot = size && size.w > 0 && size.h > 0 ? slotBoxFor(landingCircle(size.w, size.h)) : null;
+  /**
+   * On phones and upright screens only two displays fit: the six halls also
+   * come as a strip at the foot of the screen (CSS shows one set or the
+   * other, never both). Not in the guided tour, which drives the view and
+   * has its own controls there (it passes no look hint).
+   */
+  const strip = lookHint !== undefined;
 
   return (
     <div
@@ -411,10 +449,35 @@ export function MuseumRoom({
                     <ArrowIcon className="hall-display-arrow rtl:-scale-x-100" />
                   </span>
                 </Link>
+                <span
+                  aria-hidden
+                  ref={(el) => {
+                    labelEls.current[i] = el;
+                  }}
+                  className="hall-label"
+                >
+                  <span>{hall.title}</span>
+                  <ArrowIcon className="hall-label-arrow rtl:-scale-x-100" />
+                </span>
               </li>
             );
           })}
         </ol>
+        {strip && (
+          <ol className="hall-strip">
+            {halls.map((hall, i) => (
+              <li key={hall.id}>
+                <Link href={hall.href} draggable={false} className="hall-strip-link" onFocus={onLinkFocus(i)} onNavigate={onNavigate(i, hall.href)}>
+                  <HallVisual id={hall.id} uid={`strip-${hall.id}`} className="hall-strip-emblem" />
+                  <span aria-hidden className="hall-strip-number">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="hall-strip-name">{hall.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
       </nav>
 
       {/* Until the visitor first looks around: how to. Then, once turned away: the way back. */}

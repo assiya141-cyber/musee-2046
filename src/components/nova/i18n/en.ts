@@ -9,8 +9,10 @@ export const en = {
 
   welcome: {
     title: "Hello, I’m NOVA",
-    lines: ["I’ll take you through the discoveries and inventions from 2006 to 2046."],
-    question: "Where would you like to start?",
+    lines: [
+      "Behind each display is a hall: on the left, the real achievements of 2006 to 2026; on the right, the memories you brought back from 2046.",
+    ],
+    question: "Choose a hall, and save your memories before they fade!",
   },
   again: {
     title: "Here I am again!",
@@ -26,7 +28,6 @@ export const en = {
     otherHall: "Another hall",
     discover: "What you’ll discover",
     readText: "Read the text version",
-    pieces: "See the hall’s pieces",
     memories: "My memories",
     previous: "Previous hall",
     next: "Next hall",
@@ -74,7 +75,6 @@ export const en = {
     count: (n, total) => (n === 1 ? `1 memory restored out of ${total}.` : `${n} memories restored out of ${total}.`),
     here: (n, total) => `In this hall: ${n} out of ${total}.`,
     how: "Open a piece marked “Memory of the future” to restore it.",
-    where: "This hall’s memories are restored among its pieces.",
     done: "You have restored every memory of the future. Thank you!",
   },
 

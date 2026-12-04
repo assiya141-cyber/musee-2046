@@ -127,8 +127,6 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
   const home: NovaScreen = inHall ? { kind: "here", chosen: false } : { kind: "home", first: false };
   const last = halls.length - 1;
   const tour = `/${locale}/visite`;
-  /** From a room: its gallery of pieces, when it has one (where its memories are restored). */
-  const gallery = inHall?.route === "room" && here && here.href !== here.roomHref ? here.href : null;
 
   const saved = restored.length;
   const savedIn = (hall: NovaHall) => hall.memoryIds.filter((id) => restored.includes(id)).length;
@@ -223,7 +221,7 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
         <>
           <Step direction="previous" label={t.actions.previous} onClick={() => actions.go({ kind: "hall", id: halls[k === 0 ? last : k - 1].id })} />
           <Step direction="next" label={t.actions.next} onClick={() => actions.go({ kind: "hall", id: halls[k === last ? 0 : k + 1].id })} />
-          <EnterChoice href={hall.roomHref} label={t.actions.enter} actions={actions} />
+          <EnterChoice href={hall.href} label={t.actions.enter} actions={actions} />
           <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
         </>
       );
@@ -282,7 +280,16 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
             </ul>
           </>
         );
-        choices = <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>;
+        choices = (
+          <>
+            {inHall.textsHref && (
+              <LinkChoice href={inHall.textsHref} onClick={actions.follow}>
+                {t.actions.readText}
+              </LinkChoice>
+            )}
+            <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
+          </>
+        );
         break;
       }
       body =
@@ -311,11 +318,6 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
           <a href="#texte" className="nova-choice" data-main="">
             {t.actions.readText}
           </a>
-          {gallery && (
-            <LinkChoice href={gallery} onClick={actions.follow}>
-              {t.actions.pieces}
-            </LinkChoice>
-          )}
           <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
         </>
       );
@@ -338,19 +340,10 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
               </li>
             ))}
           </ul>
-          {saved < MEMORY_TOTAL && <p className="nova-steel">{gallery ? `${t.memories.where} ${t.memories.how}` : t.memories.how}</p>}
+          {saved < MEMORY_TOTAL && <p className="nova-steel">{t.memories.how}</p>}
         </>
       );
-      choices = (
-        <>
-          {gallery && (
-            <LinkChoice href={gallery} main onClick={actions.follow}>
-              {t.actions.pieces}
-            </LinkChoice>
-          )}
-          <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
-        </>
-      );
+      choices = <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>;
       break;
     }
   }

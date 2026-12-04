@@ -15,14 +15,17 @@ const fr = {
   memory:
     "Nos souvenirs de 2046 commencent à s’effacer. Ceux-là, nous les gardons : ils se sont réellement passés, et ils montrent que tout le monde peut changer le cours des choses.",
   legend: {
-    heading: "Comment lire un cartel",
-    intro: "Chaque objet porte deux étiquettes : ce qu’il est, et comment il est né.",
     kindLabel: "Type",
     originLabel: "Origine",
     kinds: {
       invention: "Invention",
       discovery: "Découverte",
       innovation: "Innovation",
+    },
+    kindHints: {
+      invention: "Un objet ou un outil qui n’existait pas avant.",
+      discovery: "Quelque chose qui existait déjà, mais que personne n’avait encore vu ou compris.",
+      innovation: "Une nouvelle façon de faire, qui améliore ce qui existait.",
     },
     origins: {
       chance: { name: "Hasard heureux", hint: "Personne ne cherchait cela, et pourtant." },
@@ -31,9 +34,9 @@ const fr = {
       team: { name: "Équipe engagée", hint: "Des années de travail pour un pari audacieux." },
       lepine: { name: "Concours Lépine", hint: "Le célèbre concours français des inventeurs." },
     },
+    archiveTag: "Archive",
   },
   gallery: {
-    heading: "La vitrine",
     yearLabel: "Année",
     placeLabel: "Lieu",
     surpriseLabel: "Pourquoi c’est surprenant",
@@ -48,6 +51,7 @@ const fr = {
   items: {
     voorwerp: {
       title: "L’objet de Hanny",
+      short: "L’objet de Hanny",
       essential: "En 2007, une institutrice a trouvé un nuage de gaz inconnu dans l’espace, en regardant des photos sur Internet.",
       place: "Pays-Bas, depuis un ordinateur",
       story: [
@@ -59,6 +63,7 @@ const fr = {
     },
     foldit: {
       title: "Les joueurs de Foldit",
+      short: "Foldit",
       essential: "En 2011, des joueurs d’un jeu vidéo ont trouvé la forme d’une protéine que les chercheurs cherchaient depuis plus de dix ans.",
       place: "Université de Washington, Seattle, et le monde entier",
       story: [
@@ -70,6 +75,7 @@ const fr = {
     },
     steak: {
       title: "Le premier steak de laboratoire",
+      short: "Le steak de labo",
       essential: "En 2013, un chercheur a fait goûter le premier steak fabriqué en laboratoire, sans tuer d’animal.",
       place: "Maastricht (Pays-Bas) et Londres",
       story: [
@@ -81,6 +87,7 @@ const fr = {
     },
     lepine: {
       title: "Une application pour les protocoles des diabétiques",
+      short: "L’appli du concours Lépine",
       essential: "En 2016, un homme a gagné le concours Lépine avec une application qui aide les personnes diabétiques, comme sa mère.",
       place: "Landes, primée à Paris",
       story: [
@@ -93,6 +100,7 @@ const fr = {
     },
     chenille: {
       title: "La chenille qui troue le plastique",
+      short: "La chenille mangeuse de plastique",
       essential: "En 2017, une chercheuse a découvert par hasard des chenilles capables de trouer et de transformer le plastique.",
       place: "Espagne et Royaume-Uni",
       story: [
@@ -105,6 +113,7 @@ const fr = {
     },
     paperfuge: {
       title: "La centrifugeuse en papier",
+      short: "La Paperfuge",
       essential: "En 2017, des chercheurs ont inventé une machine en papier qui coûte 20 centimes et qui aide à analyser le sang.",
       place: "Université Stanford, Californie",
       story: [
@@ -116,6 +125,7 @@ const fr = {
     },
     ingenuity: {
       title: "Ingenuity, l’hélicoptère martien",
+      short: "Ingenuity",
       essential: "En 2021, le petit hélicoptère Ingenuity a été le premier appareil à moteur à voler sur une autre planète : Mars.",
       place: "Laboratoire JPL de la NASA, puis Mars",
       story: [
@@ -126,25 +136,24 @@ const fr = {
       sources: ["NASA, « Ingenuity Mars Helicopter »", "NASA JPL, « Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter »"],
     },
   },
+  story: {
+    heading: "Sept histoires vraies",
+    chaptersLabel: "Les sept histoires, une par une",
+    progress: "Histoire {n} sur 7 : {title}, {year}.",
+  },
   cabinet: {
     explore: "Explorer les 7 histoires",
     scroll: "Défiler pour explorer",
-    heading: "Choisissez une curiosité",
-    hint: "Choisissez un objet, dans la scène ou avec les boutons ci-dessous : il s’avance dans la lumière et son cartel s’affiche.",
     sceneLabel:
-      "Une salle plongée dans la pénombre. Au centre, sur un socle doré, un objet de la collection tourne lentement dans un faisceau de lumière, devant un fin ruban doré. Derrière lui, six autres objets plus petits attendent en arc de cercle.",
-    listLabel: "Les sept objets du cabinet",
-    inLight: "Dans la lumière",
-    readCartel: "Lire le cartel complet",
-    announce: "Dans la lumière : {title}, {year}.",
+      "Une salle plongée dans la pénombre. Au centre, sur un grand socle sombre cerclé de bronze, la pièce de l’histoire en cours est éclairée par un faisceau de lumière. Derrière elle, les six autres pièces attendent en arc de cercle, plus petites, dans la pénombre. Pièce dans la lumière :",
     objects: {
-      voorwerp: "Un nuage de points vert-bleu en spirale, à côté d’une petite galaxie dorée.",
-      foldit: "Une chaîne de protéine dorée, repliée sur elle-même comme un casse-tête.",
-      steak: "Une boîte de laboratoire en verre qui contient une galette faite de fines bandes empilées.",
-      lepine: "Un téléphone dont l’écran montre une goutte dorée, et une médaille posée devant.",
-      chenille: "Une petite chenille posée sur un film de plastique percé de trous.",
-      paperfuge: "Un disque de papier qui tourne très vite entre deux ficelles tenues par deux poignées.",
-      ingenuity: "Un petit hélicoptère à deux hélices superposées, qui porte un minuscule morceau de tissu.",
+      voorwerp: "une galaxie en spirale aux points blancs, reliée par un fin faisceau de lumière à un nuage de gaz gris, sur un petit présentoir.",
+      foldit: "une protéine repliée en hélices bronze et en rubans blancs, avec des billes qui s’allument, devant le cadre d’un écran de jeu.",
+      steak: "une boîte de laboratoire en verre, entrouverte, qui contient une galette faite de fines fibres, avec une pipette posée devant.",
+      lepine: "un téléphone posé sur un support, l’écran allumé montrant une goutte et des barres de mesures, et une médaille avec son ruban.",
+      chenille: "une chenille blanche à tête brune, avec ses pattes, posée sur un film de plastique percé de trous.",
+      paperfuge: "un disque de papier imprimé qui tourne très vite entre deux ficelles torsadées, tenues par deux poignées en bois.",
+      ingenuity: "un petit hélicoptère doré à quatre pieds, avec deux hélices superposées qui tournent en sens contraires et un panneau solaire au sommet.",
     },
   },
   sources: {

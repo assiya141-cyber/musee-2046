@@ -88,6 +88,9 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
     openRef.current = open;
   }, [forced, open]);
 
+  /** Her panel opened by itself (not asked for): the visitor's first gesture closes it. */
+  const byHerself = useRef(false);
+
   /** After the next render: read the scene aloud, and move the focus to it (or back to her). */
   const speakNext = useRef(false);
   const focusNext = useRef<"scene" | "dock" | null>(null);
@@ -244,6 +247,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
 
         if (voiceSupported()) setVoice("idle");
         setScreen(hallId ? { kind: "here", chosen: followed } : { kind: "home", first });
+        byHerself.current = show;
         setOpen(show);
         setArrived(true);
 
@@ -318,6 +322,32 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
     };
   }, [arrived, fit]);
 
+  // Opened by herself, her panel closes at the visitor's first gesture in the museum (a press outside
+  // NOVA, the wheel, an arrow key), so it never stays in their way (the team's rule for her welcome).
+  // Escape closes it too, as always. Opened by the visitor, it stays until they close it.
+  useEffect(() => {
+    if (!open || !byHerself.current) return;
+    const stepAside = () => {
+      byHerself.current = false;
+      silence();
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.startsWith("Arrow") && !host.current?.contains(e.target as Node | null)) stepAside();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!host.current?.contains(e.target as Node | null)) stepAside();
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("wheel", stepAside, { passive: true });
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("wheel", stepAside);
+    };
+  }, [open, silence]);
+
   // A new scene (or her panel opened): she talks, takes the focus if the visitor asked, reads it aloud.
   useEffect(() => {
     if (!screen) return;
@@ -336,7 +366,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
   }, [screen, open, animateTalk, say]);
 
   // In the main hall: the display of the hall she presents lights up, and she points at it.
-  const presented = hallId || !open || screen?.kind !== "hall" ? null : halls.find((h) => h.id === screen.id)?.roomHref;
+  const presented = hallId || !open || screen?.kind !== "hall" ? null : halls.find((h) => h.id === screen.id)?.href;
   useEffect(() => {
     if (!presented) return;
     const el = [...document.querySelectorAll(".hall-display")].find((a) => a.getAttribute("href") === presented);
@@ -451,6 +481,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
   };
 
   const openPanel = () => {
+    byHerself.current = false;
     novaStore.setMinimised(false);
     const found = fit(true);
     setForced((found?.panel?.room ?? 0) < PANEL_MIN);

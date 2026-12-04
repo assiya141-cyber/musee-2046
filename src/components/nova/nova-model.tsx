@@ -47,7 +47,8 @@ export type NovaCue = {
 const APPEAR_MS = 1100;
 
 const PEARL = "#f3efe8";
-const GOLD = "#d9b27a";
+/** Her joints: DESIGN1 bronze, the light on the pieces. */
+const GOLD = "#c99a5b";
 const CYAN = "#7fe6ff";
 
 const smooth = (x: number) => x * x * (3 - 2 * x);

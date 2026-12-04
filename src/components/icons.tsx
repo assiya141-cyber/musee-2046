@@ -17,6 +17,27 @@ export function TempleIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * The museum's mark: a portico whose five columns rise like a timeline,
+ * 2006 → 2046; the last one, the future, in Signal Orange. Designed with
+ * Gemini (Nano Banana 2.1), redrawn here as vectors so it stays sharp at
+ * 20px. The porcelain parts follow the text colour (currentColor). Not
+ * mirrored in Arabic: the site's years always run left to right.
+ */
+export function MuseumLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 548 538" fill="currentColor" aria-hidden {...props}>
+      <polygon points="0,174 548,0 548,32 0,206" />
+      <rect x="49" y="219" width="30" height="263" />
+      <rect x="154" y="184" width="30" height="298" />
+      <rect x="259" y="149" width="30" height="333" />
+      <rect x="365" y="113" width="30" height="369" />
+      <rect x="470" y="78" width="30" height="404" fill="var(--signal-orange, #ff791b)" />
+      <rect x="0" y="508" width="548" height="30" />
+    </svg>
+  );
+}
+
 /** Points forward in reading order: flipped in Arabic by the caller (rtl:-scale-x-100). */
 export function ArrowIcon(props: SVGProps<SVGSVGElement>) {
   return (
