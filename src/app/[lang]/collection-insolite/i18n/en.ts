@@ -15,14 +15,17 @@ const en = {
   memory:
     "Our memories of 2046 are starting to fade. These ones we keep: they really happened, and they show that anyone can change the course of things.",
   legend: {
-    heading: "How to read a label",
-    intro: "Each object carries two tags: what it is, and how it came about.",
     kindLabel: "Type",
     originLabel: "Origin",
     kinds: {
       invention: "Invention",
       discovery: "Discovery",
       innovation: "Innovation",
+    },
+    kindHints: {
+      invention: "An object or tool that did not exist before.",
+      discovery: "Something that already existed, but that nobody had yet seen or understood.",
+      innovation: "A new way of doing things that improves what already existed.",
     },
     origins: {
       chance: { name: "Happy accident", hint: "Nobody was looking for it, and yet." },
@@ -31,9 +34,9 @@ const en = {
       team: { name: "Committed team", hint: "Years of work for a bold bet." },
       lepine: { name: "Lépine competition", hint: "France’s famous inventors’ competition." },
     },
+    archiveTag: "Archive",
   },
   gallery: {
-    heading: "The display case",
     yearLabel: "Year",
     placeLabel: "Place",
     surpriseLabel: "Why it is surprising",
@@ -48,6 +51,7 @@ const en = {
   items: {
     voorwerp: {
       title: "Hanny’s object",
+      short: "Hanny’s object",
       essential: "In 2007, a schoolteacher found an unknown cloud of gas in space by looking at photos on the Internet.",
       place: "The Netherlands, from a computer",
       story: [
@@ -59,6 +63,7 @@ const en = {
     },
     foldit: {
       title: "The Foldit players",
+      short: "Foldit",
       essential: "In 2011, players of a video game found the shape of a protein that researchers had been trying to find for more than ten years.",
       place: "University of Washington, Seattle, and the whole world",
       story: [
@@ -70,6 +75,7 @@ const en = {
     },
     steak: {
       title: "The first lab-grown burger",
+      short: "The lab-grown burger",
       essential: "In 2013, a researcher let people taste the first steak made in a laboratory, without killing any animal.",
       place: "Maastricht (the Netherlands) and London",
       story: [
@@ -81,6 +87,7 @@ const en = {
     },
     lepine: {
       title: "An app for diabetes treatment plans",
+      short: "The Lépine contest app",
       essential: "In 2016, a man won the Lépine competition with an app that helps people with diabetes, like his mother.",
       place: "Landes, awarded in Paris",
       story: [
@@ -93,6 +100,7 @@ const en = {
     },
     chenille: {
       title: "The caterpillar that makes holes in plastic",
+      short: "The plastic-eating caterpillar",
       essential: "In 2017, a researcher found by chance caterpillars that can make holes in plastic and transform it.",
       place: "Spain and the United Kingdom",
       story: [
@@ -105,6 +113,7 @@ const en = {
     },
     paperfuge: {
       title: "The paper centrifuge",
+      short: "The Paperfuge",
       essential: "In 2017, researchers invented a paper machine that costs 20 cents and helps to test blood.",
       place: "Stanford University, California",
       story: [
@@ -116,6 +125,7 @@ const en = {
     },
     ingenuity: {
       title: "Ingenuity, the Mars helicopter",
+      short: "Ingenuity",
       essential: "In 2021, the small helicopter Ingenuity became the first machine with an engine to fly on another planet: Mars.",
       place: "NASA’s JPL laboratory, then Mars",
       story: [
@@ -126,25 +136,24 @@ const en = {
       sources: ["NASA, “Ingenuity Mars Helicopter”", "NASA JPL, “Swatch of Wright Brothers Flyer 1 Attached to Mars Helicopter”"],
     },
   },
+  story: {
+    heading: "Seven true stories",
+    chaptersLabel: "The seven stories, one by one",
+    progress: "Story {n} of 7: {title}, {year}.",
+  },
   cabinet: {
     explore: "Explore the 7 stories",
     scroll: "Scroll to explore",
-    heading: "Choose a curiosity",
-    hint: "Choose an object, in the scene or with the buttons below: it steps into the light and its label appears.",
     sceneLabel:
-      "A room in half-light. In the centre, on a golden pedestal, an object from the collection turns slowly in a beam of light, in front of a thin golden ribbon. Behind it, six smaller objects wait in an arc.",
-    listLabel: "The seven objects of the cabinet",
-    inLight: "In the light",
-    readCartel: "Read the full label",
-    announce: "In the light: {title}, {year}.",
+      "A room in half-light. In the centre, on a large dark pedestal ringed with bronze, the piece of the current story is lit by a beam of light. Behind it, the six other pieces wait in an arc, smaller, in the shadows. Piece in the light:",
     objects: {
-      voorwerp: "A spiral cloud of blue-green dots, next to a small golden galaxy.",
-      foldit: "A golden protein chain, folded on itself like a puzzle.",
-      steak: "A glass laboratory dish holding a patty made of thin stacked strips.",
-      lepine: "A phone whose screen shows a golden drop, with a medal placed in front of it.",
-      chenille: "A small caterpillar resting on a plastic film full of holes.",
-      paperfuge: "A paper disc spinning very fast between two strings held by two handles.",
-      ingenuity: "A small helicopter with two stacked rotors, carrying a tiny piece of fabric.",
+      voorwerp: "a spiral galaxy of white dots, linked by a thin beam of light to a grey gas cloud, on a small stand.",
+      foldit: "a folded protein made of bronze helices and white ribbons, with beads that light up, in front of a game-screen frame.",
+      steak: "a half-open glass lab dish holding a patty made of thin fibres, with a pipette lying in front.",
+      lepine: "a phone on a stand, its lit screen showing a drop and bars of readings, and a medal with its ribbon.",
+      chenille: "a white caterpillar with a brown head and its legs, on a plastic film full of holes.",
+      paperfuge: "a printed paper disc spinning very fast between two twisted strings, held by two wooden handles.",
+      ingenuity: "a small golden four-legged helicopter, with two stacked rotors turning in opposite directions and a solar panel on top.",
     },
   },
   sources: {

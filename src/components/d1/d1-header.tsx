@@ -7,6 +7,7 @@ import { TempleIcon } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
+import { d1Text } from "./text";
 import "./d1.css";
 
 type NavItem = { href: string; label: string; current?: boolean };
@@ -119,7 +120,8 @@ export function D1Header({ locale, t }: { locale: Locale; t: Dictionary["header"
       items={[
         { href: `${home}/collections`, label: t.nav.collections },
         { href: "#halls", label: t.allHalls },
-        { href: `${home}/visite`, label: t.nav.visit },
+        // The guided tour is already in the tools (G): the third link goes to the exhibitions.
+        { href: "#expositions", label: d1Text(locale).navExhibitions },
       ]}
     />
   );

@@ -87,6 +87,7 @@ export function HallCorridor({
   t,
   eras,
   backHref,
+  textsHref,
   otherHalls,
   rank = { n: 1, total: 1 },
   next = null,
@@ -100,6 +101,8 @@ export function HallCorridor({
   /** For the corridor's walls: "today" and the two halves' names. */
   eras: { today: string };
   backHref: string;
+  /** The hall's written exhibitions (/salle/<id>/textes), when it has some. */
+  textsHref?: string;
   otherHalls: HallLink[];
   /** Where this hall is in the museum: "Salle {n} sur {total}". */
   rank?: { n: number; total: number };
@@ -454,6 +457,13 @@ export function HallCorridor({
                   </div>
                 </details>
                 </div>
+                {textsHref && (
+                  <p className="order-last mt-4 md:order-none">
+                    <Link href={textsHref} className="d1-link d1-body">
+                      {t.entrance.texts}
+                    </Link>
+                  </p>
+                )}
               </div>
             </div>
           </header>

@@ -5,43 +5,46 @@ import type { HallPiece } from "./corridor-layout";
 
 /**
  * The picture of a piece, drawn in code (no stock image, no invented
- * photo): the hall's emblem in gold lines, varied per piece, its year in
- * the display serif and its tag (ARCHIVE, or SOUVENIR DU FUTUR in a dashed
- * frame). The same drawing fills the 3D vitrine and the card's 16:9 image,
- * so the visitor recognises it.
+ * photo), in DESIGN1's dark gallery: the hall's emblem as a line drawing lit
+ * by a warm bronze light from one side, its edges melting into the black
+ * (no frame); the year in Inter, Porcelain for the archive and Signal Orange
+ * for 2026–2046; the tag as on the site (ARCHIVE: a Graphite outline;
+ * SOUVENIR DU FUTUR: orange on Burnt Wash). The same drawing fills the 3D
+ * vitrine and the card's 16:9 image, so the visitor recognises it.
  *
  * `in2046`: the archive piece as it is in 2046 (the Time Lens and the
- * card's "Voir en 2046"): the same emblem under the Aurore sky.
+ * card's "Voir en 2046"): the same emblem in a cooler Porcelain light, the
+ * year 2046 in orange.
  *
  * `photo`: when the piece has its AI-generated picture (piece-photos.ts),
- * the picture replaces the ground and the emblem; the year and the tag stay.
- * The drawing stays the fallback while the picture loads or if it fails.
+ * the picture replaces the bronze pool and the emblem; the year and the tag
+ * stay. The drawing stays the fallback while the picture loads or if it fails.
  */
 
+/** DESIGN1 tokens (§2): surfaces, text, signals and the bronze of the pieces. */
 const C = {
-  abyss: "#060f11",
-  night: "#0a1a1d",
-  teal: "#12292b",
-  tealSoft: "#1d3b3d",
-  space: "#060b17",
-  gold: "#d4a35a",
-  goldSoft: "#e9c98f",
-  goldDeep: "#8a6a35",
-  ivory: "#f4ede1",
-  ice: "#d7e6f2",
-  aurora: "#1c8c7a",
+  black: "#000000",
+  stage: "#111111",
+  ink: "#1d1d1f",
+  porcelain: "#f5f5f7",
+  steel: "#86868b",
+  graphite: "#6e6e73",
+  orange: "#ff791b",
+  burnt: "#311400",
+  bronze: "#c99a5b",
 };
 
-/** The site's faces, as next/font named them (read from the page's CSS variables). */
+/** The site's faces, as next/font named them: Inter, and IBM Plex Sans Arabic in Arabic. */
 export function fontsOf(rtl: boolean) {
   const css = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback;
-  const serif = read("--font-cormorant", "Georgia, serif");
+  const inter = `${read("--font-inter", "system-ui")}, system-ui, sans-serif`;
+  const arabic = `${read("--font-plex-arabic", "sans-serif")}, ${inter}`;
   return {
-    /** Years and Latin display text: always Cormorant (as the wordmark). */
-    year: serif,
-    display: rtl ? `${read("--font-amiri", "serif")}, ${serif}` : serif,
-    text: rtl ? `${read("--font-naskh", "serif")}, ${serif}` : serif,
+    /** Years: always Inter, with Latin figures. */
+    year: inter,
+    display: rtl ? arabic : inter,
+    text: rtl ? arabic : inter,
   };
 }
 
@@ -56,7 +59,7 @@ export type ArtOptions = {
   photo?: HTMLImageElement | null;
 };
 
-/* ── Emblems: gold line drawings, one family per hall ─────────────────── */
+/* ── Emblems: line drawings lit in bronze, one family per hall ─────────── */
 
 type Pen = { ctx: CanvasRenderingContext2D; cx: number; cy: number; r: number; rand: () => number; future: boolean };
 
@@ -227,69 +230,24 @@ export function drawPieceArt(ctx: CanvasRenderingContext2D, piece: HallPiece, o:
   const { width: w, height: h } = ctx.canvas;
   const future = piece.kind === "futur" || !!o.in2046;
   const s = Math.min(w, h * 1.33);
-  const inset = s * 0.035;
+  // The light comes from the start side, as on the homepage stage.
+  const lx = o.rtl ? w * 0.78 : w * 0.22;
 
-  if (o.photo) {
-    drawPhoto(ctx, o.photo);
-  } else {
-    drawEmblem(ctx, piece, o, future, s, inset);
-  }
-
-  // The year (in 2046 view: 2046). Over a picture: smaller, at its foot, on a shade.
-  const year = String(o.in2046 ? 2046 : piece.year);
-  const ys = Math.round(s * (o.photo ? 0.085 : 0.13));
-  const yBase = h * (o.photo ? 0.93 : 0.86);
-  drawYearAndTag(ctx, piece, o, year, ys, yBase, s, inset);
-}
-
-/** The drawing made in code: the hall's night (or the Aurore sky of 2046), a thin gold rule, the emblem. */
-function drawEmblem(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, future: boolean, s: number, inset: number) {
-  const { width: w, height: h } = ctx.canvas;
-
-  // The ground: the hall's night, or the Aurore sky of 2046.
-  const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
-  if (o.in2046) {
-    bg.addColorStop(0, "#0f4a44");
-    bg.addColorStop(0.55, "#06201f");
-    bg.addColorStop(1, C.space);
-  } else if (piece.kind === "futur") {
-    bg.addColorStop(0, "#14263a");
-    bg.addColorStop(1, C.space);
-  } else {
-    bg.addColorStop(0, C.tealSoft);
-    bg.addColorStop(1, C.abyss);
-  }
-  ctx.fillStyle = bg;
+  // The ground: Gallery Black, a warm bronze pool behind the piece (cooler Porcelain in 2046).
+  ctx.fillStyle = C.black;
   ctx.fillRect(0, 0, w, h);
+  if (o.photo) drawPhoto(ctx, o.photo);
+  else drawEmblem(ctx, piece, o, future, s, lx);
 
-  // A thin inner gold rule.
-  ctx.strokeStyle = `${C.gold}66`;
-  ctx.lineWidth = Math.max(1, s * 0.002);
-  ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
-
-  // The emblem.
-  const stroke = ctx.createLinearGradient(0, h * 0.15, 0, h * 0.75);
-  stroke.addColorStop(0, o.in2046 ? C.ice : C.goldSoft);
-  stroke.addColorStop(0.6, o.in2046 ? "#7fe0c8" : C.gold);
-  stroke.addColorStop(1, o.in2046 ? C.aurora : C.goldDeep);
-  ctx.save();
-  ctx.strokeStyle = stroke;
-  ctx.fillStyle = stroke;
-  ctx.lineWidth = Math.max(1.5, s * 0.0045);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.shadowColor = o.in2046 ? "rgba(154,242,204,.55)" : "rgba(233,201,143,.45)";
-  ctx.shadowBlur = s * 0.02;
-  const rand = seeded(hash(piece.id + (o.in2046 ? ":2046" : "")));
-  emblems[piece.hall]({ ctx, cx: w * 0.5, cy: h * 0.42, r: s * 0.24, rand, future });
-  ctx.restore();
+  // The year (in 2046 view: 2046): Inter 600, orange for everything 2026–2046. Over a picture: smaller, at its foot.
+  const year = String(o.in2046 ? 2046 : piece.year);
+  const ys = Math.round(s * (o.photo ? 0.085 : 0.12));
+  drawYearAndTag(ctx, piece, o, future, year, ys, h * (o.photo ? 0.93 : 0.87), s);
 }
 
 /** The picture, cropped to fill the canvas (centred), with a shade at its foot for the year. */
 function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
   const { width: w, height: h } = ctx.canvas;
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, w, h);
   const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
   const dw = img.naturalWidth * k;
   const dh = img.naturalHeight * k;
@@ -301,70 +259,96 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
   ctx.fillRect(0, h * 0.62, w, h * 0.38);
 }
 
-function drawYearAndTag(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, year: string, ys: number, yBase: number, s: number, inset: number) {
+/** The drawing made in code: the bronze pool and the hall's emblem. */
+function drawEmblem(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, future: boolean, s: number, lx: number) {
   const { width: w, height: h } = ctx.canvas;
-  ctx.font = `600 ${ys}px ${o.fonts.year}`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  const yg = o.photo ? ctx.createLinearGradient(0, yBase - ys, 0, yBase) : ctx.createLinearGradient(0, h * 0.78 - ys, 0, h * 0.8);
-  yg.addColorStop(0, o.in2046 ? C.ice : C.goldSoft);
-  yg.addColorStop(1, o.in2046 ? "#7fe0c8" : C.gold);
-  ctx.fillStyle = yg;
-  ctx.fillText(year, w / 2, yBase);
+  const pool = ctx.createRadialGradient(lx, h * 0.3, 0, w * 0.5, h * 0.45, Math.max(w, h) * 0.62);
+  pool.addColorStop(0, o.in2046 ? "rgba(245,245,247,.16)" : "rgba(201,154,91,.26)");
+  pool.addColorStop(0.45, o.in2046 ? "rgba(245,245,247,.05)" : "rgba(201,154,91,.08)");
+  pool.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = pool;
+  ctx.fillRect(0, 0, w, h);
 
-  // The tag, in the top start corner: solid for archive, dashed for a memory of the future.
-  const ts = Math.round(s * 0.032);
-  ctx.font = `600 ${ts}px ${o.fonts.text}`;
-  ctx.direction = o.rtl ? "rtl" : "ltr";
-  const label = o.rtl ? o.tag : o.tag.toUpperCase();
-  const tw = ctx.measureText(label).width + ts * (o.rtl ? 1.4 : 1.6);
-  const th = ts * 2;
-  const tx = o.rtl ? w - inset * 2 - tw : inset * 2;
-  const ty = inset * 2;
+  // The emblem: Porcelain where the light falls, bronze, then melting into the black.
+  const stroke = ctx.createLinearGradient(lx, h * 0.15, w - lx, h * 0.75);
+  stroke.addColorStop(0, C.porcelain);
+  stroke.addColorStop(0.5, o.in2046 ? "#c8c8cc" : C.bronze);
+  stroke.addColorStop(1, o.in2046 ? C.steel : "#6b5030");
   ctx.save();
-  ctx.strokeStyle = piece.kind === "futur" ? C.goldSoft : C.gold;
-  ctx.lineWidth = Math.max(1, s * 0.0025);
-  if (piece.kind === "futur") ctx.setLineDash([ts * 0.45, ts * 0.3]);
-  ctx.fillStyle = "rgba(6,15,17,.55)";
-  ctx.beginPath();
-  ctx.roundRect(tx, ty, tw, th, th / 2);
-  ctx.fill();
-  ctx.stroke();
+  ctx.strokeStyle = stroke;
+  ctx.fillStyle = stroke;
+  ctx.lineWidth = Math.max(1.5, s * 0.0045);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = o.in2046 ? "rgba(245,245,247,.35)" : "rgba(201,154,91,.45)";
+  ctx.shadowBlur = s * 0.02;
+  const rand = seeded(hash(piece.id + (o.in2046 ? ":2046" : "")));
+  emblems[piece.hall]({ ctx, cx: w * 0.5, cy: h * 0.42, r: s * 0.24, rand, future });
   ctx.restore();
-  ctx.fillStyle = C.ivory;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  // Letter spacing for the Latin capitals only (never in Arabic).
-  if (!o.rtl && "letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${ts * 0.14}px`;
-  ctx.fillText(label, tx + tw / 2, ty + th / 2 + ts * 0.05);
-  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
 }
 
-/** The brass plate under a vitrine: the year and the title, engraved. */
-export function drawPlate(ctx: CanvasRenderingContext2D, piece: HallPiece, fonts: Fonts, rtl: boolean) {
-  const { width: w, height: h } = ctx.canvas;
-  const brass = ctx.createLinearGradient(0, 0, 0, h);
-  brass.addColorStop(0, C.goldSoft);
-  brass.addColorStop(0.45, C.gold);
-  brass.addColorStop(1, C.goldDeep);
-  ctx.fillStyle = brass;
-  ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "rgba(6,15,17,.35)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(6, 6, w - 12, h - 12);
+function drawYearAndTag(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, future: boolean, year: string, ys: number, yBase: number, s: number) {
+  const { width: w } = ctx.canvas;
+  ctx.font = `600 ${ys}px ${o.fonts.year}`;
+  ctx.direction = "ltr";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = future ? C.orange : C.porcelain;
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${-ys * 0.015}px`;
+  ctx.fillText(year, w / 2, yBase);
+  if ("letterSpacing" in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = "0px";
 
-  ctx.direction = rtl ? "rtl" : "ltr";
+  // The tag, in the top start corner, as the site's badge (§6.13): 5px corners, never uppercase.
+  const ts = Math.round(s * 0.034);
+  const pad = s * 0.05;
+  ctx.font = `600 ${ts}px ${o.fonts.text}`;
+  ctx.direction = o.rtl ? "rtl" : "ltr";
+  const tw = ctx.measureText(o.tag).width + ts * 1.1;
+  const th = ts * 1.9;
+  const tx = o.rtl ? w - pad - tw : pad;
+  const ty = pad;
+  const r = Math.max(2, ts * 0.32);
+  ctx.beginPath();
+  ctx.roundRect(tx, ty, tw, th, r);
+  if (piece.kind === "futur") {
+    ctx.fillStyle = C.burnt;
+    ctx.fill();
+  } else {
+    ctx.fillStyle = "rgba(0,0,0,.6)";
+    ctx.fill();
+    ctx.strokeStyle = C.graphite;
+    ctx.lineWidth = Math.max(1, s * 0.0022);
+    ctx.stroke();
+  }
+  ctx.fillStyle = piece.kind === "futur" ? C.orange : C.porcelain;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#1c1206";
-  const yearSize = h * 0.36;
+  ctx.fillText(o.tag, tx + tw / 2, ty + th / 2 + ts * 0.04);
+}
+
+/** The label under a vitrine (DESIGN1 §6.10 top line): a charcoal plate, the year, then the title in Porcelain. */
+export function drawPlate(ctx: CanvasRenderingContext2D, piece: HallPiece, fonts: Fonts, rtl: boolean) {
+  const { width: w, height: h } = ctx.canvas;
+  ctx.fillStyle = C.stage;
+  ctx.fillRect(0, 0, w, h);
+  // The only separator DESIGN1 allows: a hairline at the top.
+  ctx.fillStyle = "rgba(245,245,247,.12)";
+  ctx.fillRect(0, 0, w, Math.max(2, h * 0.012));
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const yearSize = h * 0.26;
+  ctx.direction = "ltr";
   ctx.font = `600 ${yearSize}px ${fonts.year}`;
-  ctx.fillText(String(piece.year), w / 2, h * 0.33);
+  ctx.fillStyle = piece.kind === "futur" ? C.orange : C.steel;
+  ctx.fillText(String(piece.year), w / 2, h * 0.3);
+  ctx.direction = rtl ? "rtl" : "ltr";
   let size = h * 0.3;
   ctx.font = `600 ${size}px ${fonts.display}`;
   while (ctx.measureText(piece.title).width > w * 0.9 && size > 10) {
     size -= 1;
     ctx.font = `600 ${size}px ${fonts.display}`;
   }
-  ctx.fillText(piece.title, w / 2, h * 0.7);
+  ctx.fillStyle = C.porcelain;
+  ctx.fillText(piece.title, w / 2, h * 0.68);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ComponentProps, MouseEvent } from "react";
+import { useEffect, type ComponentProps, type MouseEvent } from "react";
 
 import { useJourney } from "./journey-provider";
 
@@ -15,6 +15,22 @@ export function JourneyLink({ href, onClick, ...props }: ComponentProps<typeof L
   const journey = useJourney();
 
   const prepare = () => journey?.prepare(href);
+
+  // Builds the journey while the page is at rest, so the click answers at once
+  // (otherwise the tunnel's 3D canvas is created on the click: a visible pause).
+  // Not on modest devices or with Save-Data: there it still waits for hover, focus or touch.
+  useEffect(() => {
+    if (!journey) return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+    if (nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4 || (nav.hardwareConcurrency ?? 8) < 4) return;
+    const ric = window.requestIdleCallback;
+    if (ric) {
+      const id = ric(() => journey.prepare(href), { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(() => journey.prepare(href), 2500);
+    return () => window.clearTimeout(id);
+  }, [journey, href]);
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);

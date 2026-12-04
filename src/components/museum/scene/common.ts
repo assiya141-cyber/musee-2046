@@ -31,7 +31,11 @@ export function light(hex: string, strength: number) {
   return new THREE.Color(hex).multiplyScalar(strength);
 }
 
-/** The hall's materials, made once. */
+/**
+ * The hall's materials, made once, in DESIGN1's dark gallery: charcoal and
+ * ink surfaces, bronze (#c99a5b) for the metal that catches the light,
+ * graphite steel; the light comes from the pieces and a few warm lines.
+ */
 let made: ReturnType<typeof make> | null = null;
 
 function make() {
@@ -53,9 +57,9 @@ function make() {
     /** Glass balustrades and the dome's panes. */
     glass: new THREE.MeshBasicMaterial({ color: "#d0d4dc", transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }),
     /** Dark planters. */
-    planter: new THREE.MeshStandardMaterial({ color: "#2b2a2a", metalness: 0.4, roughness: 0.45 }),
+    planter: new THREE.MeshStandardMaterial({ color: "#1d1d1f", metalness: 0.4, roughness: 0.45 }),
     /** People: dark silhouettes, only a faint rim from the room's reflections. */
-    person: new THREE.MeshStandardMaterial({ color: "#0b0e15", metalness: 0.2, roughness: 0.7, envMapIntensity: 0.6 }),
+    person: new THREE.MeshStandardMaterial({ color: "#0a0a0a", metalness: 0.2, roughness: 0.7, envMapIntensity: 0.6 }),
   };
 }
 

@@ -47,7 +47,7 @@ function NightSky() {
   return <Sky star={star} starSize={size} />;
 }
 
-/** Reflections for the metal: a warm, studio-like room of light, rendered once. */
+/** Reflections for the metal: a dark gallery with a few warm lines (DESIGN1), rendered once. */
 function Reflections() {
   return (
     <Environment frames={1} resolution={128}>

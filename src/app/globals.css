@@ -2569,6 +2569,33 @@ body:has(.tour-controls) .piece-card {
   background: var(--porcelain) !important;
 }
 
+/* The rotunda's corner controls and displays (DESIGN1 §6.4, §9): a Graphite
+   outline that fills with Porcelain on hover, the Sky Link focus ring. Bronze
+   is light on the pieces, never a button. */
+.hall-corner {
+  border-color: var(--graphite) !important;
+  background: rgb(0 0 0 / 0.6) !important;
+  color: var(--porcelain) !important;
+  letter-spacing: -0.01em !important;
+}
+.hall-corner:hover {
+  border-color: var(--porcelain) !important;
+  background: var(--porcelain) !important;
+  color: #000 !important;
+}
+.hall-corner:focus-visible,
+.hall-display:focus-visible {
+  outline: 2px solid var(--sky-link) !important;
+  outline-offset: 3px;
+}
+.hall-display::after {
+  box-shadow: inset 0 0 calc(var(--w, 100px) * 0.06) rgb(245 245 247 / 0.28) !important;
+}
+.hall-look-hint {
+  background: rgb(17 17 17 / 0.72) !important;
+  letter-spacing: -0.01em !important;
+}
+
 /* ── Rotunda, "galerie noire" (docs/superpowers/specs/2026-12-04-rotonde-galerie-noire-design.md) ──
    The halls' names stand upright over their displays' signs, on the DESIGN1
    glass capsule (§5, §6.11), always level and readable whatever the view.

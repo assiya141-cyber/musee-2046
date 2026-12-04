@@ -6,9 +6,9 @@ export const fr = {
     title: "Bienvenue au Musée 2046 !",
     lines: [
       "Je suis NOVA, votre guide.",
-      "Je vais vous accompagner dans un voyage à travers les grandes découvertes et innovations de 2006 à 2046.",
+      "Derrière chaque vitrine, une salle : à gauche les vraies réussites de 2006 à 2026, à droite les souvenirs que vous avez rapportés de 2046.",
     ],
-    question: "Préparez-vous à explorer le futur !",
+    question: "Choisissez une salle, et sauvez vos souvenirs avant qu’ils ne s’effacent !",
     label: "Message de bienvenue de NOVA",
     close: "Fermer le message de NOVA",
   },
