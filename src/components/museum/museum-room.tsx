@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
+import { HallVisual } from "@/components/hall-visuals";
 import { ArrowIcon } from "@/components/icons";
 import { MEMORY_TOTAL, useRestored } from "@/components/memories/memory-store";
 import { useYear } from "@/components/timeline/year-store";
@@ -378,6 +379,13 @@ export function MuseumRoom({
   };
 
   const slot = size && size.w > 0 && size.h > 0 ? slotBoxFor(landingCircle(size.w, size.h)) : null;
+  /**
+   * On phones the displays are small and only two fit: the six halls also
+   * come as a strip at the foot of the screen (CSS shows one set or the
+   * other, never both). Not in the guided tour, which drives the view and
+   * has its own controls there (it passes no look hint).
+   */
+  const strip = lookHint !== undefined;
 
   return (
     <div
@@ -455,6 +463,21 @@ export function MuseumRoom({
             );
           })}
         </ol>
+        {strip && (
+          <ol className="hall-strip">
+            {halls.map((hall, i) => (
+              <li key={hall.id}>
+                <Link href={hall.href} draggable={false} className="hall-strip-link" onFocus={onLinkFocus(i)} onNavigate={onNavigate(i, hall.href)}>
+                  <HallVisual id={hall.id} uid={`strip-${hall.id}`} className="hall-strip-emblem" />
+                  <span aria-hidden className="hall-strip-number">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="hall-strip-name">{hall.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        )}
       </nav>
 
       {/* Until the visitor first looks around: how to. Then, once turned away: the way back. */}

@@ -2791,6 +2791,109 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   }
 }
 
+/* Phones: the six halls as a strip above the corner buttons (MuseumRoom),
+   glass capsules with the homepage's emblem, number and name; it scrolls
+   sideways. The pinned displays' links and names give way to it, so the
+   keyboard and screen readers meet each hall once. Wider screens: no strip. */
+.hall-strip {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .hall-stage:has(.hall-strip) :is(.hall-display, .hall-label) {
+    display: none;
+  }
+  .hall-stage:has(.hall-strip) .hall-look-hint {
+    display: none;
+  }
+  .hall-stage:has(.hall-strip) .hall-look-timeline {
+    bottom: calc(24px + 76px + 1.75rem + 2.75rem + 0.75rem + 4rem + 0.75rem);
+  }
+  .hall-strip {
+    position: absolute;
+    z-index: 20;
+    inset-inline: 0;
+    bottom: calc(24px + 76px + 1.75rem + 2.75rem + 0.75rem);
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 1rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    & > li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+}
+
+.hall-strip-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  max-width: 15rem;
+  padding: 0.4rem 1rem 0.4rem 0.5rem;
+  border-radius: 36px;
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  &:hover {
+    background: var(--porcelain);
+    color: #000;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+    outline-offset: 2px;
+  }
+}
+
+.hall-strip-emblem {
+  width: 3rem;
+  height: 2.25rem;
+  flex: none;
+}
+
+.hall-strip-number {
+  flex: none;
+  color: var(--steel);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall-strip-link:hover .hall-strip-number {
+  color: #333336;
+}
+
+.hall-strip-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  &:lang(ar) {
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .hall-label {
     background: #1d1d1f;
