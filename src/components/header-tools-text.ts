@@ -14,6 +14,18 @@ export type ToolsText = {
     go: string;
     tour: string;
     done: string;
+    /** Once every memory is restored: the link to /avenir. */
+    avenir: string;
+    /** A faded memory's clue: "{year}", the year to walk to in its hall. */
+    hint: string;
+    /** A restored memory's link: "{title}" (for screen readers: it opens the piece's card). */
+    seeCard: string;
+    /** Start again: the button, its confirmation, and what is announced after. */
+    reset: string;
+    resetConfirm: string;
+    resetDone: string;
+    /** Announced once every memory is restored. */
+    allBack: string;
     close: string;
   };
   textSize: {
@@ -33,6 +45,13 @@ const fr = {
     go: "Aller à la salle",
     tour: "La visite guidée les restaure un par un",
     done: "Tous vos souvenirs sont restaurés. À vous de construire 2046.",
+    avenir: "Construire l’avenir",
+    hint: "Indice : dans cette salle, vers {year}",
+    seeCard: "Revoir la fiche : {title}",
+    reset: "Recommencer",
+    resetConfirm: "Effacer vos souvenirs restaurés et recommencer à zéro ?",
+    resetDone: "Compteur remis à zéro : aucun souvenir restauré.",
+    allBack: "Félicitations ! Tous vos souvenirs du futur sont restaurés.",
     close: "Fermer",
   },
   textSize: {
@@ -52,6 +71,13 @@ const ar = {
     go: "اذهب إلى القاعة",
     tour: "الزيارة بدليل تستعيدها واحدةً تلو الأخرى",
     done: "استعدتَ كل ذكرياتك. والآن دورك لتبني 2046.",
+    avenir: "ابنِ المستقبل",
+    hint: "تلميح: في هذه القاعة، قرب عام {year}",
+    seeCard: "أعد مشاهدة البطاقة: {title}",
+    reset: "ابدأ من جديد",
+    resetConfirm: "هل تريد محو ذكرياتك المستعادة والبدء من الصفر؟",
+    resetDone: "أُعيد العدّاد إلى الصفر: لا توجد أي ذكرى مستعادة.",
+    allBack: "تهانينا! استعدتَ كل ذكرياتك من المستقبل.",
     close: "إغلاق",
   },
   textSize: {
@@ -71,6 +97,13 @@ const en = {
     go: "Go to the hall",
     tour: "The guided tour restores them one by one",
     done: "All your memories are restored. Your turn to build 2046.",
+    avenir: "Build the future",
+    hint: "Clue: in this hall, around {year}",
+    seeCard: "See the card again: {title}",
+    reset: "Start again",
+    resetConfirm: "Erase your restored memories and start again from zero?",
+    resetDone: "Counter reset: no memories restored.",
+    allBack: "Congratulations! All your memories of the future are restored.",
     close: "Close",
   },
   textSize: {

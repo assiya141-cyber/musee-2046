@@ -3,8 +3,9 @@ import Link from "next/link";
 import { HeaderTools } from "@/components/header-tools";
 import { toolsText } from "@/components/header-tools-text";
 import { memoryIndex } from "@/components/memories/memory-index";
-import { MuseumLogo } from "@/components/icons";
+import { MuseumBadge } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
+import { avenirNav, badgeWord } from "@/i18n/site-name";
 import type { Dictionary } from "@/i18n/types";
 
 import { d1Text } from "./text";
@@ -14,7 +15,7 @@ type NavItem = { href: string; label: string; current?: boolean };
 
 /**
  * DESIGN1 header (DESIGN1.md §6.1–6.2), as on a product page:
- * - the global bar (44px, #111): the museum's mark, the main links and
+ * - the global bar (64px, #111): the museum's round badge, the main links and
  *   the languages, which stay on the same page;
  * - the local bar (52px, glass): the museum's name and the common tools
  *   (memories, guided tour, accessible version, A+). Sticky on the
@@ -41,16 +42,22 @@ export function D1Bars({
   overlay?: boolean;
 }) {
   const home = `/${locale}`;
+  // Every page's main navigation ends with the museum's exit, "Build the future" (/avenir).
+  const avenir = `${home}/avenir`;
+  const links = items.some((l) => l.href === avenir)
+    ? items
+    : [...items, { href: avenir, label: avenirNav[locale], current: path === "/avenir" }];
   const bars = (
     <>
       <header className="d1-global">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-5 md:gap-8">
-          <Link href={home} aria-label={homeLabel} className="d1-navlink flex shrink-0 items-center">
-            <MuseumLogo className="h-7 w-auto" />
+          {/* The round badge alone (56px); the link's name says "Musée 2046 – accueil". */}
+          <Link href={home} aria-label={homeLabel} className="d1-navlink flex shrink-0 items-center rounded-full">
+            <MuseumBadge word={badgeWord[locale]} arabic={locale === "ar"} idPrefix="logo-header" className="size-14" />
           </Link>
           <nav aria-label={navLabel} className="min-w-0 flex-1">
             <ul className="flex items-center gap-4 overflow-x-auto md:justify-center md:gap-10">
-              {items.map((l) => (
+              {links.map((l) => (
                 <li key={l.href} className="shrink-0">
                   <Link href={l.href} aria-current={l.current ? "page" : undefined} className="d1-navlink">
                     {l.label}
@@ -82,9 +89,6 @@ export function D1Bars({
 
       <div className={`d1-local d1-glass d1-glass-dark ${overlay ? "!static" : ""}`}>
         <div className="mx-auto flex min-h-[52px] max-w-[1200px] items-center gap-6 px-5">
-          <p lang="en" className="d1-card-title hidden shrink-0 whitespace-nowrap !text-[1.3125rem] lg:block">
-            Museum 2046
-          </p>
           <HeaderTools
             locale={locale}
             t={tools}

@@ -8,7 +8,7 @@ const en = {
   },
   skipLink: "Skip to content",
   header: {
-    homeLabel: "Museum 2046, home",
+    homeLabel: "Museum 2046 – home",
     navLabel: "Main navigation",
     nav: {
       collections: "Collections",
@@ -36,9 +36,9 @@ const en = {
     },
   },
   hero: {
-    eyebrow: ["Explore", "Discover", "Learn"],
+    eyebrow: ["Inventions", "Discoveries", "Innovations"],
     title: "Museum",
-    tagline: ["A journey through time,", "into the future."],
+    tagline: ["The inventions and discoveries that have changed our lives since 2006,", "and the ones we glimpsed in 2046."],
     primaryCta: "Enter the museum",
     tourCta: "Guided tour",
     trailer: "Watch Trailer",
@@ -48,11 +48,11 @@ const en = {
   },
   halls: {
     heading: "The six halls",
-    intro: "Six halls to understand the sciences and human achievements shaping our time, and those that will shape 2046.",
+    intro: "Six halls, one per big theme, from artificial intelligence to humanity and society. Each piece tells who made it, how, and why it matters.",
     highlightsLabel: "In this hall",
     items: {
       ai: {
-        title: "AI Hall",
+        title: "Artificial Intelligence Hall",
         description: "How machines learn to recognise, translate and reason, and what that changes for us.",
         highlights: [
           "From the first artificial neurons to large language models",

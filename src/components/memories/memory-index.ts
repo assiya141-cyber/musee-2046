@@ -4,7 +4,7 @@ import type { Locale } from "@/i18n/config";
 import type { HallId } from "@/i18n/types";
 
 /** One hall's memories of the future, as the header's memories panel lists them. */
-export type MemoryHall = { hall: HallId; name: string; pieces: { id: string; title: string }[] };
+export type MemoryHall = { hall: HallId; name: string; pieces: { id: string; title: string; year: number }[] };
 
 /**
  * The eighteen memories of the future, hall by hall, in one language
@@ -17,6 +17,6 @@ export function memoryIndex(locale: Locale): MemoryHall[] {
     name: names[hallIdOf[h]],
     pieces: piecesByHall(h)
       .filter((p) => p.kind === "futur")
-      .map((p) => ({ id: p.id, title: p.title[locale] })),
+      .map((p) => ({ id: p.id, title: p.title[locale], year: p.year })),
   }));
 }

@@ -58,6 +58,19 @@ export function restoreMemory(id: string) {
   return true;
 }
 
+/** Forgets every restored memory (the panel's "Start again"), on every page and tab. */
+export function resetMemories() {
+  load();
+  ids = [];
+  restoredNow = 0;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Storage blocked: the reset lasts for this visit.
+  }
+  emit();
+}
+
 export function subscribeMemories(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
