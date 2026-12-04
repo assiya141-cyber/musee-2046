@@ -16,6 +16,7 @@ import insoliteEn from "@/app/[lang]/collection-insolite/i18n/en";
 import insoliteFr from "@/app/[lang]/collection-insolite/i18n/fr";
 
 import { CountUp } from "./count-up";
+import { HallsRow, MemoryRing, MetricCard, PiecesDots, YearsStrip } from "./metric-visuals";
 import { d1Text } from "./text";
 
 /** The two exhibitions' own texts (each page keeps its texts in its folder). */
@@ -28,27 +29,52 @@ const insoliteTexts = { fr: insoliteFr, ar: insoliteAr, en: insoliteEn };
  * what it means, and where it leads. The numbers are read from the data,
  * so they stay true. Colour only where the number means it (the future).
  */
-export function D1Metrics({ locale }: { locale: Locale }) {
+export function D1Metrics({ locale, halls }: { locale: Locale; halls: Dictionary["halls"] }) {
   const t = d1Text(locale).metrics;
   const futurCount = pieces.filter((p) => p.kind === "futur").length;
+  const realCount = pieces.length - futurCount;
   const tiles = [
     {
       key: "pieces",
       value: pieces.length,
       icon: CubeIcon,
       href: `/${locale}/collections`,
-      text: t.items.pieces.text.replace("{a}", String(pieces.length - futurCount)).replace("{f}", String(futurCount)),
+      text: t.items.pieces.text.replace("{a}", String(realCount)).replace("{f}", String(futurCount)),
+      viz: <PiecesDots real={realCount} futur={futurCount} labels={t.viz} />,
     },
-    { key: "halls", value: hallIds.length, icon: HallsIcon, href: `/${locale}#halls`, text: t.items.halls.text },
+    {
+      key: "halls",
+      value: hallIds.length,
+      icon: HallsIcon,
+      href: `/${locale}#halls`,
+      text: t.items.halls.text,
+      viz: <HallsRow halls={hallIds.map((id) => ({ id, title: halls.items[id].title, href: hallHref(locale, id) }))} />,
+    },
     // The 2006 → 2046 timeline lives at the bottom of the 2046 hall (/collections).
-    { key: "years", value: LAST_YEAR - FIRST_YEAR, icon: CalendarIcon, href: `/${locale}/collections#frise`, text: t.items.years.text },
+    {
+      key: "years",
+      value: LAST_YEAR - FIRST_YEAR,
+      icon: CalendarIcon,
+      href: `/${locale}/collections#frise`,
+      text: t.items.years.text,
+      viz: <YearsStrip />,
+    },
     // One memory per piece of the future. #souvenirs opens the "restored
     // memories" panel of the header counter (header-tools.tsx).
-    { key: "memories", value: futurCount, icon: MemoryIcon, href: "#souvenirs", text: t.items.memories.text, future: true },
+    {
+      key: "memories",
+      value: futurCount,
+      icon: MemoryIcon,
+      href: "#souvenirs",
+      text: t.items.memories.text,
+      viz: <MemoryRing label={t.viz.ring} caption={t.viz.ringCaption} />,
+      future: true,
+    },
   ] as const;
 
   return (
     <section
+      id="chiffres"
       aria-labelledby="d1-metrics"
       className="d1-band-black py-[clamp(4.75rem,9vw,7.5rem)]"
     >
@@ -62,19 +88,25 @@ export function D1Metrics({ locale }: { locale: Locale }) {
             const Icon = m.icon;
             const future = "future" in m && m.future;
             // A link inside this page (#souvenirs) is a plain <a>, so the browser fires "hashchange".
-            const Tile = m.href.startsWith("#") ? "a" : Link;
+            const Cta = m.href.startsWith("#") ? "a" : Link;
             return (
-              <li key={m.key} className="d1-reveal flex">
-                <Tile href={m.href} className="d1-tile d1-metric-tile group flex w-full flex-col gap-4 p-5 sm:p-6">
-                  <Icon className={`size-5 ${future ? "d1-future" : "d1-steel"}`} />
-                  <CountUp value={m.value} className={`d1-metric d1-latin ${future ? "d1-future" : ""}`} />
-                  <span className="d1-body d1-steel">{m.text}</span>
-                  <span className="d1-link mt-auto inline-flex items-center gap-1.5 pt-2 group-hover:underline">
+              <MetricCard
+                key={m.key}
+                future={future}
+                cta={
+                  <Cta href={m.href} className="d1-link d1-metric-cta mt-auto inline-flex items-center gap-1.5 self-start pt-2">
                     {t.items[m.key].cta}
                     <ArrowIcon aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
-                  </span>
-                </Tile>
-              </li>
+                  </Cta>
+                }
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <CountUp value={m.value} className={`d1-metric d1-latin ${future ? "d1-future" : ""}`} />
+                  <Icon className={`size-5 ${future ? "d1-future" : "d1-steel"}`} />
+                </div>
+                <p className="d1-body d1-steel">{m.text}</p>
+                {m.viz}
+              </MetricCard>
             );
           })}
         </ul>

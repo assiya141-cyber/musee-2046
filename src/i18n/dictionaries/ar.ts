@@ -12,7 +12,7 @@ const ar = {
   },
   skipLink: "الانتقال إلى المحتوى",
   header: {
-    homeLabel: "متحف 2046، الصفحة الرئيسية",
+    homeLabel: "متحف 2046 – الصفحة الرئيسية",
     navLabel: "التنقل الرئيسي",
     nav: {
       collections: "المجموعات",

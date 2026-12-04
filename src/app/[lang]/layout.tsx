@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Inter, Space_Grotesk } from "next/font/google";
+import { Manrope, Syne, Tajawal } from "next/font/google";
 
 import { AmbientSound } from "@/components/ambient/ambient-sound";
 import { ambientTexts } from "@/components/ambient/i18n";
@@ -12,31 +12,30 @@ import { siteName } from "@/i18n/site-name";
 import "../globals.css";
 
 /**
- * Three faces (globals.css, "Fonts"):
- * - Space Grotesk for headings and the logo: geometric, a little technical,
- *   the voice of a museum of the future;
- * - Inter for every paragraph, button and label: very readable on small screens;
- * - IBM Plex Sans Arabic for Arabic, headings and text alike.
+ * Three faces (globals.css, "Fonts"; DESIGN1 §3.1):
+ * - Syne for headings and the logo: wide, geometric, futuristic;
+ * - Manrope for every paragraph, button and label: modern and very readable;
+ * - Tajawal for Arabic, headings and text alike.
+ * The older names --font-inter and --font-plex-arabic (read by the 3D
+ * scenes) are kept in globals.css as aliases of these.
  */
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
+const syne = Syne({
+  variable: "--font-syne",
   subsets: ["latin", "latin-ext"],
-  weight: ["500", "600"],
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-/** Not preloaded: the browser only downloads it when Arabic glyphs are drawn (unicode-range), so FR and EN never fetch it. */
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
-  subsets: ["arabic"],
-  weight: ["400", "500", "600"],
+/** Not preloaded on every page: FR and EN only need it for a few Arabic words. */
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "700"],
   display: "swap",
   preload: false,
 });
@@ -87,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       data-scroll-behavior="smooth"
       // The boot script below may add data-text-size / data-intro before hydration.
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
+      className={`${syne.variable} ${manrope.variable} ${tajawal.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />

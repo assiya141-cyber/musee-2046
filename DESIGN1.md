@@ -69,17 +69,18 @@ Bronze is **never used for text or buttons**. It is light falling on objects, as
 ## 3. Typography
 
 ### 3.1 Families
-> **Decided by the team (step 1, December 2026):** headings in **Space Grotesk**, text in **Inter**, Arabic in **IBM Plex Sans Arabic**. Do not change these faces without the team's agreement.
+> **Decided by the team (December 2026):** headings in **Syne**, text in **Manrope**, Arabic in **Tajawal**. Do not change these faces without the team's agreement.
 
 | Use | Latin | Arabic | Why |
 |---|---|---|---|
-| Display and headings (h1, h2, h3, card titles, big numbers, the logo) | **Space Grotesk** 600 | **IBM Plex Sans Arabic** 600 | Geometric and a little technical: the voice of a museum of the future, still calm and very legible |
-| Text and interface (paragraphs, buttons, labels, tags, header links) | **Inter** 400 / 600 | **IBM Plex Sans Arabic** 400 / 500 | Very readable on small screens |
-| Numbers in tiles | Space Grotesk with `font-variant-numeric: tabular-nums` | the same figures | Numbers do not jump when they change (counter, timeline) |
+| Display and headings (h1, h2, h3, card titles, big numbers, the logo) | **Syne** 600 | **Tajawal** 700 | Wide and geometric: clearly the voice of a museum of the future |
+| Text and interface (paragraphs, buttons, labels, tags, header links) | **Manrope** 400 / 600 | **Tajawal** 400 / 500 | Modern and very readable on small screens |
+| Numbers in tiles | Syne with `font-variant-numeric: tabular-nums` | the same figures | Numbers do not jump when they change (counter, timeline) |
 
-- **In code:** loaded with `next/font/google` in `src/app/[lang]/layout.tsx`; used through the CSS variables of `globals.css`: `--font-display` (headings) and `--font-sans` (text). In Arabic both point to IBM Plex Sans Arabic. On the homepage (`d1.css`): `--d1-font-display` and `--d1-font`.
+- **In code:** loaded with `next/font/google` in `src/app/[lang]/layout.tsx` (`--font-syne`, `--font-manrope`, `--font-tajawal`, on `<html>`); used through the CSS variables of `globals.css`: `--font-display` (headings) and `--font-sans` (text). In Arabic both point to Tajawal. On the homepage (`d1.css`): `--d1-font-display` and `--d1-font`.
+- The old names `--font-inter`, `--font-plex-arabic` and `--font-space-grotesk` still exist (the 3D scenes read them): they point to Manrope, Tajawal and Syne.
 - `h1`, `h2`, `h3` take the heading face by default (base layer of `globals.css`); a class on the heading (e.g. `type-card-title`, `d1-strong`) still decides.
-- Small labels (`body-strong`, `caption`) stay in Inter, even when they are headings.
+- Small labels (`body-strong`, `caption`) stay in Manrope, even when they are headings.
 - No fourth family. No decorative face.
 
 ### 3.2 Scale (Apple's, with a phone size)
@@ -194,7 +195,7 @@ Glass that carries text gets a dark veil underneath (`rgba(17,17,17,.72)`, or `.
 
 ### 6.1 Global bar
 - 44px high, `#111111`.
-- The museum's mark at the start (the round badge `MuseumBadge`, 40px, with the museum's name written next to it: the arc text is too small to read at that size), links in `caption` (12px) at 80% Porcelain, languages FR · AR · EN at the end.
+- The museum's mark at the start (the round badge `MuseumBadge`, 56px, alone, with the accessible name "Musée 2046 – accueil"), links in `caption` (12px) at 80% Porcelain, languages FR · AR · EN at the end.
 - It scrolls away.
 
 ### 6.2 Local bar
@@ -372,7 +373,7 @@ The older token names (`night`, `abyss`, `teal`, `ivory`, `gold`, `muted`…) st
 ### 11.2 Utilities
 | Need | Class |
 |---|---|
-| Type scale | `type-hero`, `type-section`, `type-hall-title`, `type-lead`, `type-body`, `type-small`, `type-card-title`, `type-ui`, `type-overline`… (headings in Space Grotesk, text in Inter, Arabic in Plex Arabic, on the scale of §3.2) |
+| Type scale | `type-hero`, `type-section`, `type-hall-title`, `type-lead`, `type-body`, `type-small`, `type-card-title`, `type-ui`, `type-overline`… (headings in Syne, text in Manrope, Arabic in Tajawal, on the scale of §3.2) |
 | Main button | `btn-gold` (now the Apple Blue pill; the old name is kept) |
 | Secondary button | `btn-outline` |
 | Glass | `glass` (floating layer), `glass-panel` (menus) |

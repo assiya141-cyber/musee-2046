@@ -24,6 +24,8 @@ type D1Text = {
      * In "pieces", "{a}" is the number of archive pieces and "{f}" of memories of the future.
      */
     items: Record<"pieces" | "halls" | "years" | "memories", { text: string; cta: string }>;
+    /** The cards' small pictures: the dots' legend ("{n}"), the ring ("{n}" of "{total}") and its caption. */
+    viz: { real: string; futur: string; ring: string; ringCaption: string };
   };
   halls: {
     enter: string;
@@ -85,7 +87,7 @@ const fr = {
   },
   metrics: {
     heading: "Le musée en chiffres",
-    intro: "Vingt ans de réussites bien réelles, vingt ans de souvenirs rapportés du futur.",
+    intro: "De 2006 à 2026 : des réussites bien réelles. De 2026 à 2046 : les souvenirs que nous avons rapportés du futur.",
     items: {
       pieces: {
         text: "pièces à découvrir : {a} réussites réelles, avec leurs sources, et {f} souvenirs rapportés de 2046.",
@@ -103,6 +105,12 @@ const fr = {
         text: "souvenirs du futur effacés à votre retour. Ouvrez les pièces orange pour les restaurer.",
         cta: "Voir mes souvenirs restaurés",
       },
+    },
+    viz: {
+      real: "{n} réussites réelles, de 2006 à 2026",
+      futur: "{n} souvenirs du futur, de 2026 à 2046",
+      ring: "{n} souvenirs restaurés sur {total}",
+      ringCaption: "restaurés pendant votre visite",
     },
   },
   halls: {
@@ -170,7 +178,7 @@ const ar = {
   },
   metrics: {
     heading: "المتحف بالأرقام",
-    intro: "عشرون عامًا من إنجازات حقيقية، وعشرون عامًا من ذكريات عدنا بها من المستقبل.",
+    intro: "من 2006 إلى 2026: إنجازات حقيقية تمامًا. ومن 2026 إلى 2046: الذكريات التي عدنا بها من المستقبل.",
     items: {
       pieces: {
         text: "قطعة تنتظر اكتشافك: {a} إنجازًا حقيقيًا مع مصادره، و{f} ذكرى عدنا بها من 2046.",
@@ -188,6 +196,12 @@ const ar = {
         text: "ذكرى من المستقبل مُحيت عند عودتك. افتح القطع البرتقالية لتستعيدها.",
         cta: "شاهد ذكرياتي المستعادة",
       },
+    },
+    viz: {
+      real: "{n} إنجازًا حقيقيًا، من 2006 إلى 2026",
+      futur: "{n} ذكرى من المستقبل، من 2026 إلى 2046",
+      ring: "{n} ذكرى مستعادة من {total}",
+      ringCaption: "استعدتَها خلال زيارتك",
     },
   },
   halls: {
@@ -255,7 +269,7 @@ const en = {
   },
   metrics: {
     heading: "The museum in numbers",
-    intro: "Twenty years of very real achievements, twenty years of memories brought back from the future.",
+    intro: "From 2006 to 2026: very real achievements. From 2026 to 2046: the memories we brought back from the future.",
     items: {
       pieces: {
         text: "pieces to discover: {a} real achievements, with their sources, and {f} memories brought back from 2046.",
@@ -273,6 +287,12 @@ const en = {
         text: "memories of the future erased on your return. Open the orange pieces to restore them.",
         cta: "See my restored memories",
       },
+    },
+    viz: {
+      real: "{n} real achievements, from 2006 to 2026",
+      futur: "{n} memories of the future, from 2026 to 2046",
+      ring: "{n} of {total} memories restored",
+      ringCaption: "restored during your visit",
     },
   },
   halls: {

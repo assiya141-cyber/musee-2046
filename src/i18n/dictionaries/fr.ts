@@ -8,7 +8,7 @@ const fr = {
   },
   skipLink: "Aller au contenu",
   header: {
-    homeLabel: "Musée 2046, accueil",
+    homeLabel: "Musée 2046 – accueil",
     navLabel: "Navigation principale",
     nav: {
       collections: "Collections",
