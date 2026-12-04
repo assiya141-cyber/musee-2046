@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Musée 2046: the portico mark (src/components/icons.tsx, MuseumLogo) on Gallery Black. -->
+  <rect width="64" height="64" rx="14" fill="#000"/>
+  <g transform="translate(10.5 11) scale(0.0785)" fill="#f5f5f7">
+    <polygon points="0,174 548,0 548,32 0,206"/>
+    <rect x="49" y="219" width="30" height="263"/>
+    <rect x="154" y="184" width="30" height="298"/>
+    <rect x="259" y="149" width="30" height="333"/>
+    <rect x="365" y="113" width="30" height="369"/>
+    <rect x="470" y="78" width="30" height="404" fill="#ff791b"/>
+    <rect x="0" y="508" width="548" height="30"/>
+  </g>
+</svg>

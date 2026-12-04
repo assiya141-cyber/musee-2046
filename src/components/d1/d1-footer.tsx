@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { salleText } from "@/app/[lang]/salle/i18n";
-import { TempleIcon } from "@/components/icons";
+import { MuseumLogo } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 
 import { d1Text } from "./text";
@@ -24,7 +24,7 @@ export function D1Footer({ locale }: { locale: Locale }) {
           {/* The museum: its mark, its promise, the years it covers, what it is. */}
           <div className="lg:col-span-4 lg:pe-6">
             <Link href={home} className="inline-flex items-center gap-2.5 rounded-[10px] text-[var(--d1-porcelain)]" lang="en">
-              <TempleIcon aria-hidden className="h-6 w-auto" />
+              <MuseumLogo className="h-6 w-auto" />
               <span className="d1-label !text-[1.3125rem]">Museum 2046</span>
             </Link>
             <p className="d1-body mt-4 max-w-[32ch]">{t.tagline}</p>
