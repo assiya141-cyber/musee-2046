@@ -61,6 +61,7 @@ const ar = {
     future: "كما في 2046",
     restored: "ذكرى مستعادة: {title}. {n} من {total}.",
     image: "رسم توضيحي: {title}، {year}",
+    aiImage: "رسم توضيحي مُنشأ بالذكاء الاصطناعي",
   },
   lens: {
     label: "عدسة الزمن",

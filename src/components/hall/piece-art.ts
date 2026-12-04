@@ -12,6 +12,10 @@ import type { HallPiece } from "./corridor-layout";
  *
  * `in2046`: the archive piece as it is in 2046 (the Time Lens and the
  * card's "Voir en 2046"): the same emblem under the Aurore sky.
+ *
+ * `photo`: when the piece has its AI-generated picture (piece-photos.ts),
+ * the picture replaces the ground and the emblem; the year and the tag stay.
+ * The drawing stays the fallback while the picture loads or if it fails.
  */
 
 const C = {
@@ -48,6 +52,8 @@ export type ArtOptions = {
   rtl: boolean;
   in2046?: boolean;
   fonts: Fonts;
+  /** The piece's picture (piece-photos.ts), loaded: drawn instead of the emblem. */
+  photo?: HTMLImageElement | null;
 };
 
 /* ── Emblems: gold line drawings, one family per hall ─────────────────── */
@@ -221,6 +227,24 @@ export function drawPieceArt(ctx: CanvasRenderingContext2D, piece: HallPiece, o:
   const { width: w, height: h } = ctx.canvas;
   const future = piece.kind === "futur" || !!o.in2046;
   const s = Math.min(w, h * 1.33);
+  const inset = s * 0.035;
+
+  if (o.photo) {
+    drawPhoto(ctx, o.photo);
+  } else {
+    drawEmblem(ctx, piece, o, future, s, inset);
+  }
+
+  // The year (in 2046 view: 2046). Over a picture: smaller, at its foot, on a shade.
+  const year = String(o.in2046 ? 2046 : piece.year);
+  const ys = Math.round(s * (o.photo ? 0.085 : 0.13));
+  const yBase = h * (o.photo ? 0.93 : 0.86);
+  drawYearAndTag(ctx, piece, o, year, ys, yBase, s, inset);
+}
+
+/** The drawing made in code: the hall's night (or the Aurore sky of 2046), a thin gold rule, the emblem. */
+function drawEmblem(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, future: boolean, s: number, inset: number) {
+  const { width: w, height: h } = ctx.canvas;
 
   // The ground: the hall's night, or the Aurore sky of 2046.
   const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
@@ -239,7 +263,6 @@ export function drawPieceArt(ctx: CanvasRenderingContext2D, piece: HallPiece, o:
   ctx.fillRect(0, 0, w, h);
 
   // A thin inner gold rule.
-  const inset = s * 0.035;
   ctx.strokeStyle = `${C.gold}66`;
   ctx.lineWidth = Math.max(1, s * 0.002);
   ctx.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
@@ -260,18 +283,34 @@ export function drawPieceArt(ctx: CanvasRenderingContext2D, piece: HallPiece, o:
   const rand = seeded(hash(piece.id + (o.in2046 ? ":2046" : "")));
   emblems[piece.hall]({ ctx, cx: w * 0.5, cy: h * 0.42, r: s * 0.24, rand, future });
   ctx.restore();
+}
 
-  // The year (in 2046 view: 2046).
-  const year = String(o.in2046 ? 2046 : piece.year);
-  const ys = Math.round(s * 0.13);
+/** The picture, cropped to fill the canvas (centred), with a shade at its foot for the year. */
+function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
+  const { width: w, height: h } = ctx.canvas;
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, w, h);
+  const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+  const dw = img.naturalWidth * k;
+  const dh = img.naturalHeight * k;
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  const shade = ctx.createLinearGradient(0, h * 0.62, 0, h);
+  shade.addColorStop(0, "rgba(0,0,0,0)");
+  shade.addColorStop(1, "rgba(0,0,0,.85)");
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, h * 0.62, w, h * 0.38);
+}
+
+function drawYearAndTag(ctx: CanvasRenderingContext2D, piece: HallPiece, o: ArtOptions, year: string, ys: number, yBase: number, s: number, inset: number) {
+  const { width: w, height: h } = ctx.canvas;
   ctx.font = `600 ${ys}px ${o.fonts.year}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
-  const yg = ctx.createLinearGradient(0, h * 0.78 - ys, 0, h * 0.8);
+  const yg = o.photo ? ctx.createLinearGradient(0, yBase - ys, 0, yBase) : ctx.createLinearGradient(0, h * 0.78 - ys, 0, h * 0.8);
   yg.addColorStop(0, o.in2046 ? C.ice : C.goldSoft);
   yg.addColorStop(1, o.in2046 ? "#7fe0c8" : C.gold);
   ctx.fillStyle = yg;
-  ctx.fillText(year, w / 2, h * 0.86);
+  ctx.fillText(year, w / 2, yBase);
 
   // The tag, in the top start corner: solid for archive, dashed for a memory of the future.
   const ts = Math.round(s * 0.032);
