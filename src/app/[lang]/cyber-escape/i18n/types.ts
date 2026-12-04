@@ -5,6 +5,8 @@ export type LockTexts = {
   /** Field of security, e.g. "Sécurité web" (shown as a small mono label). */
   category: string;
   title: string;
+  /** Alt text of the lock's picture (public/images/cyber-escape/lock-<id>.webp). */
+  art: string;
   brief: readonly string[];
   goal: string;
   hints: readonly [string, string, string];
@@ -143,6 +145,8 @@ export type EscapeTexts = {
   };
   vault: {
     eyebrow: string;
+    /** Alt text of the open vault's picture. */
+    art: string;
     title: string;
     locked: string;
     ready: string;

@@ -71,6 +71,7 @@ const en = {
     web: {
       category: "Web security",
       title: "The hidden storeroom",
+      art: "A museum storeroom in the dark: archive shelves, artworks under dust sheets, an open crate glowing softly and an old key forgotten on the floor.",
       brief: [
         "The Eraser boasts of having hidden the spare key of the first lock “where nobody looks”.",
         "Explore the museum's site with the browser below: you can type any address. Read what the pages do not show.",
@@ -92,6 +93,7 @@ const en = {
     crypto: {
       category: "Cryptography",
       title: "The encrypted label",
+      art: "A bronze cipher wheel made of two engraved, turning discs, next to a letter closed with a red wax seal.",
       brief: [
         "On the vault's label, the Eraser left a message. It looks unreadable: a long string of letters and digits ending with “=”.",
         "Decode it, then turn Caesar's wheel until the text becomes readable. The message will send you to one of the museum's halls.",
@@ -113,6 +115,7 @@ const en = {
     forensics: {
       category: "Digital forensics",
       title: "The vault's log",
+      art: "A dim server room: in the centre, an open rack shows a column of amber and red warning lights.",
       brief: [
         "The vault was opened tonight, then emptied. Its access log is sealed with the Seal of Truth: it cannot lie.",
         "Among the museum's visitors, a single address forced the door, took the memories and started erasing them. Which one?",
@@ -186,6 +189,7 @@ const en = {
   },
   vault: {
     eyebrow: "The vault",
+    art: "The round door of a vault, wide open; inside, spheres of light float like memories.",
     title: "The memories of 2046",
     locked: "Open the three locks to reach the vault.",
     ready: "The three locks are open. The server will check your three codes one last time.",

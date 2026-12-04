@@ -71,6 +71,7 @@ const fr = {
     web: {
       category: "Sécurité web",
       title: "La réserve cachée",
+      art: "Une réserve de musée plongée dans le noir : étagères d’archives, œuvres sous des draps, une caisse ouverte qui luit et une vieille clé oubliée par terre.",
       brief: [
         "L’Effaceur se vante d’avoir caché la clé de secours du premier verrou « là où personne ne regarde ».",
         "Explorez le site du musée avec le navigateur ci-dessous : vous pouvez taper n’importe quelle adresse. Lisez ce que les pages ne montrent pas.",
@@ -92,6 +93,7 @@ const fr = {
     crypto: {
       category: "Cryptographie",
       title: "Le cartel chiffré",
+      art: "Une roue de chiffrement en bronze, faite de deux disques gravés qui tournent, posée près d’une lettre fermée par un cachet de cire rouge.",
       brief: [
         "Sur le cartel du coffre, l’Effaceur a laissé un message. Il paraît illisible : une longue suite de lettres et de chiffres qui se termine par « = ».",
         "Décodez-le, puis tournez la roue de César jusqu’à ce que le texte devienne lisible. Le message vous enverra dans une salle du musée.",
@@ -113,6 +115,7 @@ const fr = {
     forensics: {
       category: "Investigation numérique",
       title: "Le journal du coffre",
+      art: "Une salle de serveurs dans la pénombre : au centre, une baie ouverte affiche une colonne de voyants orange et rouges.",
       brief: [
         "Le coffre a été ouvert cette nuit, puis vidé. Son journal d’accès est scellé par le Sceau de vérité : il ne peut pas mentir.",
         "Parmi les visiteurs du musée, une seule adresse a forcé la porte, emporté les souvenirs et commencé à les effacer. Laquelle ?",
@@ -186,6 +189,7 @@ const fr = {
   },
   vault: {
     eyebrow: "Le coffre",
+    art: "La porte ronde d’un coffre-fort grande ouverte ; à l’intérieur, des sphères de lumière flottent comme des souvenirs.",
     title: "Les souvenirs de 2046",
     locked: "Ouvrez les trois verrous pour atteindre le coffre.",
     ready: "Les trois verrous sont ouverts. Le serveur va vérifier vos trois codes une dernière fois.",

@@ -1259,3 +1259,31 @@ html:lang(ar) .ce-message {
   background: #0077ed;
   color: #ffffff;
 }
+
+/* ── Pictures (generated with Gemini, in the museum's light) ─────────── */
+.ce-lock-art,
+.ce-vault-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+  background: var(--ce-raised);
+}
+.ce-lock-art {
+  margin-bottom: 1.75rem;
+  border-radius: 1.25rem;
+}
+.ce-vault-art {
+  border-radius: var(--ce-radius-lg);
+  filter: grayscale(1) brightness(0.45);
+  transition: filter 1.4s var(--ce-ease);
+}
+.ce-vault-art[data-open] {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ce-vault-art {
+    transition: none;
+  }
+}

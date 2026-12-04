@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState, useTransition, type FormEvent } from "react";
 
 import { restoreMemory } from "@/components/memories/memory-store";
@@ -293,6 +294,15 @@ function LockPanel({ lock, index, locale, t, progress, intercepted, links, still
 
   return (
     <article className="ce-card ce-lock mt-6" aria-labelledby={titleId}>
+      {/* Generated with Gemini (scripts/images/generate-escape-images.mjs) */}
+      <Image
+        src={`/images/cyber-escape/lock-${lock}.webp`}
+        alt={lt.art}
+        width={1376}
+        height={768}
+        sizes="(min-width: 1280px) 1150px, 100vw"
+        className="ce-lock-art"
+      />
       <header className="ce-lock-head">
         <span className="ce-icon-tile">
           <LockKindIcon kind={lock} className="size-5" />
@@ -566,6 +576,16 @@ function VaultSection({
         <h2 id="ce-vault-title" className="ce-h2 mt-4">
           {reward ? t.vault.openedTitle : t.vault.title}
         </h2>
+        {/* Grey and dim while the vault is shut; it lights up once the server opens it. */}
+        <Image
+          src="/images/cyber-escape/vault-open.webp"
+          alt={t.vault.art}
+          width={1376}
+          height={768}
+          sizes="(min-width: 1280px) 1150px, 100vw"
+          className="ce-vault-art mt-8"
+          data-open={reward ? "" : undefined}
+        />
 
         {!reward && (
           <div className="mt-6 grid max-w-[44rem] gap-5" aria-live="polite">
