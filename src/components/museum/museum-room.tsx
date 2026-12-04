@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
+import { beginEntry, setEntryPhase } from "@/components/hall-entry/entry-store";
 import { ArrowIcon } from "@/components/icons";
 import { MEMORY_TOTAL, useRestored } from "@/components/memories/memory-store";
 import { useYear } from "@/components/timeline/year-store";
-import type { HallId } from "@/i18n/types";
+import { hallIds, type HallId } from "@/i18n/types";
 
 import { LookController } from "./look-controller";
 import {
@@ -44,8 +45,9 @@ import { useJourneyLanding } from "./use-journey-landing";
  *   moved with the view in the same frame as the 3D, so they stay crisp,
  *   focusable and readable by screen readers, in DOM order 1 → 5 whatever
  *   the language's direction.
- * - Choosing a hall walks up to its display (1.5 s), then opens its room
- *   (room-visit.tsx); coming back out of a room, the walk ends here: from
+ * - Choosing a hall walks up to its display (1.5 s): the doorway's light
+ *   grows and stays on screen while its corridor loads (hall-entry/), so
+ *   the visitor steps straight into the hall; coming back out of a room, the walk ends here: from
  *   that display back to the visitor's place (room-return.ts).
  * - The journey's landing in the night sky: use-journey-landing.ts.
  */
@@ -53,6 +55,8 @@ import { useJourneyLanding } from "./use-journey-landing";
 export type HallLink = { id: HallId; title: string; href: string };
 
 const ENTRY_MS = 1500;
+/** Into a corridor: its page opens this much before the walk ends, under the black. */
+const OPEN_EARLY_MS = 400;
 /** Back from a room: from its display to the visitor's place. */
 const RETURN_MS = 1300;
 const deg = Math.PI / 180;
@@ -337,6 +341,17 @@ export function MuseumRoom({
     look.current.turnTo(yawToward(base, list[i]) - base.yaw, 0);
   };
 
+  // The halls' corridor code, loaded while the visitor looks around: entering one is quicker.
+  useEffect(() => {
+    const load = () => void import("@/components/hall/corridor-canvas");
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(load, 2500);
+    return () => clearTimeout(id);
+  }, []);
+
   /** Choosing a hall: walk up to its display, then open it. */
   const onNavigate = (i: number, href: string) => (e: { preventDefault: () => void }) => {
     const controller = look.current;
@@ -344,7 +359,21 @@ export function MuseumRoom({
     e.preventDefault();
     if (controller.entering) return;
     setEntering(true);
-    controller.enter(entryCamera(controller.view(), list[i]), ENTRY_MS, () => router.push(href));
+    // A hall's corridor: the view fades to black at the end of the walk, and its page opens under it.
+    const hall = list[i]?.id;
+    const corridor = hall && href.includes("/salle/");
+    if (corridor) {
+      beginEntry(hall, href, hallIds.indexOf(hall) + 1);
+      router.prefetch(href);
+      void import("@/components/hall/corridor-canvas");
+      window.setTimeout(() => {
+        setEntryPhase("hold");
+        router.push(href);
+      }, ENTRY_MS - OPEN_EARLY_MS);
+    }
+    controller.enter(entryCamera(controller.view(), list[i]), ENTRY_MS, () => {
+      if (!corridor) router.push(href);
+    });
   };
 
   const slot = size && size.w > 0 && size.h > 0 ? slotBoxFor(landingCircle(size.w, size.h)) : null;

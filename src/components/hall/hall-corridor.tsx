@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 
 import type { SalleText } from "@/app/[lang]/salle/i18n/types";
+import { getEntry, isEnteringHall, subscribeEntry } from "@/components/hall-entry/entry-store";
 import { ArrowIcon } from "@/components/icons";
 import { MEMORY_TOTAL, restoreMemory, restoredIds, useRestored } from "@/components/memories/memory-store";
+import { noteReturn } from "@/components/museum/room-return";
 import { getYear, setYear, subscribeYear } from "@/components/timeline/year-store";
-import type { PieceHall } from "@/content/pieces";
+import { hallIdOf, type PieceHall } from "@/content/pieces";
 import type { Locale } from "@/i18n/config";
 
 import { sForYear, stationsOf, trackKeys, viewAt, type HallPiece } from "./corridor-layout";
@@ -30,6 +32,9 @@ import { PieceCard } from "./piece-card";
  *   2046 (not on low-end devices nor with reduced motion: the card's
  *   "Voir en 2046" button does the same).
  * - Screen readers hear "Salle de l'IA, 2024" as the year changes.
+ * - Coming from the rotunda (hall-entry/): the visitor waits at the door
+ *   behind the doorway's light, steps in as it fades, then walks on to the
+ *   first piece unless they have already moved.
  *
  * Without WebGL the visitor is sent to the accessible version (/simple).
  *
@@ -141,6 +146,50 @@ export function HallCorridor({
   useEffect(() => {
     if (!webgl) router.replace(`/${locale}/simple`);
   }, [webgl, locale, router]);
+
+  // Coming in through the rotunda's doorway: wait at the door, step in as the light fades, walk to the first piece.
+  const hallId = hallIdOf[hall];
+  const [arriving] = useState(() => !tour && isEnteringHall(hallId));
+  const firstS = stations[0]?.s;
+  useEffect(() => {
+    if (!arriving) return;
+    const bridge = bridgeRef.current!;
+    bridge.arrive = -1;
+    let walk = 0;
+    let moved = false;
+    const onMove = () => {
+      // A key or a click on the veil (skipping the wait) is not the visitor moving.
+      if (getEntry()?.phase === "hold") return;
+      moved = true;
+    };
+    const events = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+    for (const ev of events) window.addEventListener(ev, onMove, { passive: true });
+    // Once through the door (the scene says so), walk on to the first piece.
+    bridge.onArrived = () => {
+      walk = window.setTimeout(() => {
+        if (moved || firstS == null || window.scrollY > 8) return;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        window.scrollTo({ top: firstS * max, behavior: "smooth" });
+      }, 200);
+    };
+    let off = () => {};
+    const check = () => {
+      const entry = getEntry();
+      if (entry && (entry.phase === "walk" || entry.phase === "hold")) return;
+      off();
+      // The step starts with the next frame the corridor draws (it may still be loading).
+      bridge.arrive = -2;
+    };
+    off = subscribeEntry(check);
+    check();
+    return () => {
+      off();
+      clearTimeout(walk);
+      for (const ev of events) window.removeEventListener(ev, onMove);
+      bridge.arrive = 0;
+      bridge.onArrived = () => {};
+    };
+  }, [arriving, firstS]);
 
   // The gold fade from the rotunda (data-enter, set before leaving it) clears.
   useEffect(() => {
@@ -390,7 +439,7 @@ export function HallCorridor({
           <header className="hall-intro relative z-20">
             <div aria-hidden className="hall-veil" />
             <div className="wrap relative">
-              <Link href={backHref} className="d1-btn-outline d1-btn-sm">
+              <Link href={backHref} className="d1-btn-outline d1-btn-sm" onClick={() => noteReturn(hallId)}>
                 <ArrowIcon className="size-[1em] -scale-x-100 rtl:scale-x-100" />
                 {t.back}
               </Link>

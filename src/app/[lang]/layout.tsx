@@ -3,7 +3,9 @@ import { Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter } from "next/fon
 
 import { AmbientSound } from "@/components/ambient/ambient-sound";
 import { ambientTexts } from "@/components/ambient/i18n";
+import { EntryVeil } from "@/components/hall-entry/entry-veil";
 import { JourneyProvider } from "@/components/journey/journey-provider";
+import { novaTexts } from "@/components/nova/i18n";
 import { directionOf, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import "../globals.css";
@@ -104,6 +106,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {dict.skipLink}
         </a>
         <JourneyProvider t={dict.journey}>{children}</JourneyProvider>
+        {/* Entering a hall from the rotunda: NOVA's line, and a short fade to black kept on screen while the page changes. */}
+        <EntryVeil nova={novaTexts[locale].threshold} rtl={directionOf(locale) === "rtl"} />
         <AmbientSound t={ambientTexts[locale]} />
       </body>
     </html>
