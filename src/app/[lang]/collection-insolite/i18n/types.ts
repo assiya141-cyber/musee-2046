@@ -16,6 +16,8 @@ export type ItemOrigin = "chance" | "madScientist" | "collective" | "team" | "le
 
 export type ItemTexts = {
   title: string;
+  /** Nom court, pour l'étiquette sous la pièce dans la lumière (« Ingenuity · 2021 »). */
+  short: string;
   /** L'essentiel : une phrase courte et simple (style FALC). */
   essential: string;
   /** Lieu, affiché à côté de l'année. */
@@ -41,16 +43,18 @@ export type InsoliteTexts = {
   intro: string;
   /** Phrase sur les souvenirs du futur qui s'effacent. */
   memory: string;
+  /** Les étiquettes Type et Origine de chaque cartel ; leur explication s'affiche dans une info-bulle. */
   legend: {
-    heading: string;
-    intro: string;
     kindLabel: string;
     originLabel: string;
     kinds: Record<ItemKind, string>;
+    /** Explication de chaque type (info-bulle). */
+    kindHints: Record<ItemKind, string>;
     origins: Record<ItemOrigin, { name: string; hint: string }>;
+    /** Étiquette ARCHIVE de DESIGN1 (pièces réelles, 2006–2026). */
+    archiveTag: string;
   };
   gallery: {
-    heading: string;
     yearLabel: string;
     placeLabel: string;
     surpriseLabel: string;
@@ -65,27 +69,24 @@ export type InsoliteTexts = {
     stop: string;
   };
   items: Record<ItemId, ItemTexts>;
-  /** Le cabinet des curiosités en 3D, en haut de la page. */
+  /** Les sept histoires racontées dans le cabinet, au fil du défilement. */
+  story: {
+    /** Titre de la section des histoires (h2). */
+    heading: string;
+    /** Nom de la capsule des sept boutons. */
+    chaptersLabel: string;
+    /** Annonce après le choix d'une histoire : {n}, {title}, {year}. */
+    progress: string;
+  };
+  /** Le cabinet des curiosités en 3D (la scène qui reste à l'écran pendant les histoires). */
   cabinet: {
-    /** Bouton du haut de page : descend vers les cartels. */
+    /** Bouton du haut de page : va à la première histoire. */
     explore: string;
     /** Petit indicateur en bas du haut de page. */
     scroll: string;
-    /** Titre de la zone sous la scène (boutons et petit cartel). */
-    heading: string;
-    /** Comment choisir un objet. */
-    hint: string;
-    /** Texte alternatif de toute la scène 3D. */
+    /** Texte alternatif de toute la scène 3D ; suivi de la description de la pièce dans la lumière. */
     sceneLabel: string;
-    /** Nom de la liste des sept boutons. */
-    listLabel: string;
-    /** Sur-titre du petit cartel : l'objet mis en avant. */
-    inLight: string;
-    /** Lien vers le cartel complet, plus bas dans la page. */
-    readCartel: string;
-    /** Annonce pour les lecteurs d'écran : {title}, {year}. */
-    announce: string;
-    /** Ce que montre chaque objet en 3D (texte alternatif). */
+    /** Ce que montre chaque objet en 3D (lu après `sceneLabel`, pour la pièce dans la lumière). */
     objects: Record<ItemId, string>;
   };
   sources: {

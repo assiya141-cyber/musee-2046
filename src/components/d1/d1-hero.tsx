@@ -1,12 +1,12 @@
 import Link from "next/link";
 
-import { hallHref, hallPieces } from "@/app/[lang]/salle/hall-data";
+import { hallPieces } from "@/app/[lang]/salle/hall-data";
 import { salleText } from "@/app/[lang]/salle/i18n";
 import { GlobeSlot } from "@/components/globe/globe-slot";
 import { ArrowIcon } from "@/components/icons";
 import { JourneyLink } from "@/components/journey/journey-link";
 import type { Locale } from "@/i18n/config";
-import { hallIds, type Dictionary, type HallId } from "@/i18n/types";
+import type { Dictionary, HallId } from "@/i18n/types";
 
 import { d1Text } from "./text";
 
@@ -18,8 +18,11 @@ const FLOATING: { hall: HallId; id: string }[] = [
 
 /**
  * DESIGN1 stage (DESIGN1.md §6.6, §6.15): the Earth as an illuminated object
- * on gallery black, the big statement at the bottom of the start side, a
- * glass summary capsule with the one blue button, and two glass memory
+ * on gallery black; on the start side the big statement and, right under it,
+ * the glass summary capsule with the one blue button, so the main action is
+ * on the first screen at any height (the only action of the
+ * first screen: the guided tour is in the header's tools and at the end of
+ * the page, the halls right below), and two glass memory
  * cards floating near the Earth (desktop only: the same pieces are in the
  * halls and in the accessible version).
  */
@@ -31,9 +34,9 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
   return (
     <section aria-labelledby="hero-title" className="d1-stage relative overflow-hidden">
-      <div className="mx-auto grid min-h-[inherit] max-w-[1200px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-16">
-        {/* The statement, at the foot of the start side. */}
-        <div className="lg:self-end lg:pb-24">
+      <div className="mx-auto grid min-h-[inherit] max-w-[1200px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-10">
+        {/* The statement and the one action, on the start side. */}
+        <div className="lg:self-center">
           <p className="d1-strong d1-steel">{hero.eyebrow.join(" · ")}</p>
           <h1 id="hero-title" className="d1-hero mt-4">
             {hero.title}{" "}
@@ -44,35 +47,33 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           <p className="d1-lead d1-steel mt-5 max-w-[30ch]">
             {hero.tagline[0]} {hero.tagline[1]}
           </p>
-          <p className="mt-8">
-            <Link href={`/${locale}/visite`} className="d1-btn-outline">
-              {hero.tourCta}
-              <kbd aria-hidden className="d1-kbd">
-                G
-              </kbd>
-            </Link>
-          </p>
-          {/* Quick access: each hall in one click (and one Tab). */}
-          <nav aria-label={t.quick.label} className="mt-6">
-            <p aria-hidden className="d1-strong d1-steel">
-              {t.quick.label}
-            </p>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {hallIds.map((id) => (
-                <li key={id}>
-                  <Link href={hallHref(locale, id)} className="d1-chip">
-                    {t.quick.halls[id]}
-                  </Link>
+          {/* The one action, right under the statement: on the first screen on any size. */}
+          <div className="relative z-10 mt-8 flex flex-col items-start gap-3">
+            <div className="d1-capsule d1-glass d1-glass-dark flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
+              <p dir="auto" className="d1-strong">
+                {t.summary}
+              </p>
+              {/* Travels to the 2046 hall (the journey); a plain link without JavaScript. */}
+              <JourneyLink href={`/${locale}/collections`} className="d1-btn">
+                {hero.primaryCta}
+                <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
+              </JourneyLink>
+            </div>
+            <ul className="d1-caption d1-steel flex flex-wrap gap-x-2 ps-6">
+              {t.trust.map((item, i) => (
+                <li key={item} className="flex gap-2">
+                  {i > 0 && <span aria-hidden>·</span>}
+                  {item}
                 </li>
               ))}
             </ul>
-          </nav>
+          </div>
         </div>
 
-        {/* The Earth, lit from one side, then the summary capsule. */}
-        <div className="flex flex-col items-center gap-8 lg:items-end lg:justify-between">
-          <div className="relative aspect-square w-[min(86vw,26rem)] lg:mt-6 lg:w-full lg:max-w-[34rem]">
-            <div aria-hidden className="d1-stage-light absolute -inset-[18%]" />
+        {/* The Earth, lit from one side. */}
+        <div className="flex flex-col items-center lg:items-end lg:justify-center">
+          <div className="relative aspect-square w-[min(86vw,26rem)] lg:w-full lg:max-w-[min(34rem,calc(100svh-12rem))]">
+            <div aria-hidden className="d1-stage-light pointer-events-none absolute -inset-[18%]" />
             <GlobeSlot id="home" label={hero.sceneLabel} />
 
             <ul aria-label={t.floatingLabel} className="hidden lg:block">
@@ -90,27 +91,6 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             </ul>
           </div>
 
-          {/* On a phone the button comes before the Earth: the main action stays on the first screen. */}
-          <div className="order-first flex w-full flex-col items-center gap-3 lg:order-none lg:w-auto lg:items-end">
-            <div className="d1-capsule d1-glass d1-glass-dark flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
-              <p dir="auto" className="d1-strong">
-                {t.summary}
-              </p>
-              {/* Travels to the 2046 hall (the journey); a plain link without JavaScript. */}
-              <JourneyLink href={`/${locale}/collections`} className="d1-btn">
-                {hero.primaryCta}
-                <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
-              </JourneyLink>
-            </div>
-            <ul className="d1-caption d1-steel flex flex-wrap justify-center gap-x-2 lg:justify-end">
-              {t.trust.map((item, i) => (
-                <li key={item} className="flex gap-2">
-                  {i > 0 && <span aria-hidden>·</span>}
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
     </section>

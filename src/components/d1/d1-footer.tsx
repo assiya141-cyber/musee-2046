@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { salleText } from "@/app/[lang]/salle/i18n";
-import { TempleIcon } from "@/components/icons";
+import { MuseumLogo } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 
 import { d1Text } from "./text";
@@ -19,90 +19,91 @@ export function D1Footer({ locale }: { locale: Locale }) {
 
   return (
     <footer aria-label={t.label} className="d1-footer">
-      <div className="mx-auto max-w-[1200px] px-5 pb-10 pt-16">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href={home} className="d1-navlink flex items-center gap-2 !text-[1.0625rem] !text-[var(--d1-porcelain)]" lang="en">
-            <TempleIcon aria-hidden className="h-5 w-auto" />
-            <span className="d1-label">Museum 2046</span>
-          </Link>
-          <p className="d1-strong d1-steel">{t.tagline}</p>
+      <div className="mx-auto max-w-[1200px] px-5 pb-8 pt-20 md:pt-28">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
+          {/* The museum: its mark, its promise, the years it covers, what it is. */}
+          <div className="lg:col-span-4 lg:pe-6">
+            <Link href={home} className="inline-flex items-center gap-3.5 rounded-[10px] text-[var(--d1-porcelain)]" lang="en">
+              <MuseumLogo className="h-10 w-auto" />
+              <span className="d1-label !text-[1.3125rem]">Museum 2046</span>
+            </Link>
+            <p className="d1-body mt-4 max-w-[32ch]">{t.tagline}</p>
+            <p aria-hidden className="d1-footer-years d1-latin mt-8">
+              <span dir="ltr" className="inline-block">
+                <span className="d1-steel">2006</span> <span className="d1-steel">→</span> <span className="d1-future">2046</span>
+              </span>
+            </p>
+            <section id="about" aria-labelledby="f-about" className="mt-10 scroll-mt-16">
+              <h2 id="f-about" className="d1-strong">
+                {t.about.heading}
+              </h2>
+              <p className="d1-body d1-steel mt-3 max-w-[46ch]">{t.about.text}</p>
+            </section>
+          </div>
+
+          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-3 lg:gap-8">
+            <section id="credits" aria-labelledby="f-credits" className="d1-footer-col scroll-mt-16">
+              <h2 id="f-credits" className="d1-strong">
+                {t.sources.heading}
+              </h2>
+              <dl className="d1-body d1-steel mt-4 grid gap-4">
+                <div>
+                  <dt>
+                    <span className="d1-badge" data-kind="archive">
+                      {tags.archive}
+                    </span>
+                  </dt>
+                  <dd className="mt-1.5">{t.sources.archive}</dd>
+                </div>
+                <div>
+                  <dt>
+                    <span className="d1-badge" data-kind="futur">
+                      {tags.futur}
+                    </span>
+                  </dt>
+                  <dd className="mt-1.5">{t.sources.futur}</dd>
+                </div>
+              </dl>
+              <p className="mt-4">
+                <Link href={`${home}/simple`} className="d1-link d1-body">
+                  {t.sources.all}
+                </Link>
+              </p>
+              <ul className="d1-strong d1-steel mt-5 grid gap-2 !font-normal">
+                {t.sources.credits.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </section>
+
+            <section aria-labelledby="f-access" className="d1-footer-col">
+              <h2 id="f-access" className="d1-strong">
+                {t.access.heading}
+              </h2>
+              <p className="d1-body d1-steel mt-4">{t.access.text}</p>
+              <p className="mt-4">
+                <Link href={`${home}/simple`} className="d1-link d1-body">
+                  {t.access.simple}
+                </Link>
+              </p>
+            </section>
+
+            <section aria-labelledby="f-privacy" className="d1-footer-col sm:col-span-2 lg:col-span-1">
+              <h2 id="f-privacy" className="d1-strong">
+                {t.privacy.heading}
+              </h2>
+              <p className="d1-body d1-steel mt-4">{t.privacy.text}</p>
+            </section>
+          </div>
         </div>
 
-        <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-          <section id="about" aria-labelledby="f-about" className="scroll-mt-16">
-            <h2 id="f-about" className="d1-label">
-              {t.about.heading}
-            </h2>
-            <p className="d1-body d1-steel mt-3">{t.about.text}</p>
-          </section>
-
-          <section id="credits" aria-labelledby="f-credits" className="scroll-mt-16">
-            <h2 id="f-credits" className="d1-label">
-              {t.sources.heading}
-            </h2>
-            <dl className="d1-body d1-steel mt-3 grid gap-3">
-              <div>
-                <dt className="inline">
-                  <span className="d1-badge" data-kind="archive">
-                    {tags.archive}
-                  </span>
-                </dt>{" "}
-                <dd className="inline">{t.sources.archive}</dd>
-              </div>
-              <div>
-                <dt className="inline">
-                  <span className="d1-badge" data-kind="futur">
-                    {tags.futur}
-                  </span>
-                </dt>{" "}
-                <dd className="inline">{t.sources.futur}</dd>
-              </div>
-            </dl>
-            <p className="mt-3">
-              <Link href={`${home}/simple`} className="d1-link d1-body">
-                {t.sources.all}
-              </Link>
-            </p>
-            <ul className="d1-body d1-steel mt-4 grid gap-1.5">
-              {t.sources.credits.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section aria-labelledby="f-access">
-            <h2 id="f-access" className="d1-label">
-              {t.access.heading}
-            </h2>
-            <p className="d1-body d1-steel mt-3">{t.access.text}</p>
-            <p className="mt-3">
-              <Link href={`${home}/simple`} className="d1-link d1-body">
-                {t.access.simple}
-              </Link>
-            </p>
-          </section>
-
-          <section aria-labelledby="f-privacy">
-            <h2 id="f-privacy" className="d1-label">
-              {t.privacy.heading}
-            </h2>
-            <p className="d1-body d1-steel mt-3">{t.privacy.text}</p>
-          </section>
-        </div>
-
-        <div className="d1-footer-bottom mt-12 flex flex-wrap items-center justify-between gap-4 pt-6">
+        <div className="d1-footer-bottom mt-16 flex flex-wrap items-center justify-between gap-4 pt-6">
           <p className="d1-caption d1-steel">{t.legal}</p>
           <nav aria-label={t.languages}>
-            <ul className="flex items-center gap-4">
+            <ul className="d1-lang-capsule">
               {locales.map((l) => (
                 <li key={l}>
-                  <Link
-                    href={`/${l}`}
-                    hrefLang={l}
-                    lang={l}
-                    aria-current={l === locale ? "true" : undefined}
-                    className="d1-navlink aria-[current]:font-semibold"
-                  >
+                  <Link href={`/${l}`} hrefLang={l} lang={l} aria-current={l === locale ? "true" : undefined}>
                     {localeLabels[l].native}
                   </Link>
                 </li>

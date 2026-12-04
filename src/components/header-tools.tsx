@@ -307,7 +307,7 @@ export function HeaderTools({
 }: {
   locale: Locale;
   t: Tools;
-  /** The fifteen memories by hall, for the counter's panel (see memoryIndex). */
+  /** The eighteen memories by hall, for the counter's panel (see memoryIndex). */
   memories?: MemoryHall[];
   /** The two panels' texts (see toolsText). */
   text?: ToolsText;

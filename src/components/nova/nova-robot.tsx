@@ -143,7 +143,13 @@ export function NovaRobot({
         c.talk = [now + 1000, now + 2300];
         if (full) c.face = [now + 500, now + 5200];
         setShown(true);
-        if (full) {
+        // Her welcome opens by itself only where it has room above the displays
+        // (wide, landscape, tall enough); elsewhere she just arrives, and greeting her opens it.
+        // With enlarged text (A+), the card grows: it needs a taller screen in proportion.
+        const textScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+        const room =
+          window.matchMedia("(min-width: 48rem) and (orientation: landscape)").matches && window.innerHeight >= 820 * Math.max(1, textScale);
+        if (full && room) {
           rememberWelcome();
           bubbleTimer = window.setTimeout(() => {
             setBubble(true);
@@ -168,14 +174,29 @@ export function NovaRobot({
     };
   }, [say]);
 
-  // Escape closes her message.
+  // Escape closes her message; so does the visitor's first gesture in the hall
+  // (a press outside NOVA, the wheel, an arrow key), so it never stays over the halls.
   useEffect(() => {
     if (!bubble) return;
+    const close = () => setBubble(false);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setBubble(false);
+      if (e.key === "Escape" || e.key.startsWith("Arrow")) close();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!host.current?.contains(e.target as Node | null)) close();
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    // From the next turn: the gesture that opened the message must not close it.
+    const later = window.setTimeout(() => {
+      document.addEventListener("pointerdown", onPointer, true);
+      window.addEventListener("wheel", close, { passive: true });
+    }, 0);
+    return () => {
+      window.clearTimeout(later);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("wheel", close);
+    };
   }, [bubble]);
 
   // Where she is on screen (to aim her look).
@@ -293,14 +314,16 @@ export function NovaRobot({
                 </span>
               ))}
             </p>
-            <p className="type-small mt-3 text-gold-light">{welcome.question}</p>
+            <div className="nova-bubble-foot">
+              <p className="type-small text-gold-light">{welcome.question}</p>
+              {sound !== "none" && sound !== "unavailable" && (
+                <button type="button" className="nova-sound" onClick={toggleSound}>
+                  <SoundIcon off={sound !== "on"} />
+                  {sound === "blocked" ? voice.enable : sound === "muted" ? voice.unmute : voice.mute}
+                </button>
+              )}
+            </div>
             {sound === "unavailable" && <p className="type-small mt-3 text-muted">{voice.unavailable}</p>}
-            {sound !== "none" && sound !== "unavailable" && (
-              <button type="button" className="nova-sound" onClick={toggleSound}>
-                <SoundIcon off={sound !== "on"} />
-                {sound === "blocked" ? voice.enable : sound === "muted" ? voice.unmute : voice.mute}
-              </button>
-            )}
           </section>
         )}
       </div>

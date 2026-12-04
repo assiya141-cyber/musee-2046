@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, type RefObject } from "react";
 import * as THREE from "three";
 
+import { CORRIDOR_READY } from "@/components/hall-entry/entry-store";
 import type { PieceHall } from "@/content/pieces";
 
 import { quadMatrix } from "../museum/room-frame";
@@ -16,6 +17,7 @@ import { easeScan, prefersReducedMotion, SCAN_MS } from "./ease";
 import { FloatingFloor, SLAB_Y } from "./floating-floor";
 import { HeroPiece } from "./hero-objects";
 import { drawPieceArt, drawPlate, fontsOf } from "./piece-art";
+import { cachedPiecePhoto, loadPiecePhoto } from "./piece-photos";
 
 /**
  * The hall's corridor in 3D (reference/DESIGN.md §4.3, §6, §7.1).
@@ -48,7 +50,23 @@ export type Bridge = {
   /** The archive piece under the lens (the page announces it). */
   overId: string | null;
   onLensOver: (id: string | null) => void;
+  /**
+   * Stepping in from the rotunda's doorway: 0 when done, -1 while waiting at
+   * the door (behind the doorway's light), -2 to step in from the next frame
+   * drawn, or when the step started.
+   */
+  arrive: number;
+  /** Called once the step in is done. */
+  onArrived: () => void;
 };
+
+/** The step in from the door: how far back it starts (m), and how long it lasts. */
+const ARRIVE_BACK = 2.2;
+export const ARRIVE_MS = 1800;
+const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+/** Tells the entry (hall-entry/) that the corridor is on screen, once. */
+let announced: Bridge | null = null;
 
 export function makeBridge(): Bridge {
   return {
@@ -61,6 +79,8 @@ export function makeBridge(): Bridge {
     scans: new Map(),
     overId: null,
     onLensOver: () => {},
+    arrive: 0,
+    onArrived: () => {},
   };
 }
 
@@ -153,7 +173,7 @@ function canvasTexture(w: number, h: number) {
 function whenFontsReady(draw: () => void) {
   draw();
   const css = getComputedStyle(document.documentElement);
-  const families = ["--font-cormorant", "--font-amiri", "--font-naskh"].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
+  const families = ["--font-inter", "--font-plex-arabic"].map((v) => css.getPropertyValue(v).trim()).filter(Boolean);
   void Promise.all(families.map((f) => document.fonts.load(`600 48px ${f}`).catch(() => null)))
     .then(() => document.fonts.ready)
     .then(draw);
@@ -167,18 +187,21 @@ function makeVitrineMaterials(piece: HallPiece, tag: string, rtl: boolean, inval
   const art = canvasTexture(1024, 768);
   const future = piece.future2046 ? canvasTexture(1024, 768) : null;
   const plate = canvasTexture(1024, 200);
-  whenFontsReady(() => {
+  const paint = () => {
     const fonts = fontsOf(rtl);
-    drawPieceArt(art.ctx, piece, { tag, rtl, fonts });
+    drawPieceArt(art.ctx, piece, { tag, rtl, fonts, photo: cachedPiecePhoto(piece.id) });
     art.texture.needsUpdate = true;
     if (future) {
-      drawPieceArt(future.ctx, piece, { tag, rtl, fonts, in2046: true });
+      drawPieceArt(future.ctx, piece, { tag, rtl, fonts, in2046: true, photo: cachedPiecePhoto(piece.id, true) });
       future.texture.needsUpdate = true;
     }
     drawPlate(plate.ctx, piece, fonts, rtl);
     plate.texture.needsUpdate = true;
     invalidate();
-  });
+  };
+  whenFontsReady(paint);
+  // The pictures (piece-photos.ts) replace the drawing once loaded.
+  void Promise.all([loadPiecePhoto(piece.id), future ? loadPiecePhoto(piece.id, true) : null]).then(paint);
   const picture = new THREE.ShaderMaterial({
     ...pictureShader,
     uniforms: {
@@ -218,36 +241,44 @@ function useVitrineMaterials(stations: Station[], tags: { archive: string; futur
   return all;
 }
 
+/** DESIGN1 §2.4: bronze is the light on the pieces and their metal frames. */
+let bronzeFrame: THREE.MeshStandardMaterial | null = null;
+function frameMaterial() {
+  bronzeFrame ??= new THREE.MeshStandardMaterial({ color: "#c99a5b", metalness: 0.85, roughness: 0.38, envMapIntensity: 0.6 });
+  return bronzeFrame;
+}
+
 function Vitrine({ st, mats }: { st: Station; mats: VitrineMats }) {
   const { HALF, PICTURE_W: W, PICTURE_H: H, PICTURE_Y: Y } = CORRIDOR;
   const m = materials();
   // Local frame: x along the wall (to the right when facing it), y up, z out of the wall.
   const rotation: [number, number, number] = [0, st.side === -1 ? Math.PI / 2 : -Math.PI / 2, 0];
   const position: [number, number, number] = [st.side * HALF, 0, st.z];
-  const F = 0.09;
+  const F = 0.035;
+  const frame = frameMaterial();
   return (
     <group position={position} rotation={rotation}>
       {/* Backing: the faded picture shows this dark glass through it. */}
       <mesh position={[0, Y, 0.06]} material={m.signGlass}>
-        <planeGeometry args={[W + 0.1, H + 0.1]} />
+        <planeGeometry args={[W + F * 2, H + F * 2]} />
       </mesh>
       <mesh position={[0, Y, 0.075]} material={mats.picture}>
         <planeGeometry args={[W, H]} />
       </mesh>
-      {/* The gold frame. */}
-      <mesh position={[0, Y + H / 2 + F / 2, 0.1]} material={m.champagne}>
-        <boxGeometry args={[W + F * 2, F, 0.08]} />
+      {/* A slim bronze frame: the picture melts into the black inside it. */}
+      <mesh position={[0, Y + H / 2 + F / 2, 0.1]} material={frame}>
+        <boxGeometry args={[W + F * 2, F, 0.05]} />
       </mesh>
-      <mesh position={[0, Y - H / 2 - F / 2, 0.1]} material={m.champagne}>
-        <boxGeometry args={[W + F * 2, F, 0.08]} />
+      <mesh position={[0, Y - H / 2 - F / 2, 0.1]} material={frame}>
+        <boxGeometry args={[W + F * 2, F, 0.05]} />
       </mesh>
-      <mesh position={[-W / 2 - F / 2, Y, 0.1]} material={m.champagne}>
-        <boxGeometry args={[F, H, 0.08]} />
+      <mesh position={[-W / 2 - F / 2, Y, 0.1]} material={frame}>
+        <boxGeometry args={[F, H, 0.05]} />
       </mesh>
-      <mesh position={[W / 2 + F / 2, Y, 0.1]} material={m.champagne}>
-        <boxGeometry args={[F, H, 0.08]} />
+      <mesh position={[W / 2 + F / 2, Y, 0.1]} material={frame}>
+        <boxGeometry args={[F, H, 0.05]} />
       </mesh>
-      {/* A light line above, and the brass plate below. */}
+      {/* A light line above, and the label plate below. */}
       <mesh position={[0, Y + H / 2 + 0.2, 0.12]} material={m.warmLight}>
         <boxGeometry args={[W * 0.7, 0.02, 0.02]} />
       </mesh>
@@ -298,8 +329,8 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
       ceiling: new THREE.MeshStandardMaterial({ color: "#0a0a0a", metalness: 0.3, roughness: 0.6 }),
       past: textPlane(
         [
-          { text: "2006 — 2026", size: 120, font: latin.year, color: "#d4a35a" },
-          { text: rtl ? labels.past : labels.past.toUpperCase(), size: 54, font: fonts.text, color: "#f4ede1", spacing: rtl ? 0 : 10 },
+          { text: "2006 — 2026", size: 120, font: latin.year, color: "#f5f5f7" },
+          { text: rtl ? labels.past : labels.past.toUpperCase(), size: 54, font: fonts.text, color: "#86868b", spacing: rtl ? 0 : 10 },
         ],
         1024,
         320,
@@ -307,15 +338,15 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
       ),
       future: textPlane(
         [
-          { text: "2027 — 2046", size: 120, font: latin.year, color: "#e9c98f" },
-          { text: rtl ? labels.future : labels.future.toUpperCase(), size: 54, font: fonts.text, color: "#f4ede1", spacing: rtl ? 0 : 10 },
+          { text: "2027 — 2046", size: 120, font: latin.year, color: "#ff791b" },
+          { text: rtl ? labels.future : labels.future.toUpperCase(), size: 54, font: fonts.text, color: "#86868b", spacing: rtl ? 0 : 10 },
         ],
         1024,
         320,
         rtl,
       ),
-      today: textPlane([{ text: `${labels.today} · 2026`, size: 64, font: fonts.text, color: "#e9c98f", spacing: rtl ? 0 : 6 }], 1024, 128, rtl),
-      end: textPlane([{ text: "2046", size: 300, font: latin.year, color: "#e9c98f" }], 1024, 400, false),
+      today: textPlane([{ text: `${labels.today} · 2026`, size: 64, font: fonts.text, color: "#f5f5f7", spacing: rtl ? 0 : 6 }], 1024, 128, rtl),
+      end: textPlane([{ text: "2046", size: 300, font: latin.year, color: "#ff791b" }], 1024, 400, false),
     };
   }, [labels, rtl]);
 
@@ -472,6 +503,11 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
   useFrame((state, dt) => {
     const { gl, scene, camera, size } = state;
     const bridge = bridgeRef.current;
+    // This frame is the corridor's first on screen: the black of the entry may lift.
+    if (announced !== bridge) {
+      announced = bridge;
+      window.dispatchEvent(new Event(CORRIDOR_READY));
+    }
     const reduced = prefersReducedMotion();
     const now = performance.now();
     setGlobals({ time: reduced ? 0 : state.clock.elapsedTime, noise: reduced ? 0 : 1 });
@@ -489,9 +525,20 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
       cam.updateProjectionMatrix();
     }
     cam.rotation.order = "YXZ";
-    cam.position.set(0, CORRIDOR.EYE, view.z);
-    // Slightly down: the living floor is part of the view.
-    cam.rotation.set(-0.06, view.yaw, 0);
+    // Coming in from the rotunda: a step back at the door, then into the hall.
+    let back = 0;
+    if (bridge.arrive === -2) bridge.arrive = now;
+    if (bridge.arrive !== 0) {
+      const k = bridge.arrive < 0 ? 0 : Math.min(1, (now - bridge.arrive) / ARRIVE_MS);
+      back = reduced ? 0 : (1 - easeInOut(k)) * ARRIVE_BACK;
+      if (k >= 1) {
+        bridge.arrive = 0;
+        bridge.onArrived();
+      }
+    }
+    cam.position.set(0, CORRIDOR.EYE, view.z + back);
+    // Slightly down: the living floor is part of the view (level at the door).
+    cam.rotation.set(-0.06 + (back / ARRIVE_BACK) * 0.05, view.yaw, 0);
     cam.updateMatrixWorld();
 
     // The memories: faded, scanning, or restored.

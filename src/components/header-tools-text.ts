@@ -27,7 +27,7 @@ export type ToolsText = {
 const fr = {
   memories: {
     heading: "Vos souvenirs du futur",
-    intro: "En revenant de 2046, vous avez perdu quinze souvenirs. Ouvrez une pièce « Souvenir du futur » dans une salle, ou suivez la visite guidée : le souvenir revient.",
+    intro: "En revenant de 2046, vous avez perdu dix-huit souvenirs. Ouvrez une pièce « Souvenir du futur » dans une salle, ou suivez la visite guidée : le souvenir revient.",
     count: "{n} sur {total}",
     lost: "Souvenir effacé",
     go: "Aller à la salle",
@@ -46,7 +46,7 @@ const fr = {
 const ar = {
   memories: {
     heading: "ذكرياتك من المستقبل",
-    intro: "عند عودتك من 2046 فقدتَ خمس عشرة ذكرى. افتح قطعة «ذكرى من المستقبل» في إحدى القاعات، أو اتبع الزيارة بدليل: فتعود الذكرى.",
+    intro: "عند عودتك من 2046 فقدتَ ثماني عشرة ذكرى. افتح قطعة «ذكرى من المستقبل» في إحدى القاعات، أو اتبع الزيارة بدليل: فتعود الذكرى.",
     count: "{n} من {total}",
     lost: "ذكرى ممحوّة",
     go: "اذهب إلى القاعة",
@@ -65,7 +65,7 @@ const ar = {
 const en = {
   memories: {
     heading: "Your memories of the future",
-    intro: "Coming back from 2046, you lost fifteen memories. Open a “Memory of the future” piece in a hall, or follow the guided tour: the memory comes back.",
+    intro: "Coming back from 2046, you lost eighteen memories. Open a “Memory of the future” piece in a hall, or follow the guided tour: the memory comes back.",
     count: "{n} of {total}",
     lost: "Faded memory",
     go: "Go to the hall",

@@ -7,7 +7,7 @@ import type { HallId } from "@/i18n/types";
 export type MemoryHall = { hall: HallId; name: string; pieces: { id: string; title: string }[] };
 
 /**
- * The fifteen memories of the future, hall by hall, in one language
+ * The eighteen memories of the future, hall by hall, in one language
  * (server side: only ids and titles go to the browser, not the stories).
  */
 export function memoryIndex(locale: Locale): MemoryHall[] {

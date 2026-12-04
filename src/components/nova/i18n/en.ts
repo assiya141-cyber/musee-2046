@@ -6,11 +6,22 @@ export const en = {
     title: "Welcome to Museum 2046!",
     lines: [
       "I am NOVA, your guide.",
-      "I will accompany you on a journey through the great discoveries and innovations from 2006 to 2046.",
+      "Behind each display is a hall: on the left, the real achievements of 2006 to 2026; on the right, the memories you brought back from 2046.",
     ],
-    question: "Get ready to explore the future!",
+    question: "Choose a hall, and save your memories before they fade!",
     label: "NOVA’s welcome message",
     close: "Close NOVA’s message",
+  },
+  threshold: {
+    name: "NOVA",
+    halls: {
+      ai: "Here, machines learned to see and to understand. Your memories of 2046 are still here, half faded.",
+      space: "Here, humanity looked further than ever. Follow the years up to the stars of 2046.",
+      medicine: "Here, twenty years of discoveries saved lives. Some of your visions of 2046 are still hidden here.",
+      environment: "Here, facing the climate crisis, women and men found solutions. See where they lead.",
+      "future-inventions": "Here, passionate groups invented with almost nothing. See what their ideas became.",
+      humanity: "Here, the finest achievements are human gestures. Save the last memories before they fade.",
+    },
   },
   voice: {
     lang: "en-GB",

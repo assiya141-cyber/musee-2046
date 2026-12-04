@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 
 import type { Locale } from "@/i18n/config";
 
@@ -45,6 +45,7 @@ export function CartelStory({
   surprise,
   note,
   labels,
+  after,
 }: {
   id: string;
   locale: Locale;
@@ -62,6 +63,8 @@ export function CartelStory({
     surprise: string;
     note: string;
   };
+  /** Sur la même ligne que les boutons (ex. le lien vers les sources). */
+  after?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   // Faux sur le serveur : le bouton « Écouter » n'apparaît que si le navigateur sait lire.
@@ -104,18 +107,18 @@ export function CartelStory({
   return (
     <>
       {/* L'essentiel, toujours visible. */}
-      <div className="mt-5 rounded-[20px] border border-graphite bg-charcoal-stage px-4 py-4">
+      <div className="mt-4 border-s border-graphite ps-4">
         <p className="type-eyebrow text-porcelain">{labels.essential}</p>
-        <p className="type-body mt-3 max-w-[65ch] text-porcelain">{essential}</p>
+        <p className="type-body mt-1.5 max-w-[65ch] text-porcelain">{essential}</p>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={storyId}
           onClick={() => setOpen((v) => !v)}
-          className="type-ui rounded-full border border-graphite px-4 py-2 text-porcelain transition-colors hover:border-porcelain aria-expanded:border-porcelain aria-expanded:text-porcelain"
+          className="type-ui rounded-full border border-graphite px-4 py-1.5 text-porcelain transition-colors hover:border-porcelain aria-expanded:border-porcelain aria-expanded:text-porcelain"
         >
           {open ? labels.readLess : labels.readMore}
           <span className="sr-only"> : {title}</span>
@@ -124,12 +127,13 @@ export function CartelStory({
           <button
             type="button"
             onClick={listen}
-            className="type-ui rounded-full border border-graphite px-4 py-2 text-porcelain transition-colors hover:border-porcelain"
+            className="type-ui rounded-full border border-graphite px-4 py-1.5 text-porcelain transition-colors hover:border-porcelain"
           >
             {speaking ? labels.stop : labels.listen}
             <span className="sr-only"> : {title}</span>
           </button>
         )}
+        {after}
       </div>
 
       {/* L'histoire complète : dans la page, cachée tant qu'elle est repliée. */}

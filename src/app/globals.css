@@ -2569,6 +2569,443 @@ body:has(.tour-controls) .piece-card {
   background: var(--porcelain) !important;
 }
 
+/* The rotunda's corner controls and displays (DESIGN1 §6.4, §9): a Graphite
+   outline that fills with Porcelain on hover, the Sky Link focus ring. Bronze
+   is light on the pieces, never a button. */
+.hall-corner {
+  border-color: var(--graphite) !important;
+  background: rgb(0 0 0 / 0.6) !important;
+  color: var(--porcelain) !important;
+  letter-spacing: -0.01em !important;
+}
+.hall-corner:hover {
+  border-color: var(--porcelain) !important;
+  background: var(--porcelain) !important;
+  color: #000 !important;
+}
+.hall-corner:focus-visible,
+.hall-display:focus-visible {
+  outline: 2px solid var(--sky-link) !important;
+  outline-offset: 3px;
+}
+.hall-display::after {
+  box-shadow: inset 0 0 calc(var(--w, 100px) * 0.06) rgb(245 245 247 / 0.28) !important;
+}
+.hall-look-hint {
+  background: rgb(17 17 17 / 0.72) !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* ── Rotunda, "galerie noire" (docs/superpowers/specs/2026-12-04-rotonde-galerie-noire-design.md) ──
+   The halls' names stand upright over their displays' signs, on the DESIGN1
+   glass capsule (§5, §6.11), always level and readable whatever the view.
+   MuseumRoom moves them with the view; they let the pointer through to the
+   display's link underneath, which keeps the name for screen readers. */
+.hall-display-sign {
+  opacity: 0;
+}
+
+/* Each hall's name is a plaque fixed on the wall above its arch, in the
+   DESIGN1 voice: a small dark glass plate (veil .72, §5.2) with a thin
+   luminous rim and a soft glow, Inter 600 (IBM Plex Sans Arabic in Arabic),
+   the hall's number "01"… in Steel above. MuseumRoom leans it with the
+   wall's line so it seems pinned to it. The name for screen readers is the
+   display's link under it. */
+.hall-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  max-width: 11rem;
+  padding: 0.3rem 0.65rem 0.35rem;
+  border-radius: 12px;
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(245 245 247 / 0.16),
+    0 0 16px rgb(245 245 247 / 0.06);
+  color: var(--porcelain);
+  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.8125rem, 0.1vw + 0.75rem, 0.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  pointer-events: none;
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  transition:
+    background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    box-shadow 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  &[data-placed] {
+    visibility: visible;
+  }
+  &:lang(ar) {
+    font-family: var(--font-plex-arabic), var(--font-sans), sans-serif;
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+}
+
+/* The hall's number, small and calm, above its name. */
+.hall-label-number {
+  color: var(--steel);
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  &:lang(ar) {
+    letter-spacing: 0;
+  }
+}
+
+/* One or two lines (the plaque's width is set by MuseumRoom), words never cut. */
+.hall-label-name {
+  display: block;
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+/* The arrow appears beside the number only when the plaque lights up (the plaque keeps its size). */
+.hall-label-arrow {
+  position: absolute;
+  top: 0.4rem;
+  inset-inline-end: 0.55rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0;
+  translate: -0.2rem 0;
+  transition:
+    opacity 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Pointing at or focusing a display (the real link under the plaque): the plaque lights up and its arrow appears. */
+li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
+  background: rgb(29 29 31 / 0.9);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(245 245 247 / 0.5),
+    0 0 28px rgb(245 245 247 / 0.16);
+  & .hall-label-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.museum-flying .hall-label {
+  opacity: 0 !important;
+  transition: opacity 0.3s;
+}
+
+/* NOVA's welcome: a compact DESIGN1 glass card under the header, at the
+   inline end, above the displays' band, so it never hides a hall (it used to
+   stand beside her, over the last two displays). No tail. It opens by itself
+   only where it has room (nova-robot.tsx) and closes at the first gesture. */
+.nova-bubble {
+  position: fixed;
+  top: calc(var(--header-h) + 1rem);
+  bottom: auto;
+  inset-inline-start: auto;
+  inset-inline-end: clamp(1rem, 2vw, 2rem);
+  /* Wide and short: the welcome reads in a few long lines and stays above the displays. */
+  width: min(42rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem 1.1rem;
+  border: 0;
+  border-radius: 28px;
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  &::after,
+  &:dir(rtl)::after {
+    display: none;
+  }
+  & .type-tagline {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.24;
+    letter-spacing: -0.022em;
+    color: var(--porcelain);
+  }
+  & .type-small {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--porcelain);
+  }
+  &:lang(ar) .type-tagline,
+  &:lang(ar) .type-small {
+    letter-spacing: 0;
+    line-height: 1.65;
+  }
+}
+
+.nova-bubble-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+  & .type-small {
+    margin-top: 0;
+    color: var(--steel);
+  }
+}
+
+.nova-bubble-close {
+  color: var(--steel);
+  &:hover {
+    color: var(--porcelain);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+  }
+}
+
+.nova-sound {
+  margin-top: 0;
+  border-color: rgb(245 245 247 / 0.6);
+  color: var(--porcelain);
+  font-size: 0.875rem;
+  &:hover {
+    border-color: var(--porcelain);
+    background: var(--porcelain);
+    color: #000;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+  }
+}
+
+.nova-hit:focus-visible {
+  outline: 2px solid var(--sky-link);
+}
+
+/* The bottom of the rotunda: the timeline already shows the year, so none is
+   written on the floor; the corner links and the hint are DESIGN1 capsules
+   (§6.4, §6.11); on phones the corner links are round icon buttons (their
+   names stay for screen readers) and the ambient-sound button moves up under
+   the header, leaving the bottom to the timeline. */
+.hall-stage .floor-year {
+  display: none;
+}
+
+.hall-corner {
+  min-height: 2.75rem;
+  border-color: rgb(245 245 247 / 0.6);
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  color: var(--porcelain);
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  transition:
+    background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    border-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  &:hover {
+    border-color: var(--porcelain);
+    background: var(--porcelain);
+    color: #000;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+    outline-offset: 2px;
+  }
+}
+
+.hall-look-hint {
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: 0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  letter-spacing: -0.01em;
+}
+
+@media (width < 48rem) {
+  .hall-corners .hall-corner {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+    padding: 0;
+    justify-content: center;
+  }
+  .hall-corners .hall-corner-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  body:has(.hall-stage) .ambient {
+    top: calc(var(--header-h) + 0.75rem);
+    bottom: auto;
+  }
+  body:has(.hall-stage) .ambient .ambient-panel {
+    top: 0;
+    bottom: auto;
+  }
+}
+
+/* Phones and upright screens: the six halls as a strip above the corner buttons (MuseumRoom),
+   glass capsules with the homepage's emblem, number and name; it scrolls
+   sideways. The pinned displays' links and names give way to it, so the
+   keyboard and screen readers meet each hall once. Wider screens: no strip. */
+.hall-strip {
+  display: none;
+}
+
+/* Phones, and any upright screen (a tablet held upright also shows only two displays). */
+@media (width < 48rem), (orientation: portrait) {
+  .hall-stage:has(.hall-strip) :is(.hall-display, .hall-label) {
+    display: none;
+  }
+  .hall-stage:has(.hall-strip) .hall-look-hint {
+    display: none;
+  }
+  .hall-stage:has(.hall-strip) .hall-look-timeline {
+    bottom: calc(24px + 76px + 1.75rem + 2.75rem + 0.75rem + 4rem + 0.75rem);
+  }
+  .hall-strip {
+    position: absolute;
+    z-index: 20;
+    inset-inline: 0;
+    bottom: calc(24px + 76px + 1.75rem + 2.75rem + 0.75rem);
+    display: flex;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.25rem 1rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1rem;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    & > li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
+}
+
+.hall-strip-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  max-width: 15rem;
+  padding: 0.4rem 1rem 0.4rem 0.5rem;
+  border-radius: 36px;
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  &:hover {
+    background: var(--porcelain);
+    color: #000;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+    outline-offset: 2px;
+  }
+}
+
+.hall-strip-emblem {
+  width: 3rem;
+  height: 2.25rem;
+  flex: none;
+}
+
+.hall-strip-number {
+  flex: none;
+  color: var(--steel);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hall-strip-link:hover .hall-strip-number {
+  color: #333336;
+}
+
+.hall-strip-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  &:lang(ar) {
+    letter-spacing: 0;
+    line-height: 1.45;
+  }
+}
+
+/* The guided tour's first stop (the rotunda): its panel rises into the dome,
+   above the displays' band, so it no longer sits over the halls' names; a
+   darker veil keeps its text at 4.5:1 over the lit scene (DESIGN1 §5.2). */
+.tour-panel {
+  top: calc(var(--header-h) + 1rem);
+  background: rgb(17 17 17 / 0.8);
+  @media (width < 48rem) {
+    top: calc(var(--header-h) + 0.75rem);
+    padding-block: 1.1rem;
+  }
+}
+
+/* Phones, at the tour's rotunda stop: the panel fills the top of the dome,
+   where the ambient-sound button sits on this page; the tour has its own
+   reading aloud, so the button steps aside until the next stop. */
+@media (width < 48rem) {
+  body:has(.tour-panel) .ambient {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .hall-label {
+    background: #1d1d1f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .hall-label {
+    background: #1d1d1f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--steel);
+  }
+}
+
 /* prefers-reduced-motion (DESIGN1 §7): everything that still moves after the
    rules above is cut to an instant change; scrolling jumps. The 3D scenes
    read the same preference themselves (no camera flight, no turning). */
@@ -2580,5 +3017,183 @@ body:has(.tour-controls) .piece-card {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* /collections has no year slider (the sky drifts by itself): what stood
+   above it comes down to the foot of the screen, so no empty band is left.
+   The rotunda of the guided tour keeps the rules above. */
+.collections-hall {
+  --foot: clamp(0.9rem, 2.4svh, 1.6rem);
+  & .hall-look-timeline {
+    bottom: calc(var(--foot) + 3.4rem);
+    @media (width >= 48rem) {
+      bottom: var(--foot);
+    }
+  }
+  & .nova {
+    bottom: calc(var(--foot) + 6rem);
+    @media (width >= 48rem) {
+      bottom: calc(var(--foot) + 2.6rem);
+    }
+  }
+}
+
+@media (width < 48rem), (orientation: portrait) {
+  .collections-hall .hall-stage:has(.hall-strip) .hall-look-timeline {
+    bottom: calc(var(--foot) + 2.75rem + 0.75rem + 4rem + 0.75rem);
+  }
+  .collections-hall .hall-strip {
+    bottom: calc(var(--foot) + 2.75rem + 0.75rem);
+  }
+}
+
+/* ── Entering a hall (hall-entry/entry-veil.tsx) ──────────────────────────
+ * NOVA's line rises in a glass capsule as the walk starts. In the walk's
+ * last moment the rotunda fades to the gallery's black (the hall's page
+ * opens under it); the black lifts on the corridor's first frame, and the
+ * line leaves with it. */
+.entry-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: var(--color-gallery-black);
+  /* The walk lasts 1.5 s; the page opens at 1.1 s, fully under the black. */
+  animation: entry-dark 0.4s var(--ease-ui) 0.7s both;
+  &[data-phase="reveal"],
+  &[data-phase="after"] {
+    animation: entry-lift var(--reveal-ms, 500ms) var(--ease-arrive) both;
+  }
+}
+@keyframes entry-dark {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes entry-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* NOVA going in with the visitor (hall-entry/entry-nova.tsx): she glides
+   from her corner of the rotunda to the foot of the screen, her line in a
+   floating capsule beside her (DESIGN1 §6.11, glass on a dark veil). */
+.entry-guide {
+  position: fixed;
+  z-index: 71;
+  inset-inline: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  pointer-events: none;
+  &[data-phase="reveal"],
+  &[data-phase="after"] {
+    animation: entry-lift 0.45s var(--ease-ui) both;
+  }
+}
+.entry-nova-figure {
+  position: relative;
+  flex: none;
+  height: 10rem;
+  width: 7.5rem;
+  @media (width < 48rem) {
+    height: 7.5rem;
+    width: 5.6rem;
+  }
+  /* No NOVA on screen in the rotunda to start from: she fades in here. */
+  &[data-fade] {
+    opacity: 0;
+  }
+  &[data-fade][data-live] {
+    opacity: 1;
+  }
+}
+/* The rotunda's NOVA stays until this one has drawn, then hands over (and her welcome closes). */
+html[data-nova-travel="pending"] main:has(.hall-stage[data-entering]) .nova {
+  opacity: 1;
+}
+html[data-nova-travel="on"] .nova {
+  opacity: 0;
+  transition: none;
+}
+html[data-nova-travel] .nova-bubble {
+  display: none;
+}
+.entry-nova {
+  flex: 0 1 auto;
+  max-width: 30rem;
+  padding: 0.875rem 1.375rem;
+  border-radius: 28px;
+  background: rgb(17 17 17 / 0.72);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: var(--glass-rim);
+  color: var(--color-porcelain);
+  font-family: var(--font-sans);
+  /* Her line appears as she arrives beside it. */
+  animation: entry-nova-in 0.4s var(--ease-arrive) 0.55s both;
+}
+@keyframes entry-nova-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.entry-nova-name {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.33;
+  letter-spacing: 0.08em;
+  color: var(--color-steel);
+  :lang(ar) & {
+    letter-spacing: 0;
+  }
+}
+.entry-nova-line {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
+  :lang(ar) & {
+    letter-spacing: 0;
+    line-height: 1.7;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .entry-nova {
+    background: var(--color-ink-surface);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .entry-nova {
+    background: var(--color-ink-surface);
+    backdrop-filter: none;
+    box-shadow: none;
+    border: 1px solid var(--color-steel);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-veil {
+    animation-duration: 0.15s;
+  }
+  .entry-nova {
+    animation: none;
   }
 }

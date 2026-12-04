@@ -46,9 +46,24 @@ type D1Text = {
     languages: string;
     legal: string;
   };
+  /** The header link to the exhibitions section. */
+  navExhibitions: string;
+  /** Beside the permanent halls: the temporary exhibition and the unusual collection (SUJET #8, #9). */
+  exhibits: {
+    heading: string;
+    intro: string;
+    /** What each card's big number counts. */
+    expoUnit: string;
+    insoliteUnit: string;
+    open: string;
+    /** "{title}": the exhibition's name, for screen readers. */
+    openLabel: string;
+  };
   closing: {
     heading: string;
     text: string;
+    /** The end of the visit: /avenir (SUJET #13). */
+    future: string;
     tour: string;
     accessible: string;
   };
@@ -56,7 +71,7 @@ type D1Text = {
 
 const fr = {
   trust: ["Gratuit", "Sans compte", "Utilisable au clavier", "Version accessible"],
-  summary: "30 pièces · 6 salles · 2006 → 2046",
+  summary: "36 pièces · 6 salles · 2006 → 2046",
   floatingLabel: "Deux pièces du musée",
   quick: {
     label: "Aller directement à une salle",
@@ -66,10 +81,10 @@ const fr = {
     heading: "Le musée en chiffres",
     intro: "Vingt ans de réussites bien réelles, vingt ans de souvenirs rapportés du futur.",
     items: [
-      { value: "30", label: "pièces exposées, réelles et imaginées" },
+      { value: "36", label: "pièces exposées, réelles et imaginées" },
       { value: "6", label: "salles thématiques" },
       { value: "40", label: "ans d’inventions, de 2006 à 2046" },
-      { value: "15", label: "souvenirs du futur à restaurer", future: true },
+      { value: "18", label: "souvenirs du futur à restaurer", future: true },
     ],
   },
   halls: {
@@ -112,14 +127,24 @@ const fr = {
   closing: {
     heading: "L’avenir se construit maintenant.",
     text: "Vous avez aperçu 2046. À votre tour : choisissez une réussite, comprenez comment elle est née, et imaginez la suivante.",
+    future: "Construire l’avenir",
     tour: "Commencer la visite guidée",
     accessible: "Version accessible",
+  },
+  navExhibitions: "Expositions",
+  exhibits: {
+    heading: "Expositions",
+    intro: "À côté des salles permanentes : une exposition qui ne dure qu’une nuit, et un cabinet de curiosités. Tout y est vrai.",
+    expoUnit: "éditions de la Nuit de l’Info",
+    insoliteUnit: "histoires vraies et surprenantes",
+    open: "Découvrir",
+    openLabel: "Découvrir : {title}",
   },
 } satisfies D1Text;
 
 const ar = {
   trust: ["مجاني", "بلا حساب", "يعمل بلوحة المفاتيح", "نسخة ميسّرة"],
-  summary: "30 قطعة · 6 قاعات · من 2006 إلى 2046",
+  summary: "36 قطعة · 6 قاعات · من 2006 إلى 2046",
   floatingLabel: "قطعتان من المتحف",
   quick: {
     label: "اذهب مباشرة إلى قاعة",
@@ -129,10 +154,10 @@ const ar = {
     heading: "المتحف بالأرقام",
     intro: "عشرون عامًا من إنجازات حقيقية، وعشرون عامًا من ذكريات عدنا بها من المستقبل.",
     items: [
-      { value: "30", label: "قطعة معروضة، حقيقية ومتخيَّلة" },
+      { value: "36", label: "قطعة معروضة، حقيقية ومتخيَّلة" },
       { value: "6", label: "قاعات موضوعية" },
       { value: "40", label: "عامًا من الاختراعات، من 2006 إلى 2046" },
-      { value: "15", label: "ذكرى من المستقبل تنتظر الاستعادة", future: true },
+      { value: "18", label: "ذكرى من المستقبل تنتظر الاستعادة", future: true },
     ],
   },
   halls: {
@@ -175,14 +200,24 @@ const ar = {
   closing: {
     heading: "المستقبل يُبنى الآن.",
     text: "لقد لمحتَ عام 2046. والآن دورك: اختر إنجازًا، وافهم كيف وُلد، وتخيّل الإنجاز الذي يليه.",
+    future: "لنبنِ المستقبل",
     tour: "ابدأ الزيارة الموجّهة",
     accessible: "النسخة الميسّرة",
+  },
+  navExhibitions: "المعارض",
+  exhibits: {
+    heading: "المعارض",
+    intro: "إلى جانب القاعات الدائمة: معرض لا يدوم سوى ليلة واحدة، وخزانة عجائب. وكلّ ما فيهما حقيقي.",
+    expoUnit: "دورة من ليلة المعلوماتية",
+    insoliteUnit: "قصص حقيقية ومدهشة",
+    open: "اكتشف",
+    openLabel: "اكتشف: {title}",
   },
 } satisfies D1Text;
 
 const en = {
   trust: ["Free", "No account", "Works with a keyboard", "Accessible version"],
-  summary: "30 pieces · 6 halls · 2006 → 2046",
+  summary: "36 pieces · 6 halls · 2006 → 2046",
   floatingLabel: "Two pieces from the museum",
   quick: {
     label: "Go straight to a hall",
@@ -192,10 +227,10 @@ const en = {
     heading: "The museum in numbers",
     intro: "Twenty years of very real achievements, twenty years of memories brought back from the future.",
     items: [
-      { value: "30", label: "pieces on show, real and imagined" },
+      { value: "36", label: "pieces on show, real and imagined" },
       { value: "6", label: "themed halls" },
       { value: "40", label: "years of inventions, from 2006 to 2046" },
-      { value: "15", label: "memories of the future to restore", future: true },
+      { value: "18", label: "memories of the future to restore", future: true },
     ],
   },
   halls: {
@@ -238,8 +273,18 @@ const en = {
   closing: {
     heading: "The future is being built now.",
     text: "You have glimpsed 2046. Your turn: choose an achievement, understand how it was born, and imagine the next one.",
+    future: "Building the future",
     tour: "Start the guided tour",
     accessible: "Accessible version",
+  },
+  navExhibitions: "Exhibitions",
+  exhibits: {
+    heading: "Exhibitions",
+    intro: "Beside the permanent halls: an exhibition that lasts a single night, and a cabinet of curiosities. Everything in them is true.",
+    expoUnit: "editions of the Nuit de l’Info",
+    insoliteUnit: "true and surprising stories",
+    open: "Discover",
+    openLabel: "Discover: {title}",
   },
 } satisfies D1Text;
 

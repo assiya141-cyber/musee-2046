@@ -19,6 +19,7 @@ import { prefersReducedMotion } from "./ease";
  * - Medicine · CRISPR: the double helix of DNA.
  * - Environment · perovskite: the crystal's corner-sharing octahedra.
  * - Future inventions · Raspberry Pi: the small board.
+ * - Humanity · the manuscripts of Timbuktu: an open book, its pages fanned.
  */
 
 const gold = new THREE.MeshStandardMaterial({ color: "#d9b277", metalness: 0.9, roughness: 0.28, envMapIntensity: 1 });
@@ -134,12 +135,37 @@ function Board() {
   );
 }
 
+function Manuscript() {
+  // Two covers, and pages fanning from the spine like a manuscript being read.
+  const pages = [-0.9, -0.62, -0.36, -0.14, 0.14, 0.36, 0.62, 0.9];
+  return (
+    <group rotation={[0.35, 0, 0]} position={[0, -0.05, 0]}>
+      {[-1, 1].map((side) => (
+        <mesh key={side} material={gold} position={[side * 0.17, -0.02, 0]} rotation={[0, 0, side * 0.12]}>
+          <boxGeometry args={[0.34, 0.018, 0.46]} />
+        </mesh>
+      ))}
+      {pages.map((a, i) => (
+        <group key={i} rotation={[0, 0, a * 0.5]}>
+          <mesh material={goldSoft} position={[Math.sign(a) * 0.15, 0.03 + (1 - Math.abs(a)) * 0.06, 0]}>
+            <boxGeometry args={[0.3, 0.004, 0.42]} />
+          </mesh>
+        </group>
+      ))}
+      <mesh material={gold} position={[0, -0.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.02, 0.02, 0.46, 12]} />
+      </mesh>
+    </group>
+  );
+}
+
 const OBJECTS: Record<PieceHall, () => React.JSX.Element> = {
   ai: Protein,
   space: BlackHole,
   medicine: Helix,
   environment: Perovskite,
   future: Board,
+  humanity: Manuscript,
 };
 
 /** The plinth, the dome and the turning object. `onOpen`: clicking it opens the piece's card. */

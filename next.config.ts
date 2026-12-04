@@ -10,6 +10,26 @@ const nextConfig: NextConfig = {
     // AVIF first, then WebP (reference/PROMPT-redesign.md phase 6).
     formats: ["image/avif", "image/webp"],
   },
+  /*
+   * One museum, one path: the halls' old 3D rooms (/collections/<hall>) lead
+   * to their corridors (/salle/<id>). Their files stay, and these redirects
+   * are temporary (307), so the team can undo this in one place.
+   */
+  async redirects() {
+    const rooms: Record<string, string> = {
+      ia: "ai",
+      espace: "space",
+      medecine: "medicine",
+      environnement: "environment",
+      inventions: "future-inventions",
+      humanite: "humanity",
+    };
+    return Object.entries(rooms).map(([slug, id]) => ({
+      source: `/:lang(fr|ar|en)/collections/${slug}`,
+      destination: `/:lang/salle/${id}`,
+      permanent: false,
+    }));
+  },
   turbopack: {
     rules: {
       "*.css": {
