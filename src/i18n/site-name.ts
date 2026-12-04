@@ -16,3 +16,10 @@ export const badgeWord: Record<Locale, string> = {
   en: "MUSEUM",
   ar: "متحف",
 };
+
+/** The main navigation's link to the museum's exit, /avenir (added by D1Bars on every page). */
+export const avenirNav: Record<Locale, string> = {
+  fr: "Construire l’avenir",
+  en: "Build the future",
+  ar: "ابنِ المستقبل",
+};

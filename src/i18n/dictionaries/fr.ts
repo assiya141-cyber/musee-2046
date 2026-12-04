@@ -35,9 +35,9 @@ const fr = {
     },
   },
   hero: {
-    eyebrow: ["Explorer", "Découvrir", "Apprendre"],
+    eyebrow: ["Inventions", "Découvertes", "Innovations"],
     title: "Musée",
-    tagline: ["Un voyage à travers le temps,", "vers l’avenir."],
+    tagline: ["Les inventions et découvertes qui ont changé nos vies depuis 2006,", "et celles que nous avons aperçues en 2046."],
     primaryCta: "Entrer dans le musée",
     tourCta: "Visite guidée",
     trailer: "Voir la bande-annonce",
@@ -47,11 +47,11 @@ const fr = {
   },
   halls: {
     heading: "Les six salles",
-    intro: "Six salles pour comprendre les sciences et les avancées humaines qui façonnent notre époque, et celles qui dessineront 2046.",
+    intro: "Six salles, une par grand thème, de l’intelligence artificielle à l’humanité et la société. Chaque pièce raconte qui l’a inventée, comment, et pourquoi elle compte.",
     highlightsLabel: "Dans cette salle",
     items: {
       ai: {
-        title: "Salle de l’IA",
+        title: "Salle Intelligence artificielle",
         description: "Comment les machines apprennent à reconnaître, à traduire et à raisonner, et ce que cela change pour nous.",
         highlights: [
           "Des premiers neurones artificiels aux grands modèles de langage",
@@ -87,7 +87,7 @@ const fr = {
         ],
       },
       "future-inventions": {
-        title: "Salle des inventions du futur",
+        title: "Salle Inventions du futur",
         description: "Les prototypes et les idées qui pourraient entrer dans notre quotidien d’ici 2046.",
         highlights: [
           "Matériaux intelligents et objets qui se réparent",

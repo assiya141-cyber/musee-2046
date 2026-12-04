@@ -34,7 +34,7 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
 
   return (
     <section aria-labelledby="hero-title" className="d1-stage relative overflow-hidden">
-      <div className="mx-auto grid min-h-[inherit] max-w-[1200px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-10">
+      <div className="mx-auto grid min-h-[inherit] max-w-[1200px] grid-cols-1 gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-10">
         {/* The statement and the one action, on the start side. */}
         <div className="lg:self-center">
           <p className="d1-strong d1-steel">{hero.eyebrow.join(" · ")}</p>
@@ -44,12 +44,13 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               2046
             </span>
           </h1>
-          <p className="d1-lead d1-steel mt-5 max-w-[30ch]">
+          <p className="d1-lead d1-steel mt-5 max-w-[36ch]">
             {hero.tagline[0]} {hero.tagline[1]}
           </p>
           {/* The one action, right under the statement: on the first screen on any size. */}
           <div className="relative z-10 mt-8 flex flex-col items-start gap-3">
-            <div className="d1-capsule d1-glass d1-glass-dark flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
+            {/* On a phone the capsule takes the column's width (never more) and its two parts wrap. */}
+            <div className="d1-capsule d1-glass d1-glass-dark flex w-full min-w-0 max-w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
               <p dir="auto" className="d1-strong">
                 {t.summary}
               </p>
@@ -59,7 +60,7 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
               </JourneyLink>
             </div>
-            <ul className="d1-caption d1-steel flex flex-wrap gap-x-2 ps-6">
+            <ul className="d1-caption d1-steel flex max-w-full flex-wrap gap-x-2 gap-y-1 ps-6">
               {t.trust.map((item, i) => (
                 <li key={item} className="flex gap-2">
                   {i > 0 && <span aria-hidden>·</span>}

@@ -5,7 +5,7 @@ import { toolsText } from "@/components/header-tools-text";
 import { memoryIndex } from "@/components/memories/memory-index";
 import { MuseumBadge } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
-import { badgeWord, siteName } from "@/i18n/site-name";
+import { avenirNav, badgeWord, siteName } from "@/i18n/site-name";
 import type { Dictionary } from "@/i18n/types";
 
 import { d1Text } from "./text";
@@ -42,6 +42,11 @@ export function D1Bars({
   overlay?: boolean;
 }) {
   const home = `/${locale}`;
+  // Every page's main navigation ends with the museum's exit, "Build the future" (/avenir).
+  const avenir = `${home}/avenir`;
+  const links = items.some((l) => l.href === avenir)
+    ? items
+    : [...items, { href: avenir, label: avenirNav[locale], current: path === "/avenir" }];
   const bars = (
     <>
       <header className="d1-global">
@@ -54,7 +59,7 @@ export function D1Bars({
           </Link>
           <nav aria-label={navLabel} className="min-w-0 flex-1">
             <ul className="flex items-center gap-4 overflow-x-auto md:justify-center md:gap-10">
-              {items.map((l) => (
+              {links.map((l) => (
                 <li key={l.href} className="shrink-0">
                   <Link href={l.href} aria-current={l.current ? "page" : undefined} className="d1-navlink">
                     {l.label}

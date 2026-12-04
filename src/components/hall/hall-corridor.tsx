@@ -29,7 +29,7 @@ import { PieceCard } from "./piece-card";
  * - The Time Lens: a glass disc to drag over an archive piece to see it in
  *   2046 (not on low-end devices nor with reduced motion: the card's
  *   "Voir en 2046" button does the same).
- * - Screen readers hear "Salle de l'IA, 2024" as the year changes.
+ * - Screen readers hear "Salle Intelligence artificielle, 2024" as the year changes.
  *
  * Without WebGL the visitor is sent to the accessible version (/simple).
  *
