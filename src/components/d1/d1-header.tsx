@@ -3,7 +3,7 @@ import Link from "next/link";
 import { HeaderTools } from "@/components/header-tools";
 import { toolsText } from "@/components/header-tools-text";
 import { memoryIndex } from "@/components/memories/memory-index";
-import { TempleIcon } from "@/components/icons";
+import { MuseumLogo } from "@/components/icons";
 import { localeLabels, locales, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
@@ -46,7 +46,7 @@ export function D1Bars({
       <header className="d1-global">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-5 md:gap-8">
           <Link href={home} aria-label={homeLabel} className="d1-navlink flex shrink-0 items-center">
-            <TempleIcon className="h-5 w-auto" />
+            <MuseumLogo className="h-5 w-auto" />
           </Link>
           <nav aria-label={navLabel} className="min-w-0 flex-1">
             <ul className="flex items-center gap-4 overflow-x-auto md:justify-center md:gap-10">
