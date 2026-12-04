@@ -1095,7 +1095,7 @@ html[data-intro] .d1 .intro {
    screen, a title 40% smaller than a section heading, so the corridor
    shows beside it. The veil fades sooner, past the text. */
 .d1 .hall-intro-title {
-  font-family: var(--d1-font);
+  font-family: var(--d1-font-display);
   font-weight: 600;
   font-size: clamp(1.5rem, 1.1vw + 1rem, 2.125rem);
   line-height: 1.1;
