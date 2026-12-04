@@ -380,7 +380,7 @@ export function MuseumRoom({
 
   const slot = size && size.w > 0 && size.h > 0 ? slotBoxFor(landingCircle(size.w, size.h)) : null;
   /**
-   * On phones the displays are small and only two fit: the six halls also
+   * On phones and upright screens only two displays fit: the six halls also
    * come as a strip at the foot of the screen (CSS shows one set or the
    * other, never both). Not in the guided tour, which drives the view and
    * has its own controls there (it passes no look hint).

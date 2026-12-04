@@ -2791,7 +2791,7 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   }
 }
 
-/* Phones: the six halls as a strip above the corner buttons (MuseumRoom),
+/* Phones and upright screens: the six halls as a strip above the corner buttons (MuseumRoom),
    glass capsules with the homepage's emblem, number and name; it scrolls
    sideways. The pinned displays' links and names give way to it, so the
    keyboard and screen readers meet each hall once. Wider screens: no strip. */
@@ -2799,7 +2799,8 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   display: none;
 }
 
-@media (width < 48rem) {
+/* Phones, and any upright screen (a tablet held upright also shows only two displays). */
+@media (width < 48rem), (orientation: portrait) {
   .hall-stage:has(.hall-strip) :is(.hall-display, .hall-label) {
     display: none;
   }
