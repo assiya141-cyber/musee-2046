@@ -5,7 +5,7 @@ export const fr = {
   role: "Guide du Musée 2046",
   greet: "Saluer NOVA et réécouter son message",
   open: "Ouvrir NOVA, votre guide",
-  minimise: "Réduire NOVA",
+  close: "Fermer le panneau de NOVA",
 
   welcome: {
     title: "Bonjour, je suis NOVA",
@@ -26,11 +26,10 @@ export const fr = {
     otherHall: "Une autre salle",
     discover: "Ce que vous allez découvrir",
     readText: "Lire la version texte",
+    pieces: "Voir les pièces de la salle",
+    memories: "Mes souvenirs",
     previous: "Salle précédente",
     next: "Salle suivante",
-    finish: "Terminer la visite",
-    quitTour: "Quitter la visite",
-    toRotunda: "Retour au hall",
   },
 
   explore: {
@@ -66,19 +65,19 @@ export const fr = {
     translating:
       "Les textes de cette salle sont encore en cours de traduction. Vous pouvez déjà les lire en français dans la version texte.",
     preparing: "Les expositions détaillées de cette salle sont en préparation. En attendant, voici ses grands thèmes :",
+    pieces: (n) => `Cette salle expose ${n} pièces, de la plus ancienne à la plus récente. Choisissez-en une : je vous y conduis.`,
+    piecesLabel: "Les pièces de cette salle",
   },
 
-  tour: {
-    eyebrow: "Visite guidée",
-    step: (i, n) => `Étape ${i} sur ${n}`,
-    end: {
-      title: "Vous avez parcouru les six salles !",
-      lines: [
-        "Merci de m’avoir suivie.",
-        "Revenez dans la salle de votre choix quand vous le souhaitez : je serai là pour vous guider.",
-      ],
-    },
+  memories: {
+    title: "Vos souvenirs du futur",
+    count: (n, total) => (n <= 1 ? `${n} souvenir restauré sur ${total}.` : `${n} souvenirs restaurés sur ${total}.`),
+    here: (n, total) => `Dans cette salle : ${n} sur ${total}.`,
+    how: "Ouvrez une pièce marquée « Souvenir du futur » pour la restaurer.",
+    where: "Les souvenirs de cette salle se restaurent parmi ses pièces.",
+    done: "Vous avez restauré tous les souvenirs du futur. Merci !",
   },
+
 
   voice: {
     lang: "fr-FR",

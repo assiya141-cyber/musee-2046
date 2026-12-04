@@ -67,7 +67,7 @@ export default async function CollectionsPage() {
           recenter={t.recenter}
           finale={t.finale}
         />
-        <NovaRobot locale={locale} place={{ kind: "rotunda" }} halls={novaHalls(dict, locale)} rotundaHref={`${home}/collections`} />
+        <NovaRobot locale={locale} place={{ kind: "rotunda" }} halls={novaHalls(dict, locale)} />
       </main>
 
       <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">

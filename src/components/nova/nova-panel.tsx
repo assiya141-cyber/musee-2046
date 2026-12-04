@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { KeyboardEvent, ReactNode, RefObject } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
 
 import { ArrowIcon } from "@/components/icons";
+import { MEMORY_TOTAL } from "@/components/memories/memory-store";
 import type { HallId } from "@/i18n/types";
 
 import type { NovaTexts } from "./i18n/types";
@@ -22,28 +23,30 @@ export type NovaScreen =
   | { kind: "hall"; id: HallId }
   /** The hall the visitor is standing in (`chosen`: they came through NOVA). */
   | { kind: "here"; chosen: boolean }
-  /** Inside a hall: its exhibitions. */
+  /** Inside a hall: its exhibitions (a room) or its pieces (a gallery). */
   | { kind: "discover" }
-  | { kind: "tour"; step: number }
-  | { kind: "tourEnd" };
+  /** The memories of the future restored so far (the team's counter, read only). */
+  | { kind: "memories" };
 
 /** What the panel asks of NOVA (nova-robot.tsx does it). */
 export type NovaActions = {
   go: (screen: NovaScreen) => void;
-  /** Starts or moves the guided tour (null: ends it, without changing the scene). */
-  setTour: (step: number | null) => void;
   /** Walks into a hall from the main hall, as its display does. */
   enter: (href: string) => void;
+  /** In a gallery: walks to a piece and opens its card, through the gallery's own button for it. */
+  openPiece: (index: number) => void;
   /** The visitor follows one of her links to another page: she will present it. */
   follow: () => void;
-  minimise: () => void;
+  close: () => void;
 };
 
 type Props = {
   t: NovaTexts;
+  locale: string;
   place: NovaPlace;
   halls: NovaHall[];
-  rotundaHref: string;
+  /** The memories restored so far (ids, from the team's store). */
+  restored: readonly string[];
   screen: NovaScreen;
   actions: NovaActions;
   message: RefObject<HTMLDivElement | null>;
@@ -52,38 +55,50 @@ type Props = {
   voice: ReactNode;
   /** Shown under the choices when no voice can read this language here. */
   note?: ReactNode;
+  style?: CSSProperties;
+  /** Over the page (no free room): the visitor opened it, it says so to the CSS. */
+  over?: boolean;
 };
 
 /**
- * NOVA's panel: kept low, so that in the main hall it fits on the floor
- * below the displays. Her name and the scene's context share one line with
- * her two controls (voice, minimise); then what she says (it scrolls if
- * long); then her choices, always in view.
+ * NOVA's panel: Halo glass on a dark veil (DESIGN1 §5), where nova-robot.tsx
+ * found room for it. Her name and the scene's context share one line with
+ * her two controls (voice, close); then what she says (it scrolls if long);
+ * then her choices, always in view: the main one in blue, the others as
+ * porcelain outlines.
  */
-export function NovaPanel({ t, place, halls, rotundaHref, screen, actions, message, heading, voice, note }: Props) {
-  const scene = describe({ t, place, halls, rotundaHref, screen, actions });
+export function NovaPanel(props: Props) {
+  const { t, actions, message, heading, voice, note, style, over } = props;
+  const scene = describe(props);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Escape") {
       e.stopPropagation();
-      actions.minimise();
+      actions.close();
     }
   };
 
   return (
-    <section id="nova-panel" aria-labelledby="nova-title" className="nova-panel glass-panel" onKeyDown={onKeyDown}>
+    <section
+      id="nova-panel"
+      aria-labelledby="nova-title"
+      className="nova-panel"
+      data-over={over ? "" : undefined}
+      style={style}
+      onKeyDown={onKeyDown}
+    >
       <div className="nova-panel-head">
-        <p className="nova-name type-eyebrow">
-          <span className="font-latin" translate="no">
+        <p className="nova-name">
+          <span className="nova-name-mark" translate="no">
             NOVA
           </span>
           <span aria-hidden>·</span>
-          <span className="text-ivory-dim">{scene.context ?? t.role}</span>
+          <span>{scene.context ?? t.role}</span>
         </p>
         {voice}
-        <button type="button" className="nova-icon-button" aria-label={t.minimise} title={t.minimise} onClick={actions.minimise}>
+        <button type="button" className="nova-icon-button" aria-label={t.close} title={t.close} onClick={actions.close}>
           <svg viewBox="0 0 24 24" aria-hidden className="size-[1.1em]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-            <path d="M6 12h12" />
+            <path d="M7 7l10 10M17 7L7 17" />
           </svg>
         </button>
       </div>
@@ -91,17 +106,10 @@ export function NovaPanel({ t, place, halls, rotundaHref, screen, actions, messa
       {/* Everything in here is what she reads aloud. */}
       <div className="nova-panel-body">
         <div ref={message}>
-          {scene.progress !== undefined && (
-            <div aria-hidden className="nova-progress">
-              {halls.map((hall, k) => (
-                <span key={hall.id} data-done={k <= scene.progress! ? "" : undefined} />
-              ))}
-            </div>
-          )}
-          <h2 ref={heading} id="nova-title" tabIndex={-1} className="type-card-title text-gold-light outline-none">
+          <h2 ref={heading} id="nova-title" tabIndex={-1} className="nova-title">
             {scene.title}
           </h2>
-          <div className="type-small mt-1.5 grid gap-1.5 text-ivory">{scene.body}</div>
+          <div className="nova-text">{scene.body}</div>
         </div>
       </div>
 
@@ -112,15 +120,26 @@ export function NovaPanel({ t, place, halls, rotundaHref, screen, actions, messa
 }
 
 /** One scene: its context line, its words and its choices. */
-function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props, "message" | "heading" | "voice" | "note">) {
+function describe({ t, locale, place, halls, restored, screen, actions }: Props) {
   const inHall = place.kind === "hall" ? place : null;
   const here = inHall ? halls.find((h) => h.id === inHall.id) : undefined;
   const indexOf = (id: HallId) => halls.findIndex((h) => h.id === id);
   const home: NovaScreen = inHall ? { kind: "here", chosen: false } : { kind: "home", first: false };
   const last = halls.length - 1;
+  const tour = `/${locale}/visite`;
+  /** From a room: its gallery of pieces, when it has one (where its memories are restored). */
+  const gallery = inHall?.route === "room" && here && here.href !== here.roomHref ? here.href : null;
+
+  const saved = restored.length;
+  const savedIn = (hall: NovaHall) => hall.memoryIds.filter((id) => restored.includes(id)).length;
+  const memoriesChoice = <Choice onClick={() => actions.go({ kind: "memories" })}>{t.actions.memories}</Choice>;
+  const tourChoice = (main: boolean) => (
+    <LinkChoice href={tour} main={main} onClick={actions.follow}>
+      {t.actions.tour}
+    </LinkChoice>
+  );
 
   let context: string | undefined;
-  let progress: number | undefined;
   let title: string;
   let body: ReactNode;
   let choices: ReactNode;
@@ -132,14 +151,16 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
       body = (
         <>
           {screen.first && t.welcome.lines.map((line) => <p key={line}>{line}</p>)}
-          <p className="text-gold-light">{words.question}</p>
+          {saved > 0 && <p className="nova-steel">{t.memories.count(saved, MEMORY_TOTAL)}</p>}
+          <p>{words.question}</p>
         </>
       );
       choices = (
         <>
+          {tourChoice(true)}
           <Choice onClick={() => actions.go({ kind: "explore" })}>{t.actions.explore}</Choice>
-          <Choice onClick={() => actions.setTour(0)}>{t.actions.tour}</Choice>
           <Choice onClick={() => actions.go({ kind: "hall", id: halls[0].id })}>{t.actions.choose}</Choice>
+          {memoriesChoice}
         </>
       );
       break;
@@ -150,8 +171,10 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
       body = t.explore.lines.map((line) => <p key={line}>{line}</p>);
       choices = (
         <>
-          <Choice onClick={() => actions.setTour(0)}>{t.actions.tour}</Choice>
-          <Choice onClick={() => actions.go({ kind: "hall", id: halls[0].id })}>{t.actions.choose}</Choice>
+          <Choice main onClick={() => actions.go({ kind: "hall", id: halls[0].id })}>
+            {t.actions.choose}
+          </Choice>
+          {tourChoice(false)}
           <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
         </>
       );
@@ -164,7 +187,7 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
           <p>{t.choose.text}</p>
           <ul aria-label={t.choose.listLabel} className="nova-list">
             {halls.map((hall, k) => {
-              const number = <span className="nova-list-number font-latin">{String(k + 1).padStart(2, "0")}</span>;
+              const number = <span className="nova-list-number">{String(k + 1).padStart(2, "0")}</span>;
               return (
                 <li key={hall.id}>
                   {hall.id === here?.id ? (
@@ -172,7 +195,7 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
                       {number}
                       <span>
                         {hall.title}
-                        <span className="block text-ice">{t.choose.here}</span>
+                        <span className="nova-steel block">{t.choose.here}</span>
                       </span>
                     </span>
                   ) : (
@@ -200,7 +223,7 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
         <>
           <Step direction="previous" label={t.actions.previous} onClick={() => actions.go({ kind: "hall", id: halls[k === 0 ? last : k - 1].id })} />
           <Step direction="next" label={t.actions.next} onClick={() => actions.go({ kind: "hall", id: halls[k === last ? 0 : k + 1].id })} />
-          <EnterChoice href={hall.href} label={t.actions.enter} actions={actions} />
+          <EnterChoice href={hall.roomHref} label={t.actions.enter} actions={actions} />
           <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
         </>
       );
@@ -213,15 +236,19 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
       title = hall.title;
       body = (
         <>
-          <p className="text-gold-light">{screen.chosen ? `${t.present.lead} ${t.inside.lead}` : t.inside.lead}</p>
+          <p>{screen.chosen ? `${t.present.lead} ${t.inside.lead}` : t.inside.lead}</p>
           <p>{hall.description}</p>
+          {hall.memoryIds.length > 0 && <p className="nova-steel">{t.memories.here(savedIn(hall), hall.memoryIds.length)}</p>}
         </>
       );
       choices = (
         <>
-          <Choice onClick={() => actions.go({ kind: "discover" })}>{t.actions.discover}</Choice>
-          <Choice onClick={() => actions.setTour(indexOf(hall.id))}>{t.actions.tour}</Choice>
+          <Choice main onClick={() => actions.go({ kind: "discover" })}>
+            {t.actions.discover}
+          </Choice>
+          {tourChoice(false)}
           <Choice onClick={() => actions.go({ kind: "choose" })}>{t.actions.otherHall}</Choice>
+          {hall.memoryIds.length > 0 && memoriesChoice}
         </>
       );
       break;
@@ -232,6 +259,32 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
       const exhibits = inHall?.exhibits ?? [];
       context = t.hallNumber(indexOf(hall.id) + 1);
       title = t.discover.title;
+      if (inHall?.route === "corridor" && exhibits.length > 0) {
+        body = (
+          <>
+            <p>{t.discover.pieces(exhibits.length)}</p>
+            <ul aria-label={t.discover.piecesLabel} className="nova-list">
+              {exhibits.map((piece, k) => (
+                <li key={piece.id}>
+                  <button type="button" className="nova-list-item" onClick={() => actions.openPiece(k)}>
+                    <span className="nova-list-number">{piece.number}</span>
+                    <span>
+                      {piece.title}
+                      {piece.kind && inHall.tags && (
+                        <span className="piece-tag nova-list-tag" data-kind={piece.kind}>
+                          {inHall.tags[piece.kind]}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        );
+        choices = <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>;
+        break;
+      }
       body =
         inHall?.text === "ready" && exhibits.length > 0 ? (
           <>
@@ -239,8 +292,8 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
             <ul aria-label={t.discover.listLabel} className="nova-list">
               {exhibits.map((ex) => (
                 <li key={ex.id}>
-                  <a href={`#${ex.id}`} className="nova-list-item">
-                    <span className="nova-list-number font-latin">{ex.number}</span>
+                  <a href={ex.href} className="nova-list-item">
+                    <span className="nova-list-number">{ex.number}</span>
                     <span>{ex.title}</span>
                   </a>
                 </li>
@@ -255,94 +308,69 @@ function describe({ t, place, halls, rotundaHref, screen, actions }: Omit<Props,
         );
       choices = (
         <>
-          <a href="#texte" className="nova-choice">
+          <a href="#texte" className="nova-choice" data-main="">
             {t.actions.readText}
           </a>
+          {gallery && (
+            <LinkChoice href={gallery} onClick={actions.follow}>
+              {t.actions.pieces}
+            </LinkChoice>
+          )}
           <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
         </>
       );
       break;
     }
 
-    case "tour": {
-      const step = Math.min(screen.step, last);
-      const hall = halls[step];
-      const standingHere = hall.id === here?.id;
-      context = `${t.tour.eyebrow} · ${t.tour.step(step + 1, halls.length)}`;
-      progress = step;
-      title = hall.title;
-      body = <p>{hall.description}</p>;
-      // In the main hall the tour moves from display to display; inside a hall, from room to room.
-      const move = (k: number, direction: "previous" | "next", label: string) =>
-        inHall ? (
-          <Link href={halls[k].href} className="nova-choice nova-choice-icon" aria-label={label} title={label} onClick={actions.follow}>
-            <StepArrow direction={direction} />
-          </Link>
-        ) : (
-          <Step direction={direction} label={label} onClick={() => actions.setTour(k)} />
-        );
+    case "memories": {
+      title = t.memories.title;
+      const withMemories = halls.filter((h) => h.memoryIds.length > 0);
+      body = (
+        <>
+          <p>{saved >= MEMORY_TOTAL ? t.memories.done : t.memories.count(saved, MEMORY_TOTAL)}</p>
+          <ul className="nova-list" aria-label={t.memories.title}>
+            {withMemories.map((hall) => (
+              <li key={hall.id} className="nova-list-item" aria-current={hall.id === here?.id ? "page" : undefined}>
+                <span className="nova-list-number">
+                  {savedIn(hall)}/{hall.memoryIds.length}
+                </span>
+                <span>{hall.title}</span>
+              </li>
+            ))}
+          </ul>
+          {saved < MEMORY_TOTAL && <p className="nova-steel">{gallery ? `${t.memories.where} ${t.memories.how}` : t.memories.how}</p>}
+        </>
+      );
       choices = (
         <>
-          {step > 0 && move(step - 1, "previous", t.actions.previous)}
-          {step < last ? (
-            move(step + 1, "next", t.actions.next)
-          ) : (
-            <Choice
-              onClick={() => {
-                actions.setTour(null);
-                actions.go({ kind: "tourEnd" });
-              }}
-            >
-              {t.actions.finish}
-            </Choice>
+          {gallery && (
+            <LinkChoice href={gallery} main onClick={actions.follow}>
+              {t.actions.pieces}
+            </LinkChoice>
           )}
-          {standingHere ? (
-            <Choice onClick={() => actions.go({ kind: "discover" })}>{t.actions.discover}</Choice>
-          ) : (
-            <EnterChoice href={hall.href} label={t.actions.enter} actions={actions} />
-          )}
-          <Choice
-            onClick={() => {
-              actions.setTour(null);
-              actions.go(home);
-            }}
-          >
-            {t.actions.quitTour}
-          </Choice>
-        </>
-      );
-      break;
-    }
-
-    case "tourEnd":
-      context = t.tour.eyebrow;
-      progress = last;
-      title = t.tour.end.title;
-      body = t.tour.end.lines.map((line) => <p key={line}>{line}</p>);
-      choices = inHall ? (
-        <>
-          <Link href={rotundaHref} className="nova-choice">
-            {t.actions.toRotunda}
-          </Link>
-          <Choice onClick={() => actions.go({ kind: "choose" })}>{t.actions.otherHall}</Choice>
-        </>
-      ) : (
-        <>
-          <Choice onClick={() => actions.go({ kind: "hall", id: halls[0].id })}>{t.actions.choose}</Choice>
           <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
         </>
       );
       break;
+    }
   }
 
-  return { context, progress, title, body, choices };
+  return { context, title, body, choices };
 }
 
-function Choice({ onClick, children }: { onClick: () => void; children: ReactNode }) {
+function Choice({ onClick, main, children }: { onClick: () => void; main?: boolean; children: ReactNode }) {
   return (
-    <button type="button" className="nova-choice" onClick={onClick}>
+    <button type="button" className="nova-choice" data-main={main ? "" : undefined} onClick={onClick}>
       {children}
     </button>
+  );
+}
+
+function LinkChoice({ href, main, onClick, children }: { href: string; main?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <Link href={href} className="nova-choice" data-main={main ? "" : undefined} onClick={onClick}>
+      {children}
+    </Link>
   );
 }
 
@@ -350,13 +378,9 @@ function Choice({ onClick, children }: { onClick: () => void; children: ReactNod
 function Step({ direction, label, onClick }: { direction: "previous" | "next"; label: string; onClick: () => void }) {
   return (
     <button type="button" className="nova-choice nova-choice-icon" aria-label={label} title={label} onClick={onClick}>
-      <StepArrow direction={direction} />
+      <ArrowIcon className={direction === "next" ? "size-[1.05em] rtl:-scale-x-100" : "size-[1.05em] -scale-x-100 rtl:scale-x-100"} />
     </button>
   );
-}
-
-function StepArrow({ direction }: { direction: "previous" | "next" }) {
-  return <ArrowIcon className={direction === "next" ? "size-[1.05em] rtl:-scale-x-100" : "size-[1.05em] -scale-x-100 rtl:scale-x-100"} />;
 }
 
 /** The main choice: into the hall, through its display (a real link, so it also works as one). */
@@ -364,7 +388,8 @@ function EnterChoice({ href, label, actions }: { href: string; label: string; ac
   return (
     <a
       href={href}
-      className="nova-choice nova-choice-main"
+      className="nova-choice"
+      data-main=""
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
@@ -379,12 +404,9 @@ function EnterChoice({ href, label, actions }: { href: string; label: string; ac
 
 function Highlights({ items }: { items: readonly string[] }) {
   return (
-    <ul className="grid gap-1.5">
+    <ul className="nova-highlights">
       {items.map((item) => (
-        <li key={item} className="flex gap-2.5">
-          <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rotate-45 bg-gold" />
-          {item}
-        </li>
+        <li key={item}>{item}</li>
       ))}
     </ul>
   );

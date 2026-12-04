@@ -2,13 +2,15 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
+import { useRestored } from "@/components/memories/memory-store";
 import type { Locale } from "@/i18n/config";
 
 import { novaTexts } from "./i18n";
 import type { NovaCue } from "./nova-model";
 import { NovaPanel, type NovaActions, type NovaScreen } from "./nova-panel";
+import { covers, findSpot, obstacles, overSpot, PANEL_MIN, type NovaPanelSpot, type NovaSpot } from "./nova-placement";
 import { novaStore } from "./nova-store";
 import { hadUserGesture, speak, stopSpeaking, voiceSupported } from "./nova-voice";
 import type { NovaHall, NovaPlace } from "./types";
@@ -20,62 +22,75 @@ type Voice = "idle" | "speaking" | "unavailable" | "none";
 
 /** Never wait longer than this for the journey or the walk-in to end (if one of them stalls). */
 const ARRIVE_AT_LATEST_MS = 6000;
+/** How often she checks that she still covers nothing (displays turn, pieces pass, cards open). */
+const CHECK_MS = 800;
 
 /**
- * NOVA, the museum's guide, in the lower inline-end corner of the main hall
- * and of every hall's room: over the floor, clear of the displays and of
- * the controls.
+ * Her spot, where her panel goes over the page when it has no room, and her
+ * layer's corner and height (the window, or a room's stage), to turn the
+ * window's coordinates into her layer's.
+ */
+type Layout = { spot: NovaSpot; over: NovaPanelSpot; ox: number; oy: number; height: number };
+const same = (a: Layout | null, b: Layout) => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * NOVA, the museum's guide: in the main hall, in every hall's room and in
+ * every hall's gallery of pieces.
+ *
+ * Where she stands is measured (nova-placement.ts): never over a display,
+ * a stele, a piece, a card, the timeline or a control. As the page changes
+ * she stays where she is while it stays free, and moves (or becomes her
+ * small round button) when it no longer is. Her panel opens by itself only
+ * where it has room; if the visitor opens it where there is none, it goes
+ * over the page until they close it or move on.
  *
  * She arrives once the journey and the walk into a room are over
- * (html[data-journey] and .hall-stage[data-entering] gone: read only), so
- * her canvas is never built during them. She rises into view, waves, and
- * her panel opens beside her: one scene at a time (nova-panel.tsx), with a
- * few choices — explore the museum, the guided tour, choose a hall. She
- * knows where the visitor stands (`place`) and presents that hall from
- * its approved texts; she invents nothing.
+ * (html[data-journey] and .hall-stage[data-entering] gone: read only). Her
+ * panel holds one scene at a time (nova-panel.tsx); she presents each hall
+ * from its approved texts, and invents nothing. She leads to what the team
+ * built: the guided tour (/visite), the halls' own pages, the pieces (through
+ * the gallery's own buttons). She reads the memories of the future restored
+ * so far (the team's store), and never writes them.
  *
  * She reads her scenes aloud (nova-voice.ts) unless the visitor stopped her
- * voice; "Listen" reads the scene again. She can be minimised to a small
- * button and stays so from page to page; Escape minimises her too. What she
- * remembers lasts for the visit only (nova-store.ts).
- *
- * In the main hall she looks at the display the visitor points at or
- * reaches with the keyboard, and at the one she is presenting (lit as if
- * hovered). Everything she offers stays reachable without her.
+ * voice. Closing her panel lasts from page to page; Escape closes it too.
  */
-export function NovaRobot({
-  locale,
-  place,
-  halls,
-  rotundaHref,
-}: {
-  locale: Locale;
-  place: NovaPlace;
-  halls: NovaHall[];
-  /** The main hall's page (/[lang]/collections). */
-  rotundaHref: string;
-}) {
+export function NovaRobot({ locale, place, halls }: { locale: Locale; place: NovaPlace; halls: NovaHall[] }) {
   const t = novaTexts[locale];
   const rtl = locale === "ar";
   const hallId = place.kind === "hall" ? place.id : null;
+  /** In a room she stays on its stage (the text version below scrolls under nothing); elsewhere on the window. */
+  const anchor = place.kind === "hall" && place.route === "room" ? "stage" : "window";
   const router = useRouter();
+  const restored = useRestored();
 
   const host = useRef<HTMLDivElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
   const message = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const pill = useRef<HTMLButtonElement>(null);
 
   const [arrived, setArrived] = useState(false);
-  const [minimised, setMinimised] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [layout, setLayout] = useState<Layout | null>(null);
+  /** The visitor opened her panel where it had no room: over the page, until they close it or move on. */
+  const [forced, setForced] = useState(false);
   const [screen, setScreen] = useState<NovaScreen | null>(null);
   const [voice, setVoice] = useState<Voice>("none");
   const [reduced, setReduced] = useState(false);
   /** Said to screen readers when she arrives by herself (her name and her first scene). */
   const [announce, setAnnounce] = useState("");
 
-  /** After the next render: read the scene aloud, and move the focus to it (or to the small button). */
+  const layoutRef = useRef<Layout | null>(null);
+  const forcedRef = useRef(false);
+  const openRef = useRef(false);
+  useEffect(() => {
+    forcedRef.current = forced;
+    openRef.current = open;
+  }, [forced, open]);
+
+  /** After the next render: read the scene aloud, and move the focus to it (or back to her). */
   const speakNext = useRef(false);
-  const focusNext = useRef<"scene" | "pill" | null>(null);
+  const focusNext = useRef<"scene" | "dock" | null>(null);
   /** Each reading has a number: only the latest one may report its end. */
   const reading = useRef(0);
 
@@ -144,6 +159,58 @@ export function NovaRobot({
     draw.current?.();
   }, []);
 
+  /**
+   * Measures the page and finds her spot. She keeps the one she has while
+   * it covers nothing (`again`: measure afresh, after a resize).
+   */
+  const fit = useCallback(
+    (again = false): NovaSpot | null => {
+      const el = host.current;
+      if (!el) return null;
+      // On a room's stage: only when the stage is in view (its text version scrolls below).
+      if (anchor === "stage" && window.scrollY > 4) return layoutRef.current?.spot ?? null;
+      const rects = obstacles(el);
+      const current = layoutRef.current?.spot ?? null;
+      if (current && !again) {
+        if (forcedRef.current) return current;
+        const box = dock.current?.getBoundingClientRect();
+        const panel = el.querySelector(".nova-panel")?.getBoundingClientRect();
+        const free = (!box || covers(box, rects) === 0) && (!panel || covers(panel, rects) === 0);
+        if (free && current.dock.mode === "robot") return current;
+      }
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const robotH = Math.round(Math.min(7 * rem, Math.max(5.5 * rem, window.innerHeight * 0.14)));
+      const panelWidth = 23 * rem;
+      const next = findSpot({
+        rects,
+        rtl,
+        robot: { w: Math.round(robotH * 0.75), h: robotH },
+        button: { w: 3 * rem, h: 3 * rem },
+        panelWidth,
+      });
+      // Her button keeps its place while it is free, unless the robot now fits.
+      if (current && !again && current.dock.mode === "button" && next.dock.mode === "button") {
+        const box = dock.current?.getBoundingClientRect();
+        if (box && covers(box, rects) === 0) return current;
+      }
+      const origin = el.getBoundingClientRect();
+      const header = document.querySelector("header:not(.hall-intro)")?.getBoundingClientRect().bottom ?? 0;
+      const layout: Layout = {
+        spot: next,
+        over: overSpot(next.dock, panelWidth, header + 8),
+        ox: origin.left,
+        oy: origin.top,
+        height: origin.height,
+      };
+      if (!same(layoutRef.current, layout)) {
+        layoutRef.current = layout;
+        setLayout(layout);
+      }
+      return next;
+    },
+    [anchor, rtl],
+  );
+
   // Reduced motion, followed live.
   useEffect(() => {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -170,22 +237,15 @@ export function NovaRobot({
       timer = window.setTimeout(() => {
         const first = !hallId && !novaStore.welcomed();
         const followed = novaStore.takeFollow();
-        let tour = novaStore.tour();
-        // During the tour, the hall the visitor walked into is the current step.
-        if (hallId && tour !== null) {
-          tour = Math.max(0, halls.findIndex((h) => h.id === hallId));
-          novaStore.setTour(tour);
-        }
         if (first) novaStore.setWelcomed();
-        const small = novaStore.minimised() && !first;
+        const found = fit(true);
+        // Her panel opens by itself only where it has room, and not once the visitor has closed it.
+        const show = (first || !novaStore.minimised()) && (found?.panel?.room ?? 0) >= PANEL_MIN;
 
         if (voiceSupported()) setVoice("idle");
-        setMinimised(small);
-        setScreen(tour !== null ? { kind: "tour", step: tour } : hallId ? { kind: "here", chosen: followed } : { kind: "home", first });
+        setScreen(hallId ? { kind: "here", chosen: followed } : { kind: "home", first });
+        setOpen(show);
         setArrived(true);
-        if (small) return;
-        // Once her panel is drawn: who has appeared, and what she says first.
-        announceTimer = window.setTimeout(() => setAnnounce(`${t.label}. ${heading.current?.textContent ?? ""}`), 600);
 
         // She rises, waves, and turns to the visitor (fully, the first time).
         const now = performance.now() + 150;
@@ -196,6 +256,9 @@ export function NovaRobot({
         if (first) c.face = [now + 500, now + 5200];
         // Under reduced motion she draws on demand: once more when she turns back.
         redrawTimer = window.setTimeout(() => draw.current?.(), 5300);
+        if (!show) return;
+        // Once her panel is drawn: who has appeared, and what she says first.
+        announceTimer = window.setTimeout(() => setAnnounce(`${t.label}. ${heading.current?.textContent ?? ""}`), 600);
         // She speaks when she has something new to say: her introduction, a hall, a link of hers followed.
         speakNext.current = !novaStore.voiceOff() && hadUserGesture() && (first || followed || hallId !== null);
       }, 350);
@@ -216,13 +279,50 @@ export function NovaRobot({
       window.clearTimeout(announceTimer);
       silence();
     };
-  }, [hallId, halls, silence, t.label]);
+  }, [hallId, fit, silence, t.label]);
 
-  // A new scene (or NOVA back from minimised): she talks, takes the focus if the visitor asked, reads it aloud.
+  // She keeps out of the way: checked often, and as soon as the visitor resizes, scrolls, drags or types.
+  useEffect(() => {
+    if (!arrived) return;
+    let later = 0;
+    const check = (again: boolean) => {
+      const next = fit(again);
+      // No room left for her panel (a card opened, pieces came by): it steps aside, unless the visitor asked for it.
+      if (openRef.current && !forcedRef.current && next && (next.panel?.room ?? 0) < PANEL_MIN) setOpen(false);
+    };
+    const moved = () => {
+      // The visitor moves on: a panel opened over the page goes back to its own room, or closes.
+      if (forcedRef.current) setForced(false);
+      forcedRef.current = false;
+      window.clearTimeout(later);
+      later = window.setTimeout(() => check(true), 250);
+    };
+    const soon = () => {
+      window.clearTimeout(later);
+      later = window.setTimeout(() => check(false), 450);
+    };
+    const tick = window.setInterval(() => {
+      if (!document.hidden) check(false);
+    }, CHECK_MS);
+    window.addEventListener("resize", moved);
+    window.addEventListener("scroll", moved, { passive: true });
+    document.addEventListener("pointerup", soon);
+    document.addEventListener("keyup", soon);
+    return () => {
+      window.clearTimeout(later);
+      window.clearInterval(tick);
+      window.removeEventListener("resize", moved);
+      window.removeEventListener("scroll", moved);
+      document.removeEventListener("pointerup", soon);
+      document.removeEventListener("keyup", soon);
+    };
+  }, [arrived, fit]);
+
+  // A new scene (or her panel opened): she talks, takes the focus if the visitor asked, reads it aloud.
   useEffect(() => {
     if (!screen) return;
-    if (focusNext.current === "pill") pill.current?.focus();
-    if (minimised) {
+    if (focusNext.current === "dock") dock.current?.querySelector("button")?.focus();
+    if (!open) {
       focusNext.current = null;
       return;
     }
@@ -233,17 +333,10 @@ export function NovaRobot({
       speakNext.current = false;
       void say();
     }
-  }, [screen, minimised, animateTalk, say]);
+  }, [screen, open, animateTalk, say]);
 
   // In the main hall: the display of the hall she presents lights up, and she points at it.
-  const presented =
-    hallId || minimised || !screen
-      ? null
-      : screen.kind === "hall"
-        ? halls.find((h) => h.id === screen.id)?.href
-        : screen.kind === "tour"
-          ? halls[Math.min(screen.step, halls.length - 1)]?.href
-          : null;
+  const presented = hallId || !open || screen?.kind !== "hall" ? null : halls.find((h) => h.id === screen.id)?.roomHref;
   useEffect(() => {
     if (!presented) return;
     const el = [...document.querySelectorAll(".hall-display")].find((a) => a.getAttribute("href") === presented);
@@ -261,61 +354,9 @@ export function NovaRobot({
     };
   }, [presented, lookAtDisplay]);
 
-  // In the main hall her panel never covers a hall's entrance (nor the title above them): on wide
-  // screens it stays on the floor, below the displays; on upright screens, where the floor is too
-  // small, it goes up under the dome, between the header and the title. Measured when the view or
-  // the window changes; past the room it has, the panel scrolls inside.
-  const panelShown = arrived && !minimised && screen !== null;
-  useEffect(() => {
-    if (hallId || !panelShown) return;
-    let timer = 0;
-    const fit = () => {
-      const panel = host.current?.querySelector<HTMLElement>(".nova-panel");
-      const nova = host.current;
-      if (!panel || !nova) return;
-      panel.style.maxHeight = panel.style.top = panel.style.bottom = "";
-      panel.removeAttribute("data-dome");
-      const displays = [...document.querySelectorAll(".hall-display[data-placed]")].map((d) => d.getBoundingClientRect());
-      const box = panel.getBoundingClientRect();
-
-      if (window.matchMedia("(orientation: portrait)").matches) {
-        const title = document.querySelector(".hall-inscription")?.getBoundingClientRect();
-        const below = [...displays, ...(title ? [title] : [])].filter((r) => r.right > 0 && r.left < window.innerWidth && r.bottom > 0);
-        if (!below.length) return;
-        const top = (document.querySelector("header")?.getBoundingClientRect().bottom ?? 0) + 10;
-        const room = Math.min(...below.map((r) => r.top)) - 10 - top;
-        if (room < 140) return;
-        panel.setAttribute("data-dome", "");
-        panel.style.top = `${top - nova.getBoundingClientRect().top}px`;
-        panel.style.bottom = "auto";
-        panel.style.maxHeight = `${room}px`;
-        return;
-      }
-
-      const above = displays.filter((r) => r.right > box.left && r.left < box.right && r.bottom < box.bottom);
-      if (!above.length) return;
-      const floor = Math.max(...above.map((r) => r.bottom));
-      panel.style.maxHeight = `${Math.max(box.bottom - floor - 12, 140)}px`;
-    };
-    const later = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(fit, 450);
-    };
-    fit();
-    window.addEventListener("resize", later);
-    document.addEventListener("pointerup", later);
-    document.addEventListener("keyup", later);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("resize", later);
-      document.removeEventListener("pointerup", later);
-      document.removeEventListener("keyup", later);
-    };
-  }, [hallId, panelShown, screen]);
-
   // Where she is on screen (to aim her look).
   useEffect(() => {
-    const el = host.current;
+    const el = dock.current;
     if (!el) return;
     const measure = () => {
       cue.current.rect = el.getBoundingClientRect();
@@ -324,11 +365,13 @@ export function NovaRobot({
     const resize = new ResizeObserver(measure);
     resize.observe(el);
     window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, { passive: true });
     return () => {
       resize.disconnect();
       window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure);
     };
-  }, []);
+  }, [layout]);
 
   // What the visitor points at or focuses: a display (she presents it), or the cursor.
   useEffect(() => {
@@ -369,16 +412,20 @@ export function NovaRobot({
     };
   }, [lookAtDisplay]);
 
+  const close = () => {
+    silence();
+    novaStore.setMinimised(true);
+    focusNext.current = "dock";
+    setForced(false);
+    setOpen(false);
+  };
+
   const actions: NovaActions = {
     go: (next) => {
       silence();
       speakNext.current = !novaStore.voiceOff();
       focusNext.current = "scene";
       setScreen(next);
-    },
-    setTour: (step) => {
-      novaStore.setTour(step);
-      if (step !== null) actions.go({ kind: "tour", step });
     },
     enter: (href) => {
       silence();
@@ -388,31 +435,35 @@ export function NovaRobot({
       if (display) display.click();
       else router.push(href);
     },
+    openPiece: (index) => {
+      silence();
+      // The gallery's own button for the piece: it walks there and opens its card (and restores a memory).
+      const twin = document.querySelectorAll<HTMLButtonElement>(".piece-twin")[index];
+      setForced(false);
+      setOpen(false);
+      twin?.click();
+    },
     follow: () => {
       silence();
       novaStore.setFollow();
     },
-    minimise: () => {
-      silence();
-      novaStore.setMinimised(true);
-      focusNext.current = "pill";
-      setMinimised(true);
-    },
+    close,
   };
 
-  const reopen = () => {
+  const openPanel = () => {
     novaStore.setMinimised(false);
+    const found = fit(true);
+    setForced((found?.panel?.room ?? 0) < PANEL_MIN);
     const now = performance.now() + 100;
     const c = cue.current;
-    c.appear = now;
-    c.wave = [now + 700, now + 700 + 1900];
-    c.happy = [now + 700, now + 2600];
+    c.wave = [now + 300, now + 300 + 1900];
+    c.happy = [now + 300, now + 2200];
     speakNext.current = !novaStore.voiceOff();
     focusNext.current = "scene";
-    setMinimised(false);
+    setOpen(true);
   };
 
-  // Greeting her (the button over her body): she waves and says her scene again.
+  // Greeting her (the button over her body, panel open): she waves and says her scene again.
   const greet = () => {
     const now = performance.now();
     const c = cue.current;
@@ -452,35 +503,70 @@ export function NovaRobot({
         <SoundIcon off={voice !== "speaking"} />
       </button>
     ) : null;
-  const voiceNote = voice === "unavailable" ? <p className="type-small text-muted">{t.voice.unavailable}</p> : null;
+  const voiceNote = voice === "unavailable" ? <p>{t.voice.unavailable}</p> : null;
 
-  const open = panelShown;
+  // Her place, from the window's coordinates to her layer's (the window itself, or the room's stage).
+  const d = layout?.spot.dock;
+  const dockStyle: CSSProperties | undefined = layout && d ? { left: d.x - layout.ox, top: d.y - layout.oy, width: d.w, height: d.h } : undefined;
+  const inRoom = layout?.spot.panel && layout.spot.panel.room >= PANEL_MIN ? layout.spot.panel : null;
+  const panelSpot = layout ? (forced || !inRoom ? layout.over : inRoom) : null;
+  const panelStyle: CSSProperties | undefined =
+    layout && panelSpot
+      ? {
+          left: panelSpot.x - layout.ox,
+          width: panelSpot.width,
+          maxHeight: panelSpot.room,
+          ...(panelSpot.anchor === "top" ? { top: panelSpot.y - layout.oy } : { bottom: layout.height - (panelSpot.y - layout.oy) }),
+        }
+      : undefined;
+  const shown = arrived && layout !== null;
 
   return (
-    <div ref={host} className="nova" data-shown={open ? "" : undefined}>
-      {open && <NovaCanvas cue={cue} reduced={reduced} register={register} />}
-      {open && <button type="button" className="nova-hit" aria-label={t.greet} onClick={greet} />}
-      {open && (
+    <div ref={host} className="nova" data-anchor={anchor}>
+      {shown && d && (
+        <div ref={dock} className="nova-dock" data-mode={d.mode} style={dockStyle}>
+          {d.mode === "robot" ? (
+            <>
+              <NovaCanvas cue={cue} reduced={reduced} register={register} />
+              <button
+                type="button"
+                className="nova-hit"
+                aria-label={open ? t.greet : t.open}
+                aria-expanded={open}
+                aria-controls={open ? "nova-panel" : undefined}
+                onClick={open ? greet : openPanel}
+              />
+            </>
+          ) : (
+            <button
+              type="button"
+              className="nova-pill"
+              aria-label={open ? t.close : t.open}
+              aria-expanded={open}
+              aria-controls={open ? "nova-panel" : undefined}
+              onClick={open ? close : openPanel}
+            >
+              <NovaFace />
+            </button>
+          )}
+        </div>
+      )}
+      {shown && open && screen && (
         <NovaPanel
           t={t}
+          locale={locale}
           place={place}
           halls={halls}
-          rotundaHref={rotundaHref}
+          restored={restored}
           screen={screen}
           actions={actions}
           message={message}
           heading={heading}
           voice={voiceControl}
           note={voiceNote}
+          style={panelStyle}
+          over={panelSpot !== inRoom}
         />
-      )}
-      {arrived && minimised && (
-        <button ref={pill} type="button" className="nova-pill" aria-label={t.open} aria-expanded={false} onClick={reopen}>
-          <NovaFace />
-          <span className="font-latin" translate="no">
-            NOVA
-          </span>
-        </button>
       )}
       <p className="sr-only" aria-live="polite">
         {announce}
@@ -502,10 +588,10 @@ function SoundIcon({ off }: { off: boolean }) {
 function NovaFace() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className="nova-pill-face">
-      <circle cx="16" cy="16" r="14" fill="var(--color-ivory)" />
-      <rect x="6.5" y="10" width="19" height="12" rx="6" fill="var(--color-space)" />
-      <rect x="10.5" y="14" width="3.6" height="4" rx="1.8" fill="var(--color-ice)" />
-      <rect x="17.9" y="14" width="3.6" height="4" rx="1.8" fill="var(--color-ice)" />
+      <circle cx="16" cy="16" r="14" fill="#f5f5f7" />
+      <rect x="6.5" y="10" width="19" height="12" rx="6" fill="#111111" />
+      <rect x="10.5" y="14" width="3.6" height="4" rx="1.8" fill="#2997ff" />
+      <rect x="17.9" y="14" width="3.6" height="4" rx="1.8" fill="#2997ff" />
     </svg>
   );
 }

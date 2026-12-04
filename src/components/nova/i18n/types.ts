@@ -1,25 +1,25 @@
 /**
  * NOVA's own texts (kept apart from the shared dictionaries). Loaded in the
  * browser by NOVA herself (novaTexts[locale]), so they may hold functions.
- * What she says about each hall comes from the shared dictionary, never from here.
+ * What she says about each hall and piece comes from the team's texts, never from here.
  */
 export type NovaTexts = {
   /** Accessible name of her panel. */
   label: string;
   /** Under her name, in the panel: what she is. */
   role: string;
-  /** Name of the button over NOVA herself: greeting her makes her wave and repeat what she said. */
+  /** Name of the button over NOVA herself while her panel is open: she waves and says it again. */
   greet: string;
-  /** The small button that brings her back once minimised. */
+  /** The button that opens her panel (NOVA herself, or her small round button). */
   open: string;
-  minimise: string;
+  close: string;
 
-  /** First visit to the rotunda: who she is, and three ways to start. */
+  /** First visit to the main hall: who she is, and three ways to start. */
   welcome: { title: string; lines: string[]; question: string };
-  /** Back in the rotunda later in the visit (no second introduction). */
+  /** Back in the main hall later in the visit (no second introduction). */
   again: { title: string; question: string };
 
-  /** The three ways to start, and the other choices she offers. */
+  /** The choices she offers. */
   actions: {
     explore: string;
     tour: string;
@@ -29,38 +29,47 @@ export type NovaTexts = {
     otherHall: string;
     discover: string;
     readText: string;
+    /** From a hall's room: to its gallery of pieces, where its memories are restored. */
+    pieces: string;
+    memories: string;
     previous: string;
     next: string;
-    finish: string;
-    quitTour: string;
-    toRotunda: string;
   };
 
-  /** "Explore the museum": how to move around the rotunda. */
+  /** "Explore the museum": how to move around the main hall. */
   explore: { title: string; lines: string[] };
   /** "Choose a hall": the list of the six halls. */
   choose: { title: string; text: string; listLabel: string; here: string };
 
   /** "Hall 03": hall numbers stay in Western digits. */
   hallNumber: (n: number) => string;
-  /** Presenting a hall from the rotunda. */
+  /** Presenting a hall from the main hall. */
   present: { lead: string };
-  /** In the hall's own room. */
+  /** In the hall itself. */
   inside: { eyebrow: string; lead: string };
-  /** "What you will discover here": the exhibitions of the hall. */
+  /** "What you will discover here": the exhibitions of a room, or the pieces of a gallery. */
   discover: {
     title: string;
     exhibits: (n: number) => string;
     listLabel: string;
     translating: string;
     preparing: string;
+    /** In a gallery: its pieces, which she walks the visitor to. */
+    pieces: (n: number) => string;
+    piecesLabel: string;
   };
 
-  /** NOVA's guided tour: the six halls, in order. */
-  tour: {
-    eyebrow: string;
-    step: (i: number, n: number) => string;
-    end: { title: string; lines: string[] };
+  /** The memories of the future (the team's counter, read only). */
+  memories: {
+    title: string;
+    /** "3 memories restored out of 15". */
+    count: (n: number, total: number) => string;
+    /** "In this hall: 1 out of 3". */
+    here: (n: number, total: number) => string;
+    how: string;
+    /** From a room: where its memories are. */
+    where: string;
+    done: string;
   };
 
   /** Her voice (the browser's speech synthesis). */

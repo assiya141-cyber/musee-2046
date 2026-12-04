@@ -3,7 +3,7 @@ import type { HallId } from "@/i18n/types";
 /**
  * What NOVA knows about the museum, handed over by the page (plain data,
  * so it crosses from the server to the browser). Every fact she says comes
- * from here, that is from the approved texts: she invents nothing.
+ * from here, that is from the team's approved texts: she invents nothing.
  */
 
 /** One hall, as NOVA presents it (texts of the shared dictionary). */
@@ -12,21 +12,33 @@ export type NovaHall = {
   title: string;
   description: string;
   highlights: readonly string[];
-  /** The hall's page, e.g. /fr/collections/medecine. */
+  /** The hall's page for the visitor (hallHref: its corridor of pieces, or its room). */
   href: string;
+  /** Its room, behind its display in the main hall (/collections/<slug>). */
+  roomHref: string;
+  /** Its memories of the future (the team's memory ids): what NOVA counts, never changes. */
+  memoryIds: readonly string[];
 };
 
-/** One exhibition of the hall's text version (its anchor, number and title). */
-export type NovaExhibit = { id: string; number: string; title: string };
+/**
+ * One exhibition or piece NOVA can lead to: in a room, an anchor of its
+ * text version (`href`); in a corridor, a piece of the corridor (`kind`),
+ * reached through the corridor's own button for it.
+ */
+export type NovaExhibit = { id: string; number: string; title: string; href?: string; kind?: "archive" | "futur" };
 
-/** Where the visitor is: the rotunda, or one hall (and what its text version holds in this language). */
+/** Where the visitor is: the main hall, or one hall (its room or its corridor). */
 export type NovaPlace =
   | { kind: "rotunda" }
   | {
       kind: "hall";
       id: HallId;
-      /** The hall's exhibitions in this language (empty when not available). */
+      /** room: /collections/<slug> (3D room, steles, text version) · corridor: /salle/<id> (pieces). */
+      route: "room" | "corridor";
+      /** What she can lead to in this language (empty when not available). */
       exhibits: NovaExhibit[];
       /** ready: texts in this language · translating: French only for now · preparing: not written yet. */
       text: "ready" | "translating" | "preparing";
+      /** The team's tag words (corridor), as on the pieces. */
+      tags?: { archive: string; futur: string };
     };

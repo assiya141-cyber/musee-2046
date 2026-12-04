@@ -3,10 +3,13 @@ import { notFound, redirect } from "next/navigation";
 
 import { CollectionsHeader } from "@/components/collections/collections-header";
 import { HallCorridor } from "@/components/hall/hall-corridor";
+import { NovaRobot } from "@/components/nova/nova-robot";
 import { Timeline } from "@/components/timeline/timeline";
 import { locales, type Locale } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds, type Dictionary, type HallId } from "@/i18n/types";
+
+import { novaCorridorPlace, novaHalls } from "@/app/[lang]/collections/_salle/nova";
 
 import { hallHref, hallPieces, hasPieces, pieceHallOf } from "../hall-data";
 import { salleText } from "../i18n";
@@ -93,6 +96,8 @@ export default async function SallePage({ params }: PageProps<"/[lang]/salle/[id
       </main>
 
       <Timeline t={dict.timeline} />
+      {/* NOVA, the guide: she presents this hall and walks the visitor to its pieces. */}
+      <NovaRobot locale={locale} place={novaCorridorPlace(id, locale)} halls={novaHalls(dict, locale)} />
     </div>
   );
 }

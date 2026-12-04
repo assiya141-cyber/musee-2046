@@ -5,7 +5,7 @@ export const en = {
   role: "Museum 2046 guide",
   greet: "Say hello to NOVA and hear her message again",
   open: "Open NOVA, your guide",
-  minimise: "Minimise NOVA",
+  close: "Close NOVA’s panel",
 
   welcome: {
     title: "Hello, I’m NOVA",
@@ -26,11 +26,10 @@ export const en = {
     otherHall: "Another hall",
     discover: "What you’ll discover",
     readText: "Read the text version",
+    pieces: "See the hall’s pieces",
+    memories: "My memories",
     previous: "Previous hall",
     next: "Next hall",
-    finish: "End the tour",
-    quitTour: "Leave the tour",
-    toRotunda: "Back to the main hall",
   },
 
   explore: {
@@ -66,16 +65,19 @@ export const en = {
     translating:
       "The texts of this hall are still being translated. You can already read them in French in the text version.",
     preparing: "The detailed exhibitions of this hall are being prepared. Meanwhile, here are its main themes:",
+    pieces: (n) => `This hall shows ${n} pieces, from the oldest to the most recent. Choose one: I’ll take you to it.`,
+    piecesLabel: "The pieces of this hall",
   },
 
-  tour: {
-    eyebrow: "Guided tour",
-    step: (i, n) => `Step ${i} of ${n}`,
-    end: {
-      title: "You have visited all six halls!",
-      lines: ["Thank you for following me.", "Come back to any hall whenever you like: I’ll be there to guide you."],
-    },
+  memories: {
+    title: "Your memories of the future",
+    count: (n, total) => (n === 1 ? `1 memory restored out of ${total}.` : `${n} memories restored out of ${total}.`),
+    here: (n, total) => `In this hall: ${n} out of ${total}.`,
+    how: "Open a piece marked “Memory of the future” to restore it.",
+    where: "This hall’s memories are restored among its pieces.",
+    done: "You have restored every memory of the future. Thank you!",
   },
+
 
   voice: {
     lang: "en-GB",

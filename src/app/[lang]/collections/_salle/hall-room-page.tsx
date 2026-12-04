@@ -13,7 +13,7 @@ import { hallIds, type HallId } from "@/i18n/types";
 
 import { iaContent } from "../ia/i18n";
 import { medecineContent } from "../medecine/i18n";
-import { novaHallPlace, novaHalls } from "./nova";
+import { novaHalls, novaRoomPlace } from "./nova";
 import { hallPath } from "./slugs";
 
 /** What each hall has to read, in this language (approved texts only). */
@@ -95,9 +95,8 @@ export async function HallRoomPage({ id }: { id: HallId }) {
           />
           <NovaRobot
             locale={locale}
-            place={novaHallPlace(id, text)}
+            place={novaRoomPlace(id, text)}
             halls={novaHalls(dict, locale)}
-            rotundaHref={`/${locale}/collections`}
           />
         </section>
 
