@@ -2,13 +2,13 @@ import type { Dictionary } from "../types";
 
 const fr = {
   meta: {
-    title: "Museum 2046 · Un voyage à travers le temps",
+    title: "Musée 2046 · Un voyage à travers le temps",
     description:
-      "Museum 2046 : six salles, de l’intelligence artificielle à l’humanité et la société, pour comprendre les sciences et les avancées humaines qui dessinent 2046.",
+      "Le Musée 2046 : six salles, de l’intelligence artificielle à l’humanité et la société, pour comprendre les sciences et les avancées humaines qui dessinent 2046.",
   },
   skipLink: "Aller au contenu",
   header: {
-    homeLabel: "Museum 2046, accueil",
+    homeLabel: "Musée 2046, accueil",
     navLabel: "Navigation principale",
     nav: {
       collections: "Collections",
@@ -36,7 +36,7 @@ const fr = {
   },
   hero: {
     eyebrow: ["Explorer", "Découvrir", "Apprendre"],
-    title: "Museum",
+    title: "Musée",
     tagline: ["Un voyage à travers le temps,", "vers l’avenir."],
     primaryCta: "Entrer dans le musée",
     tourCta: "Visite guidée",

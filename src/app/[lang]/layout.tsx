@@ -1,22 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Inter, Space_Grotesk } from "next/font/google";
 
 import { AmbientSound } from "@/components/ambient/ambient-sound";
 import { ambientTexts } from "@/components/ambient/i18n";
 import { JourneyProvider } from "@/components/journey/journey-provider";
 import { directionOf, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import { siteName } from "@/i18n/site-name";
 import "../globals.css";
 
-/** Latin serif for display, titles and overlines. Preloaded on all locales (the wordmark is Latin everywhere). */
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
+/**
+ * Three faces (globals.css, "Fonts"):
+ * - Space Grotesk for headings and the logo: geometric, a little technical,
+ *   the voice of a museum of the future;
+ * - Inter for every paragraph, button and label: very readable on small screens;
+ * - IBM Plex Sans Arabic for Arabic, headings and text alike.
+ */
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
   subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
+  weight: ["500", "600"],
   display: "swap",
 });
 
-/** Text face for paragraphs, lists, buttons and cards (reference/DESIGN.md §3). */
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin", "latin-ext"],
@@ -24,19 +30,7 @@ const inter = Inter({
   display: "swap",
 });
 
-/**
- * Arabic faces are not preloaded: the browser only downloads them when
- * Arabic glyphs are drawn (unicode-range), so FR and EN never fetch them.
- */
-const amiri = Amiri({
-  variable: "--font-amiri",
-  subsets: ["arabic"],
-  weight: ["400", "700"],
-  display: "swap",
-  preload: false,
-});
-
-/** Arabic text; Amiri above stays for Arabic titles. */
+/** Not preloaded: the browser only downloads it when Arabic glyphs are drawn (unicode-range), so FR and EN never fetch it. */
 const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-plex-arabic",
   subsets: ["arabic"],
@@ -54,13 +48,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary(locale);
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-    title: { default: dict.meta.title, template: "%s · Museum 2046" },
+    title: { default: dict.meta.title, template: `%s · ${siteName[locale]}` },
     description: dict.meta.description,
     alternates: {
       canonical: `/${locale}`,
       languages: { ...Object.fromEntries(locales.map((l) => [l, `/${l}`])), "x-default": "/fr" },
     },
-    openGraph: { locale, siteName: "Museum 2046", title: dict.meta.title, description: dict.meta.description },
+    openGraph: { locale, siteName: siteName[locale], title: dict.meta.title, description: dict.meta.description },
   };
 }
 
@@ -91,7 +85,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       data-scroll-behavior="smooth"
       // The boot script below may add data-text-size / data-intro before hydration.
       suppressHydrationWarning
-      className={`${cormorant.variable} ${amiri.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />

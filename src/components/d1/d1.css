@@ -25,6 +25,8 @@
   --d1-hairline: rgb(245 245 247 / 0.12);
 
   --d1-font: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  /* Headings and big numbers: Space Grotesk (globals.css, "Fonts"). */
+  --d1-font-display: var(--font-space-grotesk), var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
   --d1-ease-ui: cubic-bezier(0.25, 0.1, 0.25, 1);
   --d1-ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -38,6 +40,7 @@
 }
 .d1:lang(ar) {
   --d1-font: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --d1-font-display: var(--d1-font);
 }
 
 /* ── Type scale (Apple, with a phone size) ───────────────────────────── */
@@ -51,6 +54,14 @@
 .d1-strong {
   font-family: var(--d1-font);
   font-weight: 600;
+}
+/* Headings and big numbers in the heading face; labels stay in Inter. */
+.d1-hero,
+.d1-feature,
+.d1-section,
+.d1-metric,
+.d1-card-title {
+  font-family: var(--d1-font-display);
 }
 .d1-hero {
   font-size: clamp(3rem, 4vw + 1.5rem, 5rem);
@@ -130,6 +141,10 @@
 .d1-latin {
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.015em;
+}
+/* …in the heading face when they sit inside a heading. */
+:is(.d1-hero, .d1-feature, .d1-section, .d1-metric, .d1-card-title) .d1-latin {
+  font-family: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 .d1-steel {

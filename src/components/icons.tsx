@@ -38,6 +38,70 @@ export function MuseumLogo(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/**
+ * The round logo: a badge with the portico (MuseumLogo above) in the centre,
+ * the museum's word on the top arc and "2046", in Signal Orange (the future),
+ * on the bottom arc. The text follows the page's language (src/i18n/site-name.ts).
+ * Decorative: the link around it carries the name (aria-label).
+ * `idPrefix` must be unique on the page: the arcs are referenced by id.
+ */
+export function MuseumBadge({
+  word,
+  idPrefix,
+  arabic = false,
+  ...props
+}: SVGProps<SVGSVGElement> & { word: string; idPrefix: string; arabic?: boolean }) {
+  const top = `${idPrefix}-arc-top`;
+  const bottom = `${idPrefix}-arc-bottom`;
+  // Latin capitals are spaced out a little; Arabic never is (it would break the joined letters).
+  const text = {
+    fontFamily: "var(--font-display)",
+    fontWeight: 600,
+    fontSize: arabic ? 22 : 19,
+    letterSpacing: arabic ? 0 : 1.6,
+  } as const;
+  return (
+    <svg viewBox="0 0 120 120" aria-hidden focusable="false" {...props}>
+      <defs>
+        {/* Both arcs run left to right, so both texts read upright. */}
+        <path id={top} d="M 15 60 A 45 45 0 0 1 105 60" fill="none" />
+        <path id={bottom} d="M 15 60 A 45 45 0 0 0 105 60" fill="none" />
+      </defs>
+      <circle cx="60" cy="60" r="58" fill="#000" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="60" cy="60" r="32" fill="none" stroke="var(--color-graphite, #6e6e73)" strokeWidth="1" />
+      <text fill="currentColor" style={text} dominantBaseline="central" textAnchor="middle" direction="ltr">
+        <textPath href={`#${top}`} startOffset="50%">
+          {word}
+        </textPath>
+      </text>
+      <text
+        fill="var(--signal-orange, #ff791b)"
+        style={{ ...text, fontSize: 19, letterSpacing: 1.6 }}
+        dominantBaseline="central"
+        textAnchor="middle"
+        direction="ltr"
+      >
+        <textPath href={`#${bottom}`} startOffset="50%">
+          2046
+        </textPath>
+      </text>
+      {/* Two dots where the words meet. */}
+      <circle cx="15" cy="60" r="2.2" fill="currentColor" />
+      <circle cx="105" cy="60" r="2.2" fill="currentColor" />
+      {/* The portico, scaled from MuseumLogo's 548 × 538 drawing. */}
+      <g transform="translate(41.4 41.7) scale(0.068)" fill="currentColor">
+        <polygon points="0,174 548,0 548,32 0,206" />
+        <rect x="49" y="219" width="30" height="263" />
+        <rect x="154" y="184" width="30" height="298" />
+        <rect x="259" y="149" width="30" height="333" />
+        <rect x="365" y="113" width="30" height="369" />
+        <rect x="470" y="78" width="30" height="404" fill="var(--signal-orange, #ff791b)" />
+        <rect x="0" y="508" width="548" height="30" />
+      </g>
+    </svg>
+  );
+}
+
 /** Points forward in reading order: flipped in Arabic by the caller (rtl:-scale-x-100). */
 export function ArrowIcon(props: SVGProps<SVGSVGElement>) {
   return (

@@ -119,16 +119,21 @@
 }
 
 @theme {
-  /* One family (DESIGN1 §3.1): Inter, with IBM Plex Sans Arabic for Arabic. */
+  /* Fonts (loaded in src/app/[lang]/layout.tsx with next/font):
+     - headings (h1, h2, h3, big numbers, the logo): Space Grotesk;
+     - text (paragraphs, buttons, labels, tags): Inter;
+     - Arabic: IBM Plex Sans Arabic for both (below).
+     --font-display = headings, --font-sans = text. --font-serif is an old
+     name kept so older pages keep working: it is the text face. */
   --font-serif: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
   --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Arabic: IBM Plex Sans Arabic everywhere; Latin glyphs inside Arabic text
-   ("2046") fall through to Inter. */
+/* Arabic: IBM Plex Sans Arabic everywhere (headings and text); Latin glyphs
+   inside Arabic text ("2046") fall through to Inter. */
 html:lang(ar) {
   --font-serif: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -329,9 +334,9 @@ html:lang(ar) {
   font-weight: 600;
 }
 
-/* "Museum 2046" next to the temple: Latin in every language. */
+/* The museum's name next to the logo, in the heading face. */
 @utility wordmark {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.0625rem;
   letter-spacing: -0.022em;
@@ -1864,6 +1869,18 @@ body {
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Headings use the heading face by default. In the base layer, so any
+   class on a heading (type-card-title, d1-strong…) still decides. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
 }
 
 ::selection {
