@@ -5,13 +5,13 @@ import { useMemo } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-import { hallPhotos } from "@/components/collections/assets";
 import type { HallId } from "@/i18n/types";
 
 import { registerPieces } from "../room-inside";
 import { frameOf, PICTURE_DEPTH, ROOM_DEPTH, roomLean, SILL, type Bay } from "../room-frame";
 import { trackTexture } from "../room-progress";
 import { bayTransform, light, materials } from "./common";
+import { emblemTexture } from "./emblem-texture";
 
 /**
  * The six exhibition rooms behind the display openings. Each is a lit
@@ -44,9 +44,9 @@ const TINT: Record<HallId, string> = {
 };
 
 const room = {
-  wall: new THREE.MeshStandardMaterial({ color: "#121a2b", metalness: 0.3, roughness: 0.6 }),
-  floor: new THREE.MeshStandardMaterial({ color: "#0b111e", metalness: 0.5, roughness: 0.2 }),
-  front: new THREE.MeshBasicMaterial({ color: "#05070c" }),
+  wall: new THREE.MeshStandardMaterial({ color: "#111111", metalness: 0.3, roughness: 0.6 }),
+  floor: new THREE.MeshStandardMaterial({ color: "#0b0b0b", metalness: 0.5, roughness: 0.2 }),
+  front: new THREE.MeshBasicMaterial({ color: "#050505" }),
   glassCase: new THREE.MeshStandardMaterial({ color: "#cfe2ff", metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false }),
   white: new THREE.MeshStandardMaterial({ color: "#dfe4ee", metalness: 0.6, roughness: 0.3 }),
 };
@@ -54,32 +54,20 @@ const room = {
 /** Shape of every picture panel (width / height): all six are cropped to it. */
 const PICTURE_ASPECT = 4 / 3;
 
-/** The hall's picture, cropped to the panel like CSS "cover": centred, never stretched. */
-function usePhoto(id: HallId) {
+/**
+ * The hall's emblem, the homepage's line drawing lit in bronze on black
+ * (emblem-texture.tsx), on the panel at the back of the room. Already 4:3,
+ * the panel's shape: nothing to crop.
+ */
+function useEmblem(id: HallId) {
   const invalidate = useThree((s) => s.invalidate);
   const maxAnisotropy = useThree((s) => s.gl.capabilities.getMaxAnisotropy());
   return useMemo(() => {
     const loaded = trackTexture();
-    const texture = new THREE.TextureLoader().load(
-      hallPhotos[id].src.src,
-      (t) => {
-        const image = t.image as { width: number; height: number };
-        const aspect = image.width / image.height;
-        if (aspect > PICTURE_ASPECT) {
-          t.repeat.set(PICTURE_ASPECT / aspect, 1);
-          t.offset.set((1 - t.repeat.x) / 2, 0);
-        } else {
-          t.repeat.set(1, aspect / PICTURE_ASPECT);
-          t.offset.set(0, (1 - t.repeat.y) / 2);
-        }
-        t.needsUpdate = true;
-        loaded();
-        invalidate();
-      },
-      undefined,
-      loaded,
-    );
-    texture.colorSpace = THREE.SRGBColorSpace;
+    const texture = emblemTexture(id, () => {
+      loaded();
+      invalidate();
+    });
     texture.anisotropy = Math.min(8, maxAnisotropy);
     return texture;
   }, [id, invalidate, maxAnisotropy]);
@@ -88,7 +76,7 @@ function usePhoto(id: HallId) {
 /* ── The room ─────────────────────────────────────────────────────────── */
 
 function Room({ bay }: { bay: Bay }) {
-  const photo = usePhoto(bay.id);
+  const photo = useEmblem(bay.id);
   const tint = TINT[bay.id];
   const width = bay.width + 1.4;
   const height = bay.height + 1.0;
@@ -159,7 +147,8 @@ function Room({ bay }: { bay: Bay }) {
     };
   }, [bay, width, height, y0, d]);
 
-  const lightMat = useMemo(() => new THREE.MeshBasicMaterial({ color: light(tint, 1.35).lerp(light("#ffe2bd", 1.35), 0.45) }), [tint]);
+  // A neutral warm light in every room: the emblem and the pieces carry the colour.
+  const lightMat = useMemo(() => new THREE.MeshBasicMaterial({ color: light("#e8dcc8", 0.55) }), []);
   const { position, rotation } = bayTransform(bay);
   return (
     <group position={position} rotation={rotation}>
@@ -168,7 +157,7 @@ function Room({ bay }: { bay: Bay }) {
       <mesh geometry={shell.floor} material={room.floor} />
       <mesh geometry={shell.lights} material={lightMat} />
       <mesh geometry={shell.picture}>
-        <meshBasicMaterial map={photo} color={light("#ffffff", 0.92)} />
+        <meshBasicMaterial map={photo} color={light("#ffffff", 0.95)} />
       </mesh>
       <mesh geometry={shell.rim} material={materials().warmSoft} />
       {/* The pieces move with the room's lean, at their typical depth (not sheared). */}
