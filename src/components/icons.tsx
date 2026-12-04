@@ -178,6 +178,30 @@ export function CalendarIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Six rooms side by side, for "the halls". */
+export function HallsIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden {...props}>
+      <rect x="2" y="3" width="4.5" height="6" rx="1" />
+      <rect x="7.75" y="3" width="4.5" height="6" rx="1" />
+      <rect x="13.5" y="3" width="4.5" height="6" rx="1" />
+      <rect x="2" y="11" width="4.5" height="6" rx="1" />
+      <rect x="7.75" y="11" width="4.5" height="6" rx="1" />
+      <rect x="13.5" y="11" width="4.5" height="6" rx="1" />
+    </svg>
+  );
+}
+
+/** A spark, for a memory of the future. */
+export function MemoryIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden {...props}>
+      <path d="M10 2.5c.6 3.9 2.6 5.9 6.5 6.5-3.9.6-5.9 2.6-6.5 6.5-.6-3.9-2.6-5.9-6.5-6.5 3.9-.6 5.9-2.6 6.5-6.5Z" />
+      <path d="M16 14.5v3M14.5 16h3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function DocumentIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden {...props}>

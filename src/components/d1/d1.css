@@ -168,6 +168,27 @@
 .d1-band-black .d1-tile {
   background: var(--d1-stage);
 }
+/* The museum's name next to the round badge, in the global bar. */
+.d1-header-name {
+  font-family: var(--d1-font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--d1-porcelain);
+}
+.d1:lang(ar) .d1-header-name {
+  letter-spacing: 0;
+}
+
+/* A number tile that is a link (the museum in numbers): one step up on hover. */
+.d1-metric-tile {
+  transition: background-color 0.2s var(--d1-ease-ui);
+  &:hover {
+    background: var(--d1-ink);
+  }
+}
 
 /* ── Glass (Halo), for the floating layer only ───────────────────────── */
 

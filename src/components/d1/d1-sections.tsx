@@ -3,7 +3,8 @@ import Link from "next/link";
 import { hallHref, hallPieces } from "@/app/[lang]/salle/hall-data";
 import { salleText } from "@/app/[lang]/salle/i18n";
 import { HallVisual } from "@/components/hall-visuals";
-import { ArrowIcon } from "@/components/icons";
+import { ArrowIcon, CalendarIcon, CubeIcon, HallsIcon, MemoryIcon } from "@/components/icons";
+import { FIRST_YEAR, LAST_YEAR, pieces } from "@/content/pieces";
 import type { Locale } from "@/i18n/config";
 import { hallIds, type Dictionary } from "@/i18n/types";
 
@@ -14,15 +15,38 @@ import insoliteAr from "@/app/[lang]/collection-insolite/i18n/ar";
 import insoliteEn from "@/app/[lang]/collection-insolite/i18n/en";
 import insoliteFr from "@/app/[lang]/collection-insolite/i18n/fr";
 
+import { CountUp } from "./count-up";
 import { d1Text } from "./text";
 
 /** The two exhibitions' own texts (each page keeps its texts in its folder). */
 const expoTexts = { fr: expoFr, ar: expoAr, en: expoEn };
 const insoliteTexts = { fr: insoliteFr, ar: insoliteAr, en: insoliteEn };
 
-/** DESIGN1 §6.8: the museum in numbers. Colour only where the number means it (the future). */
+/**
+ * DESIGN1 §6.8: the museum in numbers. Each tile is a link: an icon, the
+ * number (counted up once when it comes into view), a sentence that says
+ * what it means, and where it leads. The numbers are read from the data,
+ * so they stay true. Colour only where the number means it (the future).
+ */
 export function D1Metrics({ locale }: { locale: Locale }) {
   const t = d1Text(locale).metrics;
+  const futurCount = pieces.filter((p) => p.kind === "futur").length;
+  const tiles = [
+    {
+      key: "pieces",
+      value: pieces.length,
+      icon: CubeIcon,
+      href: `/${locale}/collections`,
+      text: t.items.pieces.text.replace("{a}", String(pieces.length - futurCount)).replace("{f}", String(futurCount)),
+    },
+    { key: "halls", value: hallIds.length, icon: HallsIcon, href: `/${locale}#halls`, text: t.items.halls.text },
+    // The 2006 → 2046 timeline lives at the bottom of the 2046 hall (/collections).
+    { key: "years", value: LAST_YEAR - FIRST_YEAR, icon: CalendarIcon, href: `/${locale}/collections#frise`, text: t.items.years.text },
+    // One memory per piece of the future. #souvenirs opens the "restored
+    // memories" panel of the header counter (header-tools.tsx).
+    { key: "memories", value: futurCount, icon: MemoryIcon, href: "#souvenirs", text: t.items.memories.text, future: true },
+  ] as const;
+
   return (
     <section
       aria-labelledby="d1-metrics"
@@ -33,20 +57,26 @@ export function D1Metrics({ locale }: { locale: Locale }) {
           {t.heading}
         </h2>
         <p className="d1-lead d1-steel d1-reveal mt-4">{t.intro}</p>
-        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
-          {t.items.map((m) => (
-            <li
-              key={m.label}
-              className="d1-tile d1-reveal flex min-h-36 flex-col justify-between gap-5 p-5 sm:min-h-44 sm:p-6"
-            >
-              <span
-                className={`d1-metric d1-latin ${m.future ? "d1-future" : ""}`}
-              >
-                {m.value}
-              </span>
-              <span className="d1-strong d1-steel">{m.label}</span>
-            </li>
-          ))}
+        <ul className="mt-12 grid gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
+          {tiles.map((m) => {
+            const Icon = m.icon;
+            const future = "future" in m && m.future;
+            // A link inside this page (#souvenirs) is a plain <a>, so the browser fires "hashchange".
+            const Tile = m.href.startsWith("#") ? "a" : Link;
+            return (
+              <li key={m.key} className="d1-reveal flex">
+                <Tile href={m.href} className="d1-tile d1-metric-tile group flex w-full flex-col gap-4 p-5 sm:p-6">
+                  <Icon className={`size-5 ${future ? "d1-future" : "d1-steel"}`} />
+                  <CountUp value={m.value} className={`d1-metric d1-latin ${future ? "d1-future" : ""}`} />
+                  <span className="d1-body d1-steel">{m.text}</span>
+                  <span className="d1-link mt-auto inline-flex items-center gap-1.5 pt-2 group-hover:underline">
+                    {t.items[m.key].cta}
+                    <ArrowIcon aria-hidden className="size-4 shrink-0 rtl:-scale-x-100" />
+                  </span>
+                </Tile>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

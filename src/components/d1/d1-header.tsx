@@ -46,8 +46,11 @@ export function D1Bars({
     <>
       <header className="d1-global">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-5 md:gap-8">
-          <Link href={home} aria-label={homeLabel} className="d1-navlink flex shrink-0 items-center">
+          {/* The arc text of the badge is too small to read at 40px: the name is
+              written next to it (on large screens, it is in the local bar right below). */}
+          <Link href={home} aria-label={homeLabel} className="d1-navlink flex shrink-0 items-center gap-2.5">
             <MuseumBadge word={badgeWord[locale]} arabic={locale === "ar"} idPrefix="logo-header" className="size-10" />
+            <span className="d1-header-name lg:hidden">{siteName[locale]}</span>
           </Link>
           <nav aria-label={navLabel} className="min-w-0 flex-1">
             <ul className="flex items-center gap-4 overflow-x-auto md:justify-center md:gap-10">

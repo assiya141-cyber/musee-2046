@@ -107,6 +107,20 @@ export function MemoryCounter({
   const panel = useRef<HTMLDivElement>(null);
   usePanelPlacement(button, panel);
 
+  // A link to #souvenirs (the homepage's "memories" tile) opens this panel.
+  // The hash is then cleared, so the same link works again.
+  useEffect(() => {
+    const open = () => {
+      if (location.hash !== "#souvenirs" || !panel.current || !button.current) return;
+      button.current.focus();
+      panel.current.showPopover();
+      history.replaceState(history.state, "", location.pathname + location.search);
+    };
+    open();
+    addEventListener("hashchange", open);
+    return () => removeEventListener("hashchange", open);
+  }, []);
+
   const value = t.memoriesValue.replace("{n}", String(count)).replace("{total}", String(MEMORY_TOTAL));
   const face = (
     <>
@@ -126,11 +140,11 @@ export function MemoryCounter({
   );
 
   // Without the panel's data (older headers): the plain counter.
-  if (!memories || !text || !locale) return <p className={`header-tool memory-count ${className}`}>{face}</p>;
+  if (!memories || !text || !locale) return <p id="souvenirs" className={`header-tool memory-count ${className}`}>{face}</p>;
 
   return (
     <>
-      <button ref={button} type="button" popoverTarget={id} className={`header-tool memory-count ${className}`}>
+      <button ref={button} id="souvenirs" type="button" popoverTarget={id} className={`header-tool memory-count ${className}`}>
         {face}
       </button>
       <ToolPanel id={id} panel={panel} heading={text.heading} close={text.close}>

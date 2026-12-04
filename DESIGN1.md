@@ -69,13 +69,18 @@ Bronze is **never used for text or buttons**. It is light falling on objects, as
 ## 3. Typography
 
 ### 3.1 Families
+> **Decided by the team (step 1, December 2026):** headings in **Space Grotesk**, text in **Inter**, Arabic in **IBM Plex Sans Arabic**. Do not change these faces without the team's agreement.
+
 | Use | Latin | Arabic | Why |
 |---|---|---|---|
-| Display and headings | **Inter** 600 | **IBM Plex Sans Arabic** 600 | Inter is the substitute for SF Pro that Apple's reference itself suggests, and it is free |
-| Text and interface | **Inter** 400 / 600 | **IBM Plex Sans Arabic** 400 / 500 | Very readable on small screens |
-| Numbers in tiles | Inter with `font-variant-numeric: tabular-nums` | the same figures | Numbers do not jump when they change (counter, timeline) |
+| Display and headings (h1, h2, h3, card titles, big numbers, the logo) | **Space Grotesk** 600 | **IBM Plex Sans Arabic** 600 | Geometric and a little technical: the voice of a museum of the future, still calm and very legible |
+| Text and interface (paragraphs, buttons, labels, tags, header links) | **Inter** 400 / 600 | **IBM Plex Sans Arabic** 400 / 500 | Very readable on small screens |
+| Numbers in tiles | Space Grotesk with `font-variant-numeric: tabular-nums` | the same figures | Numbers do not jump when they change (counter, timeline) |
 
-No third family. No decorative face.
+- **In code:** loaded with `next/font/google` in `src/app/[lang]/layout.tsx`; used through the CSS variables of `globals.css`: `--font-display` (headings) and `--font-sans` (text). In Arabic both point to IBM Plex Sans Arabic. On the homepage (`d1.css`): `--d1-font-display` and `--d1-font`.
+- `h1`, `h2`, `h3` take the heading face by default (base layer of `globals.css`); a class on the heading (e.g. `type-card-title`, `d1-strong`) still decides.
+- Small labels (`body-strong`, `caption`) stay in Inter, even when they are headings.
+- No fourth family. No decorative face.
 
 ### 3.2 Scale (Apple's, with a phone size)
 | Role | Weight | Desktop | Phone | Line height | Tracking (Latin only) | Use |
@@ -189,7 +194,7 @@ Glass that carries text gets a dark veil underneath (`rgba(17,17,17,.72)`, or `.
 
 ### 6.1 Global bar
 - 44px high, `#111111`.
-- The museum's mark at the start, links in `caption` (12px) at 80% Porcelain, languages FR · AR · EN at the end.
+- The museum's mark at the start (the round badge `MuseumBadge`, 40px, with the museum's name written next to it: the arc text is too small to read at that size), links in `caption` (12px) at 80% Porcelain, languages FR · AR · EN at the end.
 - It scrolls away.
 
 ### 6.2 Local bar
@@ -271,10 +276,10 @@ Glass that carries text gets a dark veil underneath (`rgba(17,17,17,.72)`, or `.
 - **Alternatives:** moved with the arrow keys; every piece also has a "See in 2046" button. It does not appear with `prefers-reduced-motion` or on weak devices.
 
 ### 6.15 Cards floating over the picture (from Superhuman)
-- Over the stage: two small glass cards, about 240px wide.
+- Around the Earth on the stage: two small glass cards, about 240px wide.
 - Each card: tag, year, piece name. One ARCHIVE, one SOUVENIR DU FUTUR.
+- The ARCHIVE card sits **above** the Earth (start side), the SOUVENIR DU FUTUR card **below** it (end side): past on top, future underneath. They are in the page's flow, so they never cover the Earth or each other, on every screen size (phone included).
 - **Goal:** the story (past and future) is understood at first glance.
-- Hidden on a phone; the pieces stay reachable in the halls and the accessible version.
 
 ### 6.16 Timeline
 - A glass capsule at the bottom of the screen, 36px corners.
@@ -367,7 +372,7 @@ The older token names (`night`, `abyss`, `teal`, `ivory`, `gold`, `muted`…) st
 ### 11.2 Utilities
 | Need | Class |
 |---|---|
-| Type scale | `type-hero`, `type-section`, `type-hall-title`, `type-lead`, `type-body`, `type-small`, `type-card-title`, `type-ui`, `type-overline`… (all in Inter / Plex Arabic, on the scale of §3.2) |
+| Type scale | `type-hero`, `type-section`, `type-hall-title`, `type-lead`, `type-body`, `type-small`, `type-card-title`, `type-ui`, `type-overline`… (headings in Space Grotesk, text in Inter, Arabic in Plex Arabic, on the scale of §3.2) |
 | Main button | `btn-gold` (now the Apple Blue pill; the old name is kept) |
 | Secondary button | `btn-outline` |
 | Glass | `glass` (floating layer), `glass-panel` (menus) |
