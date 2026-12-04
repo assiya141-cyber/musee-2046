@@ -1013,145 +1013,406 @@ html:lang(ar) {
   }
 }
 
-/* NOVA, the guide, beside the visitor: the lower inline-end corner, over
-   the floor, below the displays and above the corner controls (and above
-   the look hint on narrow screens, where it is raised). Her canvas is
-   transparent; only the button over her body takes the pointer. */
+/* NOVA, the guide (DESIGN1). nova-robot.tsx measures where she may stand
+   (nova-placement.ts: never over a display, a stele, a piece, a card, the
+   timeline or a control) and places her dock and her panel there, in px.
+   Her layer takes no pointer; only her own controls do. In a room she
+   stays on its stage; elsewhere on the window. */
 .nova {
-  position: absolute;
-  z-index: 15;
-  inset-inline-end: clamp(0.25rem, 1.6vw, 2rem);
-  /* Above the corner links, which stand above the year slider (24px + 76px + 1.75rem). */
-  bottom: calc(24px + 76px + 1.75rem + 6rem);
-  height: min(24svh, 16rem);
-  width: calc(min(24svh, 16rem) * 0.75);
+  position: fixed;
+  inset: 0;
+  z-index: 26;
   pointer-events: none;
-  transition: opacity 0.4s ease-out;
-  @media (width >= 48rem) {
-    bottom: calc(24px + 76px + 1.75rem + 2.6rem);
-  }
-  /* Upright screens: the displays come lower, so she is smaller. */
-  @media (orientation: portrait) {
-    height: min(15svh, 10rem);
-    width: calc(min(15svh, 10rem) * 0.75);
+  transition: opacity 0.4s var(--ease-ui);
+  &[data-anchor="stage"] {
+    position: absolute;
+    z-index: 15;
   }
 }
 
+.nova-dock {
+  position: absolute;
+  animation: nova-in 0.4s var(--ease-arrive) both;
+}
+
+/* Over her body: opens her panel, or greets her when it is open. */
 .nova-hit {
   position: absolute;
-  inset: 14% 24% 10%;
+  inset: 12% 20% 6%;
   border-radius: 45% 45% 35% 35%;
   pointer-events: auto;
   cursor: pointer;
   &:focus-visible {
-    outline: 2px solid var(--color-gold-light);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus);
   }
 }
 
-/* NOVA's welcome: a speech bubble beside her, toward the hall, its tail
-   pointing at her. On upright screens it sits above her instead. */
-.nova-bubble {
-  position: absolute;
-  bottom: 52%;
-  inset-inline-end: calc(100% - 0.75rem);
-  width: min(22rem, calc(100vw - 100% - 2rem));
-  padding: 1.1rem 1.25rem 1.2rem;
-  border-radius: 1.1rem;
-  pointer-events: auto;
-  text-align: start;
-  animation: nova-bubble-in 0.45s var(--ease-arrive) both;
-  /* The tail: a small rotated square whose two gold edges form the point. */
-  &::after {
-    --edge: 1px solid color-mix(in oklab, var(--color-gold) 35%, transparent);
-    content: "";
-    position: absolute;
-    bottom: 1.4rem;
-    inset-inline-end: -0.45rem;
-    width: 0.85rem;
-    height: 0.85rem;
-    rotate: 45deg;
-    background: inherit;
-    border-top: var(--edge);
-    border-right: var(--edge);
-  }
-  &:dir(rtl)::after {
-    border: 0;
-    border-bottom: var(--edge);
-    border-left: var(--edge);
-  }
-  @media (orientation: portrait) {
-    bottom: calc(100% + 0.5rem);
-    inset-inline-end: 0;
-    width: min(20rem, calc(100vw - 2rem));
-    &::after,
-    &:dir(rtl)::after {
-      bottom: -0.45rem;
-      inset-inline-end: 1.6rem;
-      border: 0;
-      border-bottom: var(--edge);
-      border-right: var(--edge);
-    }
-  }
-}
-
-.nova-bubble-close {
-  position: absolute;
-  top: 0.45rem;
-  inset-inline-end: 0.45rem;
+/* Her small round button, where the robot has no room: her face, in glass. */
+.nova-pill {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 999px;
-  color: var(--color-ivory-dim);
-  font-size: 1.35rem;
-  line-height: 1;
-  transition: color 0.25s;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(1.5) brightness(1.03);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(1.03);
+  box-shadow: var(--glass-rim);
+  pointer-events: auto;
+  transition: background-color 0.2s var(--ease-ui);
   &:hover {
-    color: var(--color-gold-light);
+    background: rgb(51 51 54 / 0.86);
+  }
+  &[aria-expanded="true"] {
+    box-shadow:
+      var(--glass-rim),
+      0 0 0 2px var(--porcelain);
   }
   &:focus-visible {
-    outline: 2px solid var(--color-gold-light);
-    outline-offset: 1px;
+    outline: none;
+    box-shadow: var(--focus);
   }
 }
 
-/* Enable sound, then mute / unmute: a small gold-rimmed pill in the bubble. */
-.nova-sound {
+.nova-pill-face {
+  width: 62%;
+  height: 62%;
+}
+
+/* Her panel: Halo glass on a dark veil, 28px corners, no shadow (DESIGN1 §5).
+   One scene at a time: her name and the context, what she says (it scrolls
+   if long), her choices (always in view). */
+.nova-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  border-radius: 28px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(1.5) brightness(1.03);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) brightness(1.03);
+  box-shadow: var(--glass-rim);
+  color: var(--porcelain);
+  font-family: var(--font-sans);
+  pointer-events: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  text-align: start;
+  overflow: hidden;
+  animation: nova-in 0.4s var(--ease-arrive) both;
+  /* Over the page (the visitor opened it where there was no room): opaque, so what is under it stays out of the way. */
+  &[data-over] {
+    background: rgb(17 17 17 / 0.94);
+  }
+}
+
+.nova-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+  padding-block: 0.35rem;
+  padding-inline: 1.25rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Her name, then where the visitor is: caption size, Steel. */
+.nova-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-size: 0.75rem;
+  line-height: 1.33;
+  color: var(--steel);
+  white-space: nowrap;
+  overflow: hidden;
+  & > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.nova-name-mark {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--porcelain);
+}
+
+/* Voice and close: two small round controls at the end of her top line. */
+.nova-icon-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  color: var(--porcelain);
+  transition: background-color 0.2s var(--ease-ui);
+  &:hover,
+  &[data-active] {
+    background: rgb(255 255 255 / 0.1);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+/* Her words scroll inside when room is short; her choices below stay in view. */
+.nova-panel-body {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(245 245 247 / 0.3) transparent;
+  padding: 0.85rem 1.25rem 0.25rem;
+}
+
+/* The scene's title (21px / 600, as the local bar's name) and her words (body, 17px). */
+.nova-title {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.19;
+  letter-spacing: 0.011em;
+  outline: none;
+}
+
+.nova-text {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
+}
+
+.nova-panel:lang(ar) :is(.nova-title, .nova-text) {
+  letter-spacing: 0;
+}
+.nova-panel:lang(ar) .nova-title {
+  line-height: 1.4;
+}
+.nova-panel:lang(ar) .nova-text {
+  line-height: 1.7;
+}
+
+.nova-steel {
+  color: var(--steel);
+}
+
+.nova-highlights {
+  display: grid;
+  gap: 0.35rem;
+  padding-inline-start: 1.1em;
+  list-style: disc;
+  & ::marker {
+    color: var(--steel);
+  }
+}
+
+.nova-panel-note {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.29;
+  color: var(--steel);
+}
+
+/* Her choices: pills (DESIGN1 §6.3–6.4): the main one Apple Blue, the others porcelain outlines. */
+.nova-choices {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1rem;
+}
+
+.nova-choice {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5em;
-  margin-top: 0.9rem;
-  padding: 0.5em 1em;
-  min-height: 2.5rem;
-  border: 1px solid rgb(201 154 91 / 0.55);
-  border-radius: 999px;
-  color: var(--color-ivory);
-  font-size: clamp(0.85rem, 0.9vw, 0.95rem);
+  min-height: 2.25rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--porcelain);
+  border-radius: 9999px;
+  color: var(--porcelain);
+  font-size: 0.875rem;
+  line-height: 1.18;
+  white-space: nowrap;
   transition:
-    color 0.25s,
-    border-color 0.25s;
+    background-color 0.2s var(--ease-ui),
+    color 0.2s var(--ease-ui),
+    border-color 0.2s var(--ease-ui);
   &:hover {
-    color: var(--color-gold-light);
-    border-color: var(--color-gold-light);
+    background: var(--porcelain);
+    color: #000;
+  }
+  &[data-main] {
+    border-color: transparent;
+    background: #0071e3;
+    color: #fff;
+    &:hover {
+      background: #0077ed;
+    }
+    &:active {
+      background: #006edb;
+    }
   }
   &:focus-visible {
-    outline: 2px solid var(--color-gold-light);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--focus);
   }
 }
 
-@keyframes nova-bubble-in {
+/* ‹ › : round, the arrow alone (named by aria-label). */
+.nova-choice-icon {
+  width: 2.25rem;
+  padding: 0;
+}
+
+/* A list of halls, exhibitions, pieces or memories: lines divided by a hairline. */
+.nova-list {
+  display: grid;
+  margin-top: 0.25rem;
+  & > li + li {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.nova-list-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem 0.5rem;
+  border-radius: 10px;
+  color: var(--porcelain);
+  text-align: start;
+  transition: background-color 0.2s var(--ease-ui);
+  &:is(a, button):hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  &:is(a, button):hover > :last-child {
+    color: #2997ff;
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+.nova-list-number {
+  flex: none;
+  min-width: 2.6em;
+  color: var(--steel);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-list-tag {
+  display: flex;
+  width: fit-content;
+  margin-top: 0.3rem;
+}
+
+/* A question to her local AI: a labelled pill field (DESIGN1 §4.2, §6.12) and the blue send button. */
+.nova-ask {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.nova-ask-label {
+  font-size: 0.75rem;
+  line-height: 1.33;
+  color: var(--steel);
+}
+
+.nova-ask-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.nova-ask-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--graphite);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--porcelain);
+  /* 17px: phones do not zoom into the field. */
+  font-size: 1.0625rem;
+  &::placeholder {
+    color: var(--steel);
+  }
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus);
+  }
+}
+
+.nova-ask .nova-choice:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nova-ask-question {
+  font-style: italic;
+}
+
+.nova-ask-note {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.33;
+  color: var(--steel);
+}
+
+/* No double-tap zoom delay on her controls. */
+:is(.nova-choice, .nova-list-item, .nova-icon-button, .nova-pill, .nova-hit) {
+  touch-action: manipulation;
+}
+
+/* The display NOVA is presenting lights up as if pointed at. */
+.hall-display[data-nova]::after {
+  opacity: 1;
+}
+
+@keyframes nova-in {
   from {
     opacity: 0;
-    transform: translateY(0.5rem) scale(0.96);
+    transform: translateY(0.5rem);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nova-bubble {
+  .nova-dock,
+  .nova-panel {
     animation: none;
+  }
+}
+
+/* Glass fallbacks (DESIGN1 §5.4). */
+@media (prefers-reduced-transparency: reduce) {
+  .nova-panel,
+  .nova-pill {
+    background: #1d1d1f;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .nova-panel,
+  .nova-pill {
+    background: #1d1d1f;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--steel);
   }
 }
 
