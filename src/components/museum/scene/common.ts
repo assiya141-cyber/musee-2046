@@ -36,22 +36,22 @@ let made: ReturnType<typeof make> | null = null;
 
 function make() {
   return {
-    /** Champagne metal of the frames, pillars and balcony fronts. */
-    champagne: new THREE.MeshStandardMaterial({ color: "#c4ad86", metalness: 0.85, roughness: 0.32, envMapIntensity: 0.75, side: THREE.DoubleSide }),
-    /** Satin wall panels, a little darker. */
-    wall: new THREE.MeshStandardMaterial({ color: "#5d5850", metalness: 0.55, roughness: 0.4, envMapIntensity: 0.6, side: THREE.BackSide }),
+    /** Dark bronze metal of the frames, pillars and balcony fronts (DESIGN1: bronze is light on objects). */
+    champagne: new THREE.MeshStandardMaterial({ color: "#5b4630", metalness: 0.9, roughness: 0.38, envMapIntensity: 0.55, side: THREE.DoubleSide }),
+    /** Near-black satin wall panels: the gallery's black. */
+    wall: new THREE.MeshStandardMaterial({ color: "#141312", metalness: 0.4, roughness: 0.55, envMapIntensity: 0.35, side: THREE.BackSide }),
     /** The balcony slabs' undersides and ceilings. */
-    slab: new THREE.MeshStandardMaterial({ color: "#7d7466", metalness: 0.35, roughness: 0.5, envMapIntensity: 0.6, side: THREE.DoubleSide }),
-    /** Light steel of the dome. */
-    steel: new THREE.MeshStandardMaterial({ color: "#aab5cc", metalness: 0.9, roughness: 0.32, envMapIntensity: 1 }),
+    slab: new THREE.MeshStandardMaterial({ color: "#1a1918", metalness: 0.3, roughness: 0.6, envMapIntensity: 0.35, side: THREE.DoubleSide }),
+    /** Dark graphite steel of the dome. */
+    steel: new THREE.MeshStandardMaterial({ color: "#2a2a2d", metalness: 0.85, roughness: 0.4, envMapIntensity: 0.5 }),
     /** Dark glass of the signs. */
-    signGlass: new THREE.MeshStandardMaterial({ color: "#05070d", metalness: 0.5, roughness: 0.14, envMapIntensity: 0.9 }),
-    /** Warm architectural light lines. */
-    warmLight: new THREE.MeshBasicMaterial({ color: light("#ffd6a0", 2.6) }),
-    /** Softer warm light (wide strips). */
-    warmSoft: new THREE.MeshBasicMaterial({ color: light("#ffcf96", 1.4) }),
+    signGlass: new THREE.MeshStandardMaterial({ color: "#050505", metalness: 0.5, roughness: 0.14, envMapIntensity: 0.9 }),
+    /** Architectural light lines: Bronze Light (#c99a5b). */
+    warmLight: new THREE.MeshBasicMaterial({ color: light("#c99a5b", 2.0) }),
+    /** Softer bronze light (wide strips, picture rims). */
+    warmSoft: new THREE.MeshBasicMaterial({ color: light("#c99a5b", 1.15) }),
     /** Glass balustrades and the dome's panes. */
-    glass: new THREE.MeshBasicMaterial({ color: "#bcd0ff", transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }),
+    glass: new THREE.MeshBasicMaterial({ color: "#d0d4dc", transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }),
     /** Dark planters. */
     planter: new THREE.MeshStandardMaterial({ color: "#2b2a2a", metalness: 0.4, roughness: 0.45 }),
     /** People: dark silhouettes, only a faint rim from the room's reflections. */
