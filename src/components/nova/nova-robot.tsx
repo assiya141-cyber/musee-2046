@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/config";
 
 import { novaTexts } from "./i18n";
 import type { NovaCue } from "./nova-model";
-import { NovaPanel, type NovaActions, type NovaScreen } from "./nova-panel";
+import { NovaPanel, type NovaActions, type NovaAsked, type NovaScreen } from "./nova-panel";
 import { covers, findSpot, obstacles, overSpot, PANEL_MIN, type NovaPanelSpot, type NovaSpot } from "./nova-placement";
 import { novaStore } from "./nova-store";
 import { hadUserGesture, speak, stopSpeaking, voiceSupported } from "./nova-voice";
@@ -79,6 +79,10 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
   const [reduced, setReduced] = useState(false);
   /** Said to screen readers when she arrives by herself (her name and her first scene). */
   const [announce, setAnnounce] = useState("");
+  /** Her local AI (Ollama) is running: she takes questions (api/nova). */
+  const [ai, setAi] = useState(false);
+  const [asked, setAsked] = useState<NovaAsked | null>(null);
+  const asking = useRef<AbortController | null>(null);
 
   const layoutRef = useRef<Layout | null>(null);
   /** The height her panel needs for this scene: its top line, its choices, and three lines of her words. */
@@ -178,7 +182,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
       const shown = el.querySelector<HTMLElement>(".nova-panel");
       if (shown) {
         const part = (selector: string) => shown.querySelector<HTMLElement>(selector)?.offsetHeight ?? 0;
-        needRef.current = Math.round(part(".nova-panel-head") + part(".nova-choices") + part(".nova-panel-note") + 4.5 * rem);
+        needRef.current = Math.round(part(".nova-panel-head") + part(".nova-choices") + 4.5 * rem);
       }
       /** Keeps her spot; only what her panel needs may have changed. */
       const keep = (spot: NovaSpot) => {
@@ -216,7 +220,7 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
       const header = Math.max(0, ...[...document.querySelectorAll("header:not(.hall-intro), .d1-local")].map((h) => h.getBoundingClientRect().bottom));
       const layout: Layout = {
         spot: next,
-        over: overSpot(next.dock, panelWidth, header + 8),
+        over: overSpot(next.dock, panelWidth, header + 8, rects, needRef.current),
         ox: origin.left,
         oy: origin.top,
         height: origin.height,
@@ -230,6 +234,27 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
     },
     [anchor, rtl],
   );
+
+  // Is her local AI running? Asked once per page; without it she stays the scripted guide.
+  useEffect(() => {
+    const request = new AbortController();
+    fetch("/api/nova", { signal: request.signal, cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : { available: false }))
+      .then((data: { available?: boolean }) => setAi(data.available === true))
+      .catch(() => {});
+    return () => {
+      request.abort();
+      asking.current?.abort();
+    };
+  }, []);
+
+  // Her answer arrives: she reads it aloud (unless her voice was stopped).
+  useEffect(() => {
+    if ((asked?.status !== "done" && asked?.status !== "unknown") || !speakNext.current) return;
+    speakNext.current = false;
+    animateTalk();
+    void say();
+  }, [asked, animateTalk, say]);
 
   // Reduced motion, followed live.
   useEffect(() => {
@@ -385,7 +410,8 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
       return;
     }
     animateTalk();
-    if (focusNext.current === "scene") heading.current?.focus({ preventScroll: true });
+    // Asking: straight to the question field; elsewhere, to the scene's title.
+    if (focusNext.current === "scene") (screen.kind === "ask" ? document.getElementById("nova-question") : heading.current)?.focus({ preventScroll: true });
     focusNext.current = null;
     if (speakNext.current) {
       speakNext.current = false;
@@ -506,6 +532,28 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
       novaStore.setFollow();
     },
     close,
+    ask: (question) => {
+      silence();
+      asking.current?.abort();
+      const request = new AbortController();
+      asking.current = request;
+      setAsked({ question, status: "thinking" });
+      fetch("/api/nova", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ locale, hall: hallId, question }),
+        signal: request.signal,
+      })
+        .then((res) => res.json() as Promise<{ answer?: string; future?: string; found?: boolean }>)
+        .then(({ answer, future, found }) => {
+          if (found !== false && !answer) throw new Error("no answer");
+          speakNext.current = !novaStore.voiceOff();
+          setAsked(found === false ? { question, status: "unknown" } : { question, status: "done", answer, future });
+        })
+        .catch(() => {
+          if (!request.signal.aborted) setAsked({ question, status: "error" });
+        });
+    },
   };
 
   const openPanel = () => {
@@ -625,6 +673,8 @@ export function NovaRobot({ locale, place, halls }: { locale: Locale; place: Nov
           note={voiceNote}
           style={panelStyle}
           over={panelSpot !== inRoom}
+          ai={ai}
+          asked={asked}
         />
       )}
       <p className="sr-only" aria-live="polite">

@@ -79,6 +79,19 @@ export const fr = {
   },
 
 
+  ask: {
+    open: "Poser une question à NOVA",
+    title: "Posez-moi une question",
+    intro: "Je réponds à partir des textes du musée. Par exemple : « Que raconte la salle de l’IA ? » ou « C’est quoi un souvenir du futur ? »",
+    label: "Votre question",
+    placeholder: "Écrivez votre question…",
+    send: "Envoyer",
+    thinking: "NOVA réfléchit…",
+    note: "Réponse générée par une IA locale (Ollama), à partir des textes du musée. Elle peut se tromper : vérifiez dans la salle.",
+    unknown: "Je ne trouve pas cela dans les textes du musée, et je préfère ne rien inventer. Demandez-moi plutôt une salle ou une pièce !",
+    error: "Je n’arrive pas à répondre pour le moment. Réessayez dans un instant.",
+  },
+
   voice: {
     lang: "fr-FR",
     listen: "Écouter",

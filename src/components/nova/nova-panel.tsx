@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
+import { useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import { ArrowIcon } from "@/components/icons";
 import { MEMORY_TOTAL } from "@/components/memories/memory-store";
@@ -26,7 +26,18 @@ export type NovaScreen =
   /** Inside a hall: its exhibitions (a room) or its pieces (a gallery). */
   | { kind: "discover" }
   /** The memories of the future restored so far (the team's counter, read only). */
-  | { kind: "memories" };
+  | { kind: "memories" }
+  /** A question to her local AI (only when it is running). */
+  | { kind: "ask" };
+
+/** The last question asked to her local AI, and where its answer is. */
+export type NovaAsked = {
+  question: string;
+  status: "thinking" | "done" | "unknown" | "error";
+  answer?: string;
+  /** The team's "memory of the future" tag, when the answer is about one (set by the code, not the model). */
+  future?: string;
+};
 
 /** What the panel asks of NOVA (nova-robot.tsx does it). */
 export type NovaActions = {
@@ -38,6 +49,8 @@ export type NovaActions = {
   /** The visitor follows one of her links to another page: she will present it. */
   follow: () => void;
   close: () => void;
+  /** Asks her local AI (the answer comes back in `asked`). */
+  ask: (question: string) => void;
 };
 
 type Props = {
@@ -58,6 +71,9 @@ type Props = {
   style?: CSSProperties;
   /** Over the page (no free room): the visitor opened it, it says so to the CSS. */
   over?: boolean;
+  /** Her local AI is running: she takes questions. */
+  ai: boolean;
+  asked: NovaAsked | null;
 };
 
 /**
@@ -68,7 +84,7 @@ type Props = {
  * porcelain outlines.
  */
 export function NovaPanel(props: Props) {
-  const { t, actions, message, heading, voice, note, style, over } = props;
+  const { t, actions, message, heading, voice, note, style, over, ai, screen } = props;
   const scene = describe(props);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -95,6 +111,14 @@ export function NovaPanel(props: Props) {
           <span aria-hidden>·</span>
           <span>{scene.context ?? t.role}</span>
         </p>
+        {ai && screen.kind !== "ask" && (
+          <button type="button" className="nova-icon-button" aria-label={t.ask.open} title={t.ask.open} onClick={() => actions.go({ kind: "ask" })}>
+            <svg viewBox="0 0 24 24" aria-hidden className="size-[1.1em]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4 3v-3H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z" />
+              <path d="M10 9.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.4M12 14.6v.01" />
+            </svg>
+          </button>
+        )}
         {voice}
         <button type="button" className="nova-icon-button" aria-label={t.close} title={t.close} onClick={actions.close}>
           <svg viewBox="0 0 24 24" aria-hidden className="size-[1.1em]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
@@ -111,16 +135,18 @@ export function NovaPanel(props: Props) {
           </h2>
           <div className="nova-text">{scene.body}</div>
         </div>
+        {/* Not read aloud: who wrote her answer, and why her voice is silent (both scroll with her words). */}
+        {scene.footnote}
+        {note && <div className="nova-panel-note">{note}</div>}
       </div>
 
       <div className="nova-choices">{scene.choices}</div>
-      {note && <div className="nova-panel-note">{note}</div>}
     </section>
   );
 }
 
 /** One scene: its context line, its words and its choices. */
-function describe({ t, locale, place, halls, restored, screen, actions }: Props) {
+function describe({ t, locale, place, halls, restored, screen, actions, asked }: Props) {
   const inHall = place.kind === "hall" ? place : null;
   const here = inHall ? halls.find((h) => h.id === inHall.id) : undefined;
   const indexOf = (id: HallId) => halls.findIndex((h) => h.id === id);
@@ -138,6 +164,7 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
   );
 
   let context: string | undefined;
+  let footnote: ReactNode = null;
   let title: string;
   let body: ReactNode;
   let choices: ReactNode;
@@ -344,9 +371,76 @@ function describe({ t, locale, place, halls, restored, screen, actions }: Props)
       choices = <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>;
       break;
     }
+
+    case "ask": {
+      title = t.ask.title;
+      body = (
+        <div aria-live="polite" aria-busy={asked?.status === "thinking"} className="grid gap-2">
+          {!asked && <p>{t.ask.intro}</p>}
+          {asked && <p className="nova-steel nova-ask-question">{asked.question}</p>}
+          {asked?.status === "thinking" && <p>{t.ask.thinking}</p>}
+          {asked?.status === "done" && (
+            <>
+              {asked.future && (
+                <span className="piece-tag nova-list-tag justify-self-start" data-kind="futur">
+                  {asked.future}
+                </span>
+              )}
+              <p>{asked.answer}</p>
+            </>
+          )}
+          {asked?.status === "unknown" && <p>{t.ask.unknown}</p>}
+          {asked?.status === "error" && <p>{t.ask.error}</p>}
+        </div>
+      );
+      if (asked?.status === "done") footnote = <p className="nova-ask-note">{t.ask.note}</p>;
+      choices = (
+        <>
+          <AskForm t={t} busy={asked?.status === "thinking"} onAsk={actions.ask} />
+          <Choice onClick={() => actions.go(home)}>{t.actions.back}</Choice>
+        </>
+      );
+      break;
+    }
   }
 
-  return { context, title, body, choices };
+  return { context, title, body, choices, footnote };
+}
+
+/** The question field: its visible label, the field, and the send button (Enter sends too). */
+function AskForm({ t, busy, onAsk }: { t: NovaTexts; busy: boolean; onAsk: (question: string) => void }) {
+  const [value, setValue] = useState("");
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const question = value.trim();
+    if (!question || busy) return;
+    onAsk(question);
+    setValue("");
+  };
+  return (
+    <form className="nova-ask" onSubmit={submit}>
+      <label htmlFor="nova-question" className="nova-ask-label">
+        {t.ask.label}
+      </label>
+      <div className="nova-ask-row">
+        <input
+          id="nova-question"
+          name="question"
+          className="nova-ask-input"
+          type="text"
+          enterKeyHint="send"
+          autoComplete="off"
+          maxLength={300}
+          placeholder={t.ask.placeholder}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <button type="submit" className="nova-choice" data-main="" disabled={busy}>
+          {t.ask.send}
+        </button>
+      </div>
+    </form>
+  );
 }
 
 function Choice({ onClick, main, children }: { onClick: () => void; main?: boolean; children: ReactNode }) {

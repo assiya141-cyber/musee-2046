@@ -46,6 +46,13 @@ const OBSTACLES = [
   "[role='dialog']",
 ].join(",");
 
+/**
+ * Of those, what is read rather than used (texts, the displays' scenery): when
+ * the visitor opens her panel and no room is free, she covers these first,
+ * never the controls (timeline, header, buttons, a piece's card…).
+ */
+const READ = [".hall-intro .wrap", ".hall-others .wrap", ".hall-inscription", ".hall-display[data-placed]", ".hall-label", ".hall-look-hint"].join(",");
+
 export const MARGIN = 8;
 const GAP = 10;
 /** Below this height a panel is not worth opening by itself. */
@@ -53,7 +60,8 @@ export const PANEL_MIN = 200;
 /** A panel this tall shows most scenes without scrolling. */
 const PANEL_IDEAL = 280;
 
-export type Rect = { left: number; top: number; right: number; bottom: number };
+/** `read`: a text or a scene to look at, not a control (see READ). */
+export type Rect = { left: number; top: number; right: number; bottom: number; read?: boolean };
 type Size = { w: number; h: number };
 
 export type NovaDock = { x: number; y: number; w: number; h: number; mode: "robot" | "button" };
@@ -78,6 +86,8 @@ const overlaps = (a: Rect, b: Rect) => a.right > b.left && a.left < b.right && a
 const area = (a: Rect, b: Rect) =>
   Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 const rectOf = (d: { x: number; y: number; w: number; h: number }): Rect => ({ left: d.x, top: d.y, right: d.x + d.w, bottom: d.y + d.h });
+/** What covering `rects` with `box` costs: a control covered counts far more than a text (the timeline, a button must stay usable). */
+const coverCost = (box: Rect, rects: Rect[]) => rects.reduce((sum, r) => sum + area(box, r) * (r.read ? 1 : 50), 0);
 
 /** The visible obstacles, as rectangles of the window (NOVA's own elements excepted). */
 export function obstacles(own: Element | null): Rect[] {
@@ -89,7 +99,7 @@ export function obstacles(own: Element | null): Rect[] {
     if (r.width < 2 || r.height < 2 || r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue;
     const style = getComputedStyle(el);
     if (style.visibility === "hidden" || Number(style.opacity) < 0.05) continue;
-    out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, read: el.matches(READ) });
   }
   return out;
 }
@@ -197,13 +207,13 @@ export function findSpot({
   const found = candidates.find(roomy) ?? candidates.find((s) => s.dock.mode === "robot") ?? candidates[0];
   if (found) return found;
 
-  // Nowhere free at all (a crowded phone screen): her button where it covers the least.
+  // Nowhere free at all (a crowded phone screen): her button where it covers the least, texts before controls.
   let best: { dock: NovaDock; cost: number } | null = null;
   for (const side of sides) {
     const x = side === "right" ? vw - MARGIN - button.w : MARGIN;
     for (let y = vh - MARGIN - button.h; y >= MARGIN; y -= 8) {
       const dock: NovaDock = { x, y, w: button.w, h: button.h, mode: "button" };
-      const cost = rects.reduce((sum, r) => sum + area(rectOf(dock), r), 0);
+      const cost = coverCost(rectOf(dock), rects);
       if (!best || cost < best.cost - 0.5) best = { dock, cost };
     }
   }
@@ -211,13 +221,26 @@ export function findSpot({
   return { dock, panel: panelSpot(rects, dock, panelWidth) };
 }
 
-/** When the visitor opens her panel and no room is free: over the page, beside her button, until it changes. */
-export function overSpot(dock: NovaDock, panelWidth: number, top: number): NovaPanelSpot {
+/**
+ * When the visitor opens her panel (or it grows) and no free room is tall
+ * enough (`need`): over the page, where it covers the least, below the
+ * header (`top`), until the visitor closes it or moves on.
+ */
+export function overSpot(dock: NovaDock, panelWidth: number, top: number, rects: Rect[], need: number): NovaPanelSpot {
   const { w: vw, h: vh } = viewport();
   const width = Math.min(panelWidth, vw - 2 * MARGIN);
-  const x = dock.x + dock.w / 2 > vw / 2 ? vw - MARGIN - width : MARGIN;
-  const above = dock.y - top > vh - dock.y - dock.h;
-  return above
-    ? { x, y: dock.y - GAP, width, anchor: "bottom", room: dock.y - GAP - top }
-    : { x, y: dock.y + dock.h + GAP, width, anchor: "top", room: vh - MARGIN - dock.y - dock.h - GAP };
+  const own = rectOf(dock);
+  const height = Math.min(Math.max(need, PANEL_IDEAL), vh - top - MARGIN);
+  const options: NovaPanelSpot[] = [];
+  for (const x of new Set([vw - MARGIN - width, MARGIN, own.left - GAP - width, own.right + GAP])) {
+    if (x < MARGIN - 0.5 || x + width > vw - MARGIN + 0.5) continue;
+    // Top under the header, or foot on her (or at the bottom of the window), whichever is in range.
+    options.push({ x, y: top, width, anchor: "top", room: vh - MARGIN - top });
+    if (own.top - GAP - top >= need) options.push({ x, y: own.top - GAP, width, anchor: "bottom", room: own.top - GAP - top });
+    options.push({ x, y: vh - MARGIN, width, anchor: "bottom", room: vh - 2 * MARGIN - top });
+  }
+  const box = (o: NovaPanelSpot): Rect =>
+    o.anchor === "top" ? { left: o.x, top: o.y, right: o.x + width, bottom: o.y + height } : { left: o.x, top: o.y - height, right: o.x + width, bottom: o.y };
+  const cost = (o: NovaPanelSpot) => coverCost(box(o), [...rects, own]);
+  return options.sort((a, b) => cost(a) - cost(b))[0];
 }

@@ -68,6 +68,24 @@ export type NovaTexts = {
     done: string;
   };
 
+  /** Questions to her local AI (Ollama): offered only when it is running. */
+  ask: {
+    /** The button in her top line, and the scene's title. */
+    open: string;
+    title: string;
+    intro: string;
+    /** The field's visible label, its hint, and the send button. */
+    label: string;
+    placeholder: string;
+    send: string;
+    thinking: string;
+    /** Shown under each answer: who wrote it, and from what. */
+    note: string;
+    /** When the question is not about the museum: a fixed sentence (the model's words are not shown). */
+    unknown: string;
+    error: string;
+  };
+
   /** Her voice (the browser's speech synthesis). */
   voice: {
     /** BCP 47 language of the voice to look for. */
