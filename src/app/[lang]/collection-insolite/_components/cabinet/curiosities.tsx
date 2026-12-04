@@ -139,8 +139,9 @@ function Voorwerp({ still }: ObjectProps) {
   });
   return (
     <group>
-      <Stand height={0.36} />
-      <group ref={spin} position={[0, 0.02, 0]}>
+      {/* Une tige courte : la galaxie reste près du socle. */}
+      <Stand height={0.2} />
+      <group ref={spin} position={[0, -0.15, 0]}>
         {/* La galaxie, inclinée, et son noyau brillant. */}
         <group position={[-0.1, 0, 0]} rotation={[0.9, 0, 0.25]}>
           <points geometry={galaxy} material={starMat} />

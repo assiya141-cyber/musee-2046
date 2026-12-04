@@ -263,6 +263,8 @@ export function StorySection({
         inert={!inStory}
         className={`fixed inset-x-0 bottom-0 z-20 pb-2 transition-[opacity,translate] duration-300 motion-reduce:hidden ${inStory ? "" : "pointer-events-none translate-y-full opacity-0"}`}
       >
+        {/* Un fondu vers le noir, juste au-dessus : les cartels qui passent dessous s'effacent proprement. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-full h-16 bg-linear-to-t from-gallery-black to-transparent" />
         <div className="wrap">
           <div className="glass rounded-[36px] [@media(prefers-contrast:more)]:[backdrop-filter:none] [@media(prefers-reduced-transparency:reduce)]:[backdrop-filter:none]">
             <div className="flex h-[calc(var(--band)-0.5rem)] items-center rounded-[36px] bg-charcoal-stage/[0.86] px-3 [@media(prefers-contrast:more)]:border [@media(prefers-contrast:more)]:border-steel [@media(prefers-contrast:more)]:bg-ink-surface [@media(prefers-reduced-transparency:reduce)]:bg-ink-surface">
