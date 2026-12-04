@@ -15,6 +15,7 @@ const fr = {
       about: "À propos",
       visit: "Visiter",
       learn: "Apprendre",
+      escape: "Cyber Escape",
     },
     learnItems: {
       method: "Comment lire le musée",

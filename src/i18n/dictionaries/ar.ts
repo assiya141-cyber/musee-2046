@@ -19,6 +19,7 @@ const ar = {
       about: "عن المتحف",
       visit: "الزيارة",
       learn: "تعلّم",
+      escape: "الهروب السيبراني",
     },
     learnItems: {
       method: "كيف تقرأ المتحف",

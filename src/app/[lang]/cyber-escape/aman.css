@@ -1,0 +1,1038 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Cyber Escape Challenge · AMAN Technologies' design language
+   ---------------------------------------------------------------------------
+   This section is the défi set by AMAN Technologies, so it borrows THEIR
+   design system instead of the museum's (DESIGN.md): the tokens below are
+   taken from aman.mr (warm neutral canvas, one emerald accent, Instrument
+   Serif headlines, Inter text, JetBrains Mono labels, hairlines, pill
+   buttons, orbit rings), with its light and dark themes.
+
+   Everything is scoped under .ce-root and prefixed ce- / --ce-: nothing here
+   changes the rest of the museum.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.ce-root {
+  /* Dark theme (default) */
+  --ce-canvas: oklch(16% 0.008 90);
+  --ce-surface: oklch(20% 0.01 90);
+  --ce-raised: oklch(25% 0.012 90);
+  --ce-line: oklch(32% 0.01 90);
+  --ce-line-faint: oklch(26% 0.008 90);
+  --ce-ink: oklch(96% 0.006 90);
+  --ce-ink-muted: oklch(74% 0.008 90);
+  --ce-ink-faint: oklch(64% 0.008 90);
+  --ce-accent: oklch(72% 0.148 158);
+  --ce-accent-strong: oklch(62% 0.15 158);
+  --ce-accent-contrast: oklch(16% 0.008 90);
+  --ce-signal: oklch(80% 0.14 85);
+  --ce-danger: oklch(70% 0.17 25);
+  --ce-focus: oklch(72% 0.148 158);
+  --ce-shadow: 0 1px 0 oklch(100% 0 0 / 0.03) inset, 0 30px 60px -40px oklch(0% 0 0 / 0.6);
+
+  --ce-radius-sm: 0.375rem;
+  --ce-radius: 0.75rem;
+  --ce-radius-lg: 1rem;
+  --ce-gutter: clamp(1rem, 2.5vw, 2rem);
+  --ce-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --ce-font-display: var(--font-ce-display), Georgia, "Times New Roman", serif;
+  --ce-font-sans: var(--font-ce-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ce-font-mono: var(--font-ce-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--ce-canvas);
+  color: var(--ce-ink);
+  color-scheme: dark;
+  font-family: var(--ce-font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.6s var(--ce-ease), color 0.6s var(--ce-ease);
+}
+
+.ce-root[data-theme="light"] {
+  --ce-canvas: oklch(98.5% 0.004 90);
+  --ce-surface: oklch(100% 0 0);
+  --ce-raised: oklch(96% 0.006 90);
+  --ce-line: oklch(90% 0.006 90);
+  --ce-line-faint: oklch(94% 0.005 90);
+  --ce-ink: oklch(22% 0.01 90);
+  --ce-ink-muted: oklch(45% 0.01 90);
+  --ce-ink-faint: oklch(50% 0.01 90);
+  --ce-accent: oklch(52% 0.135 158);
+  --ce-accent-strong: oklch(44% 0.13 158);
+  --ce-accent-contrast: oklch(99% 0 0);
+  --ce-signal: oklch(62% 0.13 75);
+  --ce-danger: oklch(52% 0.18 25);
+  --ce-focus: oklch(52% 0.135 158);
+  --ce-shadow: 0 1px 2px oklch(22% 0.01 90 / 0.04), 0 24px 48px -32px oklch(22% 0.01 90 / 0.25);
+  color-scheme: light;
+}
+
+/* Arabic: IBM Plex Sans Arabic for everything, as on aman.mr. */
+html:lang(ar) .ce-root {
+  --ce-font-sans: var(--font-ce-arabic), var(--font-ce-sans), system-ui, sans-serif;
+  --ce-font-display: var(--font-ce-arabic), var(--font-ce-display), serif;
+}
+
+.ce-root :focus-visible {
+  outline: 2px solid var(--ce-focus);
+  outline-offset: 3px;
+}
+
+/* JetBrains Mono turns "<!--", "-->" or "!=" into ligatures: in a security
+   game the exact characters matter, so they stay as typed. */
+.ce-root .ce-mono,
+.ce-root .ce-eyebrow,
+.ce-root .ce-pre,
+.ce-root .ce-cartel-text,
+.ce-root .ce-address,
+.ce-root .ce-table,
+.ce-root .ce-flag,
+.ce-root .ce-chip {
+  font-variant-ligatures: none;
+  font-feature-settings: "calt" 0, "liga" 0;
+}
+
+.ce-root ::selection {
+  background: color-mix(in oklch, var(--ce-accent) 35%, transparent);
+}
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+
+.ce-wrap {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: var(--ce-gutter);
+}
+
+.ce-section {
+  position: relative;
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+  border-top: 1px solid var(--ce-line-faint);
+}
+
+/* aman.mr's vertical hairlines, fading at both ends. */
+.ce-columns {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: flex;
+  justify-content: space-between;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: var(--ce-gutter);
+  pointer-events: none;
+}
+.ce-columns span {
+  width: 1px;
+  background: linear-gradient(transparent, var(--ce-line-faint) 8%, var(--ce-line-faint) 92%, transparent);
+}
+
+/* ── Type ────────────────────────────────────────────────────────────── */
+
+.ce-display {
+  font-family: var(--ce-font-display);
+  font-weight: 400;
+  font-size: clamp(2.9rem, 7.2vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.ce-h2 {
+  font-family: var(--ce-font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.ce-h3 {
+  font-family: var(--ce-font-display);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+  line-height: 1.08;
+}
+html:lang(ar) .ce-display,
+html:lang(ar) .ce-h2,
+html:lang(ar) .ce-h3 {
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+html:lang(ar) .ce-display {
+  font-size: clamp(2.3rem, 5.6vw, 4.6rem);
+}
+html:lang(ar) .ce-h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+}
+html:lang(ar) .ce-h3 {
+  font-size: clamp(1.45rem, 2.3vw, 1.9rem);
+}
+
+.ce-accent-word {
+  color: var(--ce-accent);
+}
+
+.ce-eyebrow {
+  font-family: var(--ce-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ce-ink-faint);
+}
+html:lang(ar) .ce-eyebrow {
+  font-family: var(--ce-font-sans);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* "—— NOS MÉTIERS": a short accent rule before the label. */
+.ce-eyebrow-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  color: var(--ce-accent);
+}
+.ce-eyebrow-rule::before {
+  content: "";
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  flex: none;
+}
+
+.ce-lead {
+  max-width: 42rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+  line-height: 1.65;
+  color: var(--ce-ink-muted);
+}
+.ce-body {
+  color: var(--ce-ink-muted);
+}
+.ce-quote {
+  max-width: 34rem;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--ce-ink-faint);
+}
+html:lang(ar) .ce-quote {
+  font-style: normal;
+}
+.ce-mono {
+  font-family: var(--ce-font-mono);
+  font-size: 0.875rem;
+}
+.ce-ink {
+  color: var(--ce-ink);
+}
+.ce-faint {
+  color: var(--ce-ink-faint);
+}
+.ce-accent {
+  color: var(--ce-accent);
+}
+.ce-signal {
+  color: var(--ce-signal);
+}
+.ce-danger {
+  color: var(--ce-danger);
+}
+.ce-link {
+  color: var(--ce-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────── */
+
+.ce-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--ce-font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.22s var(--ce-ease),
+    border-color 0.22s var(--ce-ease),
+    color 0.22s var(--ce-ease),
+    transform 0.15s var(--ce-ease);
+}
+.ce-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.ce-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.ce-btn-primary {
+  background: var(--ce-accent);
+  color: var(--ce-accent-contrast);
+}
+.ce-btn-primary:hover:not(:disabled) {
+  background: var(--ce-accent-strong);
+}
+.ce-root[data-theme="dark"] .ce-btn-primary:hover:not(:disabled) {
+  color: oklch(99% 0 0);
+}
+.ce-btn-ghost {
+  border-color: var(--ce-line);
+  background: transparent;
+  color: var(--ce-ink);
+}
+.ce-btn-ghost:hover:not(:disabled) {
+  border-color: var(--ce-ink-faint);
+  background: var(--ce-raised);
+}
+.ce-btn-sm {
+  min-height: 2.5rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+}
+
+.ce-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ce-ink-muted);
+  cursor: pointer;
+  transition: border-color 0.22s var(--ce-ease), color 0.22s var(--ce-ease), background-color 0.22s var(--ce-ease);
+}
+.ce-icon-btn:hover:not(:disabled) {
+  border-color: var(--ce-ink-faint);
+  color: var(--ce-ink);
+}
+.ce-icon-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ce-icon-btn-sm {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.ce-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ce-ink-muted);
+  font-family: var(--ce-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.ce-chip-ok {
+  border-color: color-mix(in oklch, var(--ce-accent) 45%, transparent);
+  background: color-mix(in oklch, var(--ce-accent) 10%, transparent);
+  color: var(--ce-accent);
+  text-transform: uppercase;
+}
+.ce-chip-link,
+.ce-chip-toggle {
+  cursor: pointer;
+}
+.ce-chip-link:hover,
+.ce-chip-toggle:hover {
+  border-color: var(--ce-ink-faint);
+  color: var(--ce-ink);
+}
+.ce-chip-toggle[aria-pressed="true"] {
+  border-color: var(--ce-accent);
+  color: var(--ce-accent);
+}
+
+/* ── Hero ────────────────────────────────────────────────────────────── */
+
+.ce-hero {
+  position: relative;
+  padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3.5rem, 8vw, 6rem);
+}
+.ce-hero-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 5vw, 4rem);
+}
+.ce-hero-grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(2.5rem, 5vw, 4rem);
+}
+@media (min-width: 1024px) {
+  .ce-hero-grid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+/* The faint, slowly turning orbit ring behind the headline. */
+.ce-orbit-ring {
+  position: absolute;
+  inset-inline-start: 12%;
+  top: 50%;
+  z-index: -1;
+  width: min(30rem, 90%);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  pointer-events: none;
+  animation: ce-orbit 60s linear infinite;
+}
+.ce-orbit-ring circle {
+  fill: none;
+  stroke: var(--ce-accent);
+  stroke-width: 3;
+  stroke-dasharray: 240 30 120 40;
+  opacity: 0.16;
+}
+@keyframes ce-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ── The vault (3D, with its flat fallback) ──────────────────────────── */
+
+.ce-vault {
+  position: relative;
+  width: min(100%, 30rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.ce-vault-canvas {
+  position: absolute !important;
+  inset: 0;
+}
+.ce-vault-flat {
+  position: absolute;
+  inset: 8%;
+}
+.ce-flat-door {
+  fill: var(--ce-surface);
+  stroke: var(--ce-line);
+  stroke-width: 2;
+}
+.ce-flat-ring circle {
+  fill: none;
+  stroke: var(--ce-ink-faint);
+  stroke-width: 3;
+}
+.ce-flat-ring rect,
+.ce-flat-core {
+  fill: var(--ce-ink-faint);
+}
+.ce-flat-ring.is-open circle {
+  stroke: var(--ce-accent);
+}
+.ce-flat-ring.is-open rect,
+.ce-flat-core.is-open {
+  fill: var(--ce-accent);
+}
+
+.ce-status {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius-lg);
+  background: color-mix(in oklch, var(--ce-surface) 80%, transparent);
+}
+.ce-status-list {
+  display: grid;
+  gap: 0.5rem;
+}
+.ce-status-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ce-ink-muted);
+  font-size: 0.9375rem;
+}
+.ce-status-list li[data-open] {
+  color: var(--ce-ink);
+}
+.ce-status-list li[data-open] svg,
+.ce-status-list li[data-open] .ce-status-state {
+  color: var(--ce-accent);
+}
+.ce-status-state {
+  margin-inline-start: auto;
+  font-family: var(--ce-font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ce-ink-faint);
+}
+
+/* ── How to play ─────────────────────────────────────────────────────── */
+
+.ce-steps {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius-lg);
+  background: var(--ce-line);
+}
+@media (min-width: 768px) {
+  .ce-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ce-steps li {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  background: var(--ce-canvas);
+  color: var(--ce-ink-muted);
+}
+
+/* ── Mission: tabs and lock card ─────────────────────────────────────── */
+
+.ce-tabs {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .ce-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.ce-tab {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius-lg);
+  background: transparent;
+  color: var(--ce-ink-muted);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.22s var(--ce-ease), background-color 0.22s var(--ce-ease);
+}
+.ce-tab:hover {
+  border-color: var(--ce-ink-faint);
+}
+.ce-tab[aria-pressed="true"] {
+  border-color: var(--ce-accent);
+  background: var(--ce-surface);
+  color: var(--ce-ink);
+}
+.ce-tab-title {
+  font-family: var(--ce-font-display);
+  font-size: 1.45rem;
+  line-height: 1.15;
+  color: var(--ce-ink);
+}
+html:lang(ar) .ce-tab-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.ce-tab-state {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--ce-ink-faint);
+}
+.ce-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--ce-line);
+  box-shadow: 0 0 0 1px var(--ce-ink-faint) inset;
+}
+.ce-tab-state[data-open] {
+  color: var(--ce-accent);
+}
+.ce-tab-state[data-open] .ce-dot {
+  background: var(--ce-accent);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--ce-accent) 20%, transparent);
+}
+
+.ce-card {
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius-lg);
+  background: var(--ce-surface);
+  box-shadow: var(--ce-shadow);
+}
+.ce-lock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.ce-icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius);
+  background: var(--ce-raised);
+  color: var(--ce-accent);
+}
+.ce-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-inline-start: 2px solid var(--ce-accent);
+  border-radius: var(--ce-radius-sm);
+  background: color-mix(in oklch, var(--ce-accent) 7%, transparent);
+  color: var(--ce-ink);
+}
+.ce-lock-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--ce-line-faint);
+}
+
+/* ── Forms ───────────────────────────────────────────────────────────── */
+
+.ce-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--ce-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.ce-input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius);
+  background: var(--ce-canvas);
+  color: var(--ce-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  transition: border-color 0.22s var(--ce-ease);
+}
+.ce-input.ce-mono {
+  font-family: var(--ce-font-mono);
+  font-size: 0.9375rem;
+}
+.ce-input::placeholder {
+  color: var(--ce-ink-faint);
+  opacity: 0.8;
+}
+.ce-input:focus-visible {
+  border-color: var(--ce-accent);
+  outline-offset: 1px;
+}
+.ce-input[readonly] {
+  border-color: color-mix(in oklch, var(--ce-accent) 45%, transparent);
+  color: var(--ce-accent);
+}
+textarea.ce-input {
+  min-height: 5.5rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+.ce-answer {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ce-line-faint);
+}
+.ce-answer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.ce-answer-row .ce-input {
+  flex: 1 1 16rem;
+  width: auto;
+}
+.ce-feedback {
+  min-height: 1.6em;
+  margin-top: 0.6rem;
+  font-size: 0.9375rem;
+}
+.ce-feedback[data-kind="ok"] {
+  color: var(--ce-accent);
+}
+.ce-feedback[data-kind="error"] {
+  color: var(--ce-danger);
+}
+
+/* ── Code, browser, cartel ───────────────────────────────────────────── */
+
+.ce-pre {
+  max-height: 22rem;
+  overflow: auto;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--ce-line-faint);
+  border-radius: var(--ce-radius);
+  background: var(--ce-canvas);
+  color: var(--ce-ink);
+  font-family: var(--ce-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.ce-pre-compact {
+  max-height: 12rem;
+}
+.ce-code-comment {
+  color: var(--ce-signal);
+}
+
+.ce-browser {
+  overflow: hidden;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius-lg);
+  background: var(--ce-raised);
+}
+.ce-browser-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--ce-line);
+  background: var(--ce-surface);
+}
+.ce-address {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--ce-line);
+  border-radius: 999px;
+  background: var(--ce-canvas);
+  font-family: var(--ce-font-mono);
+  font-size: 0.875rem;
+}
+.ce-address:focus-within {
+  border-color: var(--ce-accent);
+}
+.ce-address-origin {
+  flex: none;
+  color: var(--ce-ink-faint);
+}
+@media (max-width: 30rem) {
+  .ce-address-origin {
+    display: none;
+  }
+}
+.ce-address-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ce-ink);
+  font: inherit;
+}
+.ce-address-input:focus-visible {
+  outline: none;
+}
+.ce-browser-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.9rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--ce-line-faint);
+}
+.ce-browser-status .ce-mono {
+  font-size: 0.8125rem;
+}
+.ce-browser-body {
+  padding: 1rem;
+}
+.ce-browser-body .ce-pre {
+  max-height: 30rem;
+}
+.ce-browser-note {
+  padding: 0.75rem 1rem 1rem;
+  color: var(--ce-ink-faint);
+  font-size: 0.8125rem;
+}
+
+.ce-cartel {
+  padding: 1.1rem 1.25rem;
+  border: 1px dashed var(--ce-line);
+  border-radius: var(--ce-radius);
+  background: var(--ce-raised);
+}
+.ce-cartel-text {
+  margin-top: 0.5rem;
+  color: var(--ce-ink);
+  font-family: var(--ce-font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ce-subtool {
+  padding: 1.1rem;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius-lg);
+  background: var(--ce-raised);
+}
+.ce-subtool-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+/* César's wheel */
+.ce-wheel-row {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+}
+@media (min-width: 30rem) {
+  .ce-wheel-row {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  }
+}
+.ce-wheel {
+  width: 100%;
+  max-width: 15rem;
+  aspect-ratio: 1;
+  margin-inline: auto;
+}
+.ce-wheel-rim {
+  fill: none;
+  stroke: var(--ce-line);
+  stroke-width: 1.5;
+}
+.ce-wheel-rim-faint {
+  stroke: var(--ce-line-faint);
+}
+.ce-wheel-outer,
+.ce-wheel-inner-letter,
+.ce-wheel-count {
+  font-family: var(--ce-font-mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.ce-wheel-outer {
+  fill: var(--ce-ink);
+  font-size: 13px;
+}
+.ce-wheel-inner {
+  transition: transform 0.45s var(--ce-ease);
+}
+.ce-wheel-inner-letter {
+  fill: var(--ce-accent);
+  font-size: 12px;
+}
+html:lang(ar) .ce-wheel-outer,
+html:lang(ar) .ce-wheel-inner-letter {
+  font-family: var(--ce-font-sans);
+  font-size: 14px;
+}
+.ce-wheel-pointer {
+  fill: var(--ce-accent);
+}
+.ce-wheel-count {
+  fill: var(--ce-ink);
+  font-size: 30px;
+}
+.ce-range {
+  width: 100%;
+  accent-color: var(--ce-accent);
+}
+.ce-wheel-output {
+  font-size: 0.875rem;
+}
+
+/* The log table */
+.ce-table-wrap {
+  max-height: 28rem;
+  overflow: auto;
+  border: 1px solid var(--ce-line);
+  border-radius: var(--ce-radius);
+  background: var(--ce-canvas);
+}
+.ce-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ce-font-mono);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.ce-table th {
+  position: sticky;
+  top: 0;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--ce-line);
+  background: var(--ce-surface);
+  color: var(--ce-ink-faint);
+  font-weight: 500;
+  text-align: start;
+}
+.ce-table td {
+  padding: 0.45rem 0.8rem;
+  border-bottom: 1px solid var(--ce-line-faint);
+  color: var(--ce-ink-muted);
+}
+.ce-table tr[data-tone="warn"] td {
+  color: var(--ce-signal);
+}
+.ce-table tr[data-tone="bad"] td {
+  color: var(--ce-danger);
+}
+.ce-agent {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ce-ip-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ce-ink);
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.ce-ip-btn:hover {
+  color: var(--ce-accent);
+}
+
+/* ── Hints, debrief, solution ────────────────────────────────────────── */
+
+.ce-hints {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ce-line-faint);
+}
+.ce-hint-list {
+  display: grid;
+}
+.ce-hint-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.9rem;
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--ce-line-faint);
+  color: var(--ce-ink-muted);
+}
+.ce-dots {
+  display: grid;
+  gap: 0.6rem;
+}
+.ce-dots li {
+  position: relative;
+  padding-inline-start: 1.15rem;
+  color: var(--ce-ink-muted);
+}
+.ce-dots li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.62em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--ce-accent);
+}
+.ce-debrief {
+  padding: 1.25rem 1.35rem;
+  border: 1px solid color-mix(in oklch, var(--ce-accent) 35%, var(--ce-line));
+  border-radius: var(--ce-radius-lg);
+  background: color-mix(in oklch, var(--ce-accent) 6%, transparent);
+}
+.ce-solution {
+  padding: 1rem 1.15rem;
+  border: 1px solid color-mix(in oklch, var(--ce-signal) 40%, var(--ce-line));
+  border-radius: var(--ce-radius);
+}
+.ce-solution .ce-dots li::before {
+  background: var(--ce-signal);
+}
+
+/* ── Vault result ────────────────────────────────────────────────────── */
+
+.ce-message {
+  font-family: var(--ce-font-display);
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+html:lang(ar) .ce-message {
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  line-height: 1.7;
+}
+.ce-flag {
+  display: inline-block;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid color-mix(in oklch, var(--ce-accent) 45%, transparent);
+  border-radius: var(--ce-radius);
+  background: color-mix(in oklch, var(--ce-accent) 9%, transparent);
+  color: var(--ce-accent);
+  font-family: var(--ce-font-mono);
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.ce-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+.ce-stats dd {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+  color: var(--ce-ink);
+}
+
+.ce-footer {
+  padding-block: 2.5rem 3rem;
+  border-top: 1px solid var(--ce-line-faint);
+  color: var(--ce-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* ── Less motion ─────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .ce-root,
+  .ce-root *,
+  .ce-root *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

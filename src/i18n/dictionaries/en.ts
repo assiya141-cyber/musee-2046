@@ -15,6 +15,7 @@ const en = {
       about: "About",
       visit: "Visit",
       learn: "Learn",
+      escape: "Cyber Escape",
     },
     learnItems: {
       method: "How to read the museum",
