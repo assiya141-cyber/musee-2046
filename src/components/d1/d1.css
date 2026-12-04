@@ -24,7 +24,9 @@
   --d1-bronze: #c99a5b; /* light on the pieces, never text */
   --d1-hairline: rgb(245 245 247 / 0.12);
 
-  --d1-font: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --d1-font: var(--font-manrope), var(--font-tajawal), ui-sans-serif, system-ui, sans-serif;
+  /* Headings and big numbers: Syne (globals.css, "Fonts"). */
+  --d1-font-display: var(--font-syne), var(--font-manrope), var(--font-tajawal), ui-sans-serif, system-ui, sans-serif;
   --d1-ease-ui: cubic-bezier(0.25, 0.1, 0.25, 1);
   --d1-ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -37,7 +39,8 @@
   -webkit-font-smoothing: antialiased;
 }
 .d1:lang(ar) {
-  --d1-font: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --d1-font: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --d1-font-display: var(--d1-font);
 }
 
 /* ── Type scale (Apple, with a phone size) ───────────────────────────── */
@@ -51,6 +54,14 @@
 .d1-strong {
   font-family: var(--d1-font);
   font-weight: 600;
+}
+/* Headings and big numbers in the heading face; labels stay in Manrope. */
+.d1-hero,
+.d1-feature,
+.d1-section,
+.d1-metric,
+.d1-card-title {
+  font-family: var(--d1-font-display);
 }
 .d1-hero {
   font-size: clamp(3rem, 4vw + 1.5rem, 5rem);
@@ -128,8 +139,13 @@
 }
 /* Latin figures keep the Latin face everywhere ("2046"). */
 .d1-latin {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.015em;
+}
+/* …in the heading face when they sit inside a heading. */
+:is(.d1-hero, .d1-feature, .d1-section, .d1-metric, .d1-card-title) .d1-latin,
+.d1-metric.d1-latin {
+  font-family: var(--font-syne), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 
 .d1-steel {
@@ -152,6 +168,248 @@
 }
 .d1-band-black .d1-tile {
   background: var(--d1-stage);
+}
+/* A number tile that is a link (the museum in numbers): one step up on hover. */
+/* ── The museum in numbers: living cards ────────────────────────────────
+   The whole card is clickable (metric-visuals.tsx, MetricCard). On hover or
+   keyboard focus: a slight lift, a soft porcelain glow and a gradient one
+   step up the surfaces (#111 → #1d1d1f). No orange in the gradient
+   (DESIGN1 §10): only the future's numbers are orange. */
+.d1-metric-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 28px;
+  background: var(--d1-stage);
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+  cursor: pointer;
+  transition:
+    translate 0.4s var(--d1-ease-arrive),
+    background 0.2s var(--d1-ease-ui),
+    box-shadow 0.2s var(--d1-ease-ui);
+  @media (width >= 40rem) {
+    padding: 1.5rem;
+  }
+  &:hover,
+  &:focus-within {
+    translate: 0 -4px;
+    background: linear-gradient(160deg, var(--d1-ink) 0%, var(--d1-stage) 70%);
+    box-shadow:
+      inset 0 1px 0 rgb(245 245 247 / 0.22),
+      0 0 0 1px rgb(245 245 247 / 0.14),
+      0 18px 48px -20px rgb(245 245 247 / 0.18);
+  }
+  /* The call to action's keyboard ring frames the whole card. */
+  &:has(.d1-metric-cta:focus-visible) {
+    box-shadow:
+      var(--focus),
+      0 18px 48px -20px rgb(245 245 247 / 0.18);
+  }
+  & .d1-metric-cta:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  &:hover .d1-metric-cta {
+    text-decoration: underline;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .d1-metric-tile:hover,
+  .d1-metric-tile:focus-within {
+    translate: none;
+  }
+}
+
+/* 36 dots: real (porcelain) and memories of the future (orange). Hovering a
+   colour, on the dots or in the legend, dims the other and lights its line. */
+.metric-dots {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 6px;
+  max-width: 13rem;
+  & span {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--d1-porcelain);
+    transition: opacity 0.2s var(--d1-ease-ui);
+  }
+  & [data-kind="futur"] {
+    background: var(--d1-orange);
+  }
+}
+.metric-legend {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--d1-steel);
+  & li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: color 0.2s var(--d1-ease-ui);
+  }
+}
+.metric-swatch {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--d1-porcelain);
+  [data-kind="futur"] > & {
+    background: var(--d1-orange);
+  }
+}
+.metric-pieces:has([data-kind="archive"]:hover) [data-kind="futur"],
+.metric-pieces:has([data-kind="futur"]:hover) [data-kind="archive"] {
+  opacity: 0.25;
+}
+.metric-pieces:has([data-kind="archive"]:hover) .metric-legend [data-kind="archive"],
+.metric-pieces:has([data-kind="futur"]:hover) .metric-legend [data-kind="futur"] {
+  opacity: 1;
+  color: var(--d1-porcelain);
+}
+
+/* 6 halls: their drawings; the name shows on hover and keyboard focus. */
+.metric-halls {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.375rem;
+}
+.metric-hall {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: var(--d1-black);
+  box-shadow: inset 0 0 0 1px var(--d1-hairline);
+  transition:
+    background 0.2s var(--d1-ease-ui),
+    box-shadow 0.2s var(--d1-ease-ui);
+  &:hover,
+  &:focus-visible {
+    background: var(--d1-control);
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+    outline: none;
+  }
+  &:focus-visible {
+    box-shadow: var(--focus);
+  }
+}
+.metric-hall-name {
+  position: absolute;
+  bottom: calc(100% + 0.4rem);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 12rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  background: var(--d1-ink);
+  box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.16);
+  color: var(--d1-porcelain);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 0.25rem;
+  transition:
+    opacity 0.2s var(--d1-ease-ui),
+    translate 0.2s var(--d1-ease-ui);
+  .metric-hall:is(:hover, :focus-visible) > & {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}
+/* The first and last names stay inside the card (logical sides: also in Arabic). */
+.metric-halls li:first-child .metric-hall-name {
+  left: auto;
+  inset-inline-start: 0;
+  translate: 0 0.25rem;
+}
+.metric-halls li:last-child .metric-hall-name {
+  left: auto;
+  inset-inline-end: 0;
+  translate: 0 0.25rem;
+}
+.metric-halls li:is(:first-child, :last-child) .metric-hall:is(:hover, :focus-visible) > .metric-hall-name {
+  translate: 0 0;
+}
+
+/* 40 years: 2006 → 2026 porcelain (real), 2026 → 2046 orange (future), a moving cursor. */
+.metric-years-track {
+  position: relative;
+  display: flex;
+  height: 6px;
+  margin-block: 0.5rem;
+  border-radius: 9999px;
+}
+.metric-years-past,
+.metric-years-future {
+  flex: 1;
+}
+.metric-years-past {
+  border-radius: 9999px 0 0 9999px;
+  background: var(--d1-porcelain);
+}
+.metric-years-future {
+  border-radius: 0 9999px 9999px 0;
+  background: var(--d1-orange);
+}
+.metric-years-cursor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--d1-black);
+  box-shadow:
+    inset 0 0 0 3px var(--d1-porcelain),
+    0 0 0 3px var(--d1-black);
+  animation: metric-cursor 6s var(--d1-ease-arrive) infinite alternate;
+}
+@keyframes metric-cursor {
+  from {
+    left: 0%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.metric-years-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--d1-steel);
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .metric-years-cursor {
+    animation: none;
+  }
+}
+
+/* 18 memories: the visitor's real progress. */
+.metric-ring {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.metric-ring-arc {
+  transition: stroke-dashoffset 0.6s var(--d1-ease-arrive);
+}
+@media (prefers-reduced-motion: reduce) {
+  .metric-ring-arc {
+    transition: none;
+  }
 }
 
 /* ── Glass (Halo), for the floating layer only ───────────────────────── */
@@ -272,7 +530,8 @@
 /* ── Header: the global bar, then the local bar (sticky, glass) ──────── */
 
 .d1-global {
-  height: 44px;
+  /* 64px: room for the 56px round badge. */
+  height: 64px;
   background: var(--d1-stage);
 }
 .d1-navlink {
@@ -344,10 +603,17 @@
   color: var(--d1-orange);
 }
 
+/* ── Anchors (#halls, #expositions, #about…) ─────────────────────────────
+   A section reached by a link stops below the sticky local bar (52px),
+   with some air. */
+.d1 [id] {
+  scroll-margin-top: calc(52px + 1.75rem);
+}
+
 /* ── The stage (hero) ────────────────────────────────────────────────── */
 
 .d1-stage {
-  min-height: calc(100svh - 96px);
+  min-height: calc(100svh - var(--header-h, 116px));
 }
 /* A warm light from one side on the Earth, as on a piece in a dark gallery. */
 .d1-stage-light {
@@ -387,7 +653,7 @@ html[data-intro] .d1 .intro {
   background: var(--d1-black);
 }
 .d1 .intro-year {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-syne), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--d1-porcelain);
@@ -726,6 +992,50 @@ html[data-intro] .d1 .intro {
     box-shadow: none;
   }
 }
+/* A restored memory: its title, sharp, a link to its card. */
+.d1 .tool-memory-link {
+  border-radius: 10px;
+  color: var(--d1-porcelain);
+  text-decoration: underline;
+  text-decoration-color: rgb(245 245 247 / 0.35);
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* A faded memory: greyed (Steel, still 4.65:1: it must stay readable), its title gone. */
+.d1 .tool-memory-lost {
+  color: var(--d1-steel);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  &:lang(ar) {
+    font-style: normal;
+    letter-spacing: 0;
+  }
+}
+.d1 .tool-memory-hint {
+  font-size: 0.8125rem;
+}
+/* 15 / 15: a line above the congratulations. */
+.d1 .tool-memory-done {
+  padding-top: 1rem;
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+/* "Start again": quiet, at the end of the panel. */
+.d1 .tool-memory-reset {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--d1-ease-ui);
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+  }
+}
+
 /* Text size: three choices, the chosen one outlined in porcelain. */
 .d1 .tool-size {
   display: grid;

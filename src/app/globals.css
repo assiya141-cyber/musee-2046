@@ -72,8 +72,8 @@
   --ease-scan: cubic-bezier(0.7, 0, 0.25, 1);
   --ease-badge: cubic-bezier(0.3, 1.6, 0.5, 1);
 
-  /* Height of the overlay header (global bar 44px + local bar 52px, DESIGN1 §6.1–6.2). */
-  --header-h: 96px;
+  /* Height of the overlay header (global bar 64px, for the 56px badge, + local bar 52px, DESIGN1 §6.1–6.2). */
+  --header-h: 116px;
 }
 
 /* The Tailwind colours (bg-night, text-porcelain…) read the variables above. */
@@ -119,24 +119,37 @@
 }
 
 @theme {
-  /* One family (DESIGN1 §3.1): Inter, with IBM Plex Sans Arabic for Arabic. */
-  --font-serif: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  /* Fonts (loaded in src/app/[lang]/layout.tsx with next/font; DESIGN1 §3.1):
+     - headings (h1, h2, h3, big numbers, the logo): Syne;
+     - text (paragraphs, buttons, labels, tags): Manrope;
+     - Arabic: Tajawal for both (below).
+     --font-display = headings, --font-sans = text. --font-serif is an old
+     name kept so older pages keep working: it is the text face. */
+  --font-serif: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-syne), var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
   --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Arabic: IBM Plex Sans Arabic everywhere; Latin glyphs inside Arabic text
-   ("2046") fall through to Inter. */
+/* Old names, still read by the 3D scenes (piece-art, corridor-scene,
+   floating-floor) and older styles: they now point to the new faces. */
+html {
+  --font-inter: var(--font-manrope);
+  --font-plex-arabic: var(--font-tajawal);
+  --font-space-grotesk: var(--font-syne);
+}
+
+/* Arabic: Tajawal everywhere (headings and text); Latin glyphs inside
+   Arabic text ("2046") fall through to Manrope. */
 html:lang(ar) {
-  --font-serif: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ── Type (DESIGN1 §3.2: Apple's scale, with a phone size) ─────────────
-   Inter 600 for display and headings, 400 for text. Latin sizes are
+   Syne 600 for display and headings, Manrope 400 for text. Latin sizes are
    slightly tracked in; Arabic is never tracked or upper-cased, and its
    lines are taller. Paragraphs at most 62ch wide (base layer, below). */
 
@@ -325,13 +338,13 @@ html:lang(ar) {
 
 /* Latin face regardless of language ("2046", the wordmark). */
 @utility font-latin {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
 }
 
-/* "Museum 2046" next to the temple: Latin in every language. */
+/* The museum's name next to the logo, in the heading face. */
 @utility wordmark {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.0625rem;
   letter-spacing: -0.022em;
@@ -1142,26 +1155,47 @@ html:lang(ar) {
   }
 }
 
-/* Ambient sound: a small round glass button on the start edge, mid-height,
-   opening a panel toward the page. Hidden during the time-travel journey. */
+/* Ambient sound: a small round button in the bottom end corner (bottom
+   right; bottom left in Arabic), out of the way of the page's content,
+   opening its panel upward. Hidden during the time-travel journey.
+   Where the bottom is taken (the timeline, the tour's controls, the
+   rotunda's corner links), it sits beside them on wide screens and moves
+   up under the header on narrower ones. */
 .ambient {
   position: fixed;
   z-index: 40;
-  inset-inline-start: clamp(0.4rem, 1vw, 1rem);
-  top: 50%;
-  translate: 0 -50%;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
   transition: opacity 0.4s;
-  /* Small screens: low in the start corner, beside the hall's hint, clear of the displays' titles. */
-  @media (width < 48rem) {
+  .ambient-panel {
     top: auto;
-    bottom: calc(clamp(0.9rem, 2.4svh, 1.6rem) + 3.55rem);
+    bottom: calc(100% + 0.6rem);
+    inset-inline-start: auto;
+    inset-inline-end: 0;
     translate: none;
+  }
+}
+/* The timeline (880px wide, centred) and the tour's controls (760px) leave
+   room on their side only on wide screens: beside them, level with them. */
+body:has(.timeline) .ambient,
+body:has(.tour-controls) .ambient {
+  bottom: 24px;
+}
+@media (width < 66rem) {
+  body:has(.timeline) .ambient,
+  body:has(.tour-controls) .ambient {
+    top: calc(var(--header-h, 6rem) + 0.75rem);
+    bottom: auto;
     .ambient-panel {
-      top: auto;
-      bottom: 0;
-      translate: none;
+      top: calc(100% + 0.6rem);
+      bottom: auto;
     }
   }
+}
+/* While a piece's card is open, the button steps aside (the card may rise from the bottom). */
+body:has(.piece-card) .ambient {
+  opacity: 0;
+  pointer-events: none;
 }
 html[data-journey] .ambient {
   opacity: 0;
@@ -1170,25 +1204,70 @@ html[data-journey] .ambient {
 .ambient-button {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid rgb(201 154 91 / 0.45);
+  /* 44px: a comfortable touch target. */
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(245 245 247 / 0.6);
   border-radius: 999px;
-  background: rgb(4 7 16 / 0.55);
-  backdrop-filter: blur(6px);
-  color: var(--color-ivory-dim);
+  background: rgb(17 17 17 / 0.72);
+  backdrop-filter: blur(20px) saturate(1.5);
+  color: var(--porcelain);
   transition:
-    color 0.25s,
-    border-color 0.25s;
+    background-color 0.2s var(--ease-ui),
+    border-color 0.2s var(--ease-ui);
   &:hover,
-  &[aria-expanded="true"],
+  &[aria-expanded="true"] {
+    background: rgb(51 51 54 / 0.9);
+    border-color: var(--porcelain);
+  }
+  /* Sound on: the waves, and an orange rim. */
   &[data-on] {
-    color: var(--color-gold-light);
-    border-color: rgb(240 211 160 / 0.7);
+    border-color: var(--signal-orange);
   }
   &:focus-visible {
-    outline: 2px solid var(--color-gold-light);
+    outline: 2px solid var(--sky-link);
     outline-offset: 2px;
+  }
+}
+/* Its tooltip: says what the button does, on hover and on keyboard focus;
+   Escape hides it; never while the panel is open. */
+.ambient-tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2rem));
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: #1d1d1f;
+  box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 0.25rem;
+  transition:
+    opacity 0.2s var(--ease-ui),
+    translate 0.2s var(--ease-ui);
+}
+.ambient-button:is(:hover, :focus-visible):not([aria-expanded="true"]) + .ambient-tip:not([data-dismissed]) {
+  opacity: 1;
+  translate: 0;
+}
+/* Under the header (narrow screens with a timeline): the tooltip opens downward. */
+@media (width < 66rem) {
+  body:has(.timeline) .ambient-tip,
+  body:has(.tour-controls) .ambient-tip {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ambient-button {
+    background: #1d1d1f;
+    backdrop-filter: none;
   }
 }
 .ambient-panel {
@@ -1864,6 +1943,24 @@ body {
   font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* An element reached by an anchor stops below the fixed header of the
+   other pages (the homepage has its own rule, d1.css "Anchors"). */
+:target {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+/* Headings use the heading face by default. In the base layer, so any
+   class on a heading (type-card-title, d1-strong…) still decides. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
 }
 
 ::selection {
@@ -2609,7 +2706,7 @@ body:has(.tour-controls) .piece-card {
 
 /* Each hall's name is a plaque fixed on the wall above its arch, in the
    DESIGN1 voice: a small dark glass plate (veil .72, §5.2) with a thin
-   luminous rim and a soft glow, Inter 600 (IBM Plex Sans Arabic in Arabic),
+   luminous rim and a soft glow, Manrope 600 (Tajawal in Arabic),
    the hall's number "01"… in Steel above. MuseumRoom leans it with the
    wall's line so it seems pinned to it. The name for screen readers is the
    display's link under it. */
@@ -2632,7 +2729,7 @@ body:has(.tour-controls) .piece-card {
     0 0 0 1px rgb(245 245 247 / 0.16),
     0 0 16px rgb(245 245 247 / 0.06);
   color: var(--porcelain);
-  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-weight: 600;
   font-size: clamp(0.8125rem, 0.1vw + 0.75rem, 0.875rem);
   line-height: 1.2;
@@ -2648,7 +2745,7 @@ body:has(.tour-controls) .piece-card {
     visibility: visible;
   }
   &:lang(ar) {
-    font-family: var(--font-plex-arabic), var(--font-sans), sans-serif;
+    font-family: var(--font-tajawal), var(--font-sans), sans-serif;
     font-weight: 500;
     letter-spacing: 0;
     line-height: 1.45;
@@ -2798,8 +2895,8 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
 /* The bottom of the rotunda: the timeline already shows the year, so none is
    written on the floor; the corner links and the hint are DESIGN1 capsules
    (§6.4, §6.11); on phones the corner links are round icon buttons (their
-   names stay for screen readers) and the ambient-sound button moves up under
-   the header, leaving the bottom to the timeline. */
+   names stay for screen readers); the ambient-sound button moves up under
+   the header (see .ambient), leaving the bottom to the timeline. */
 .hall-stage .floor-year {
   display: none;
 }
@@ -2855,14 +2952,6 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
-  }
-  body:has(.hall-stage) .ambient {
-    top: calc(var(--header-h) + 0.75rem);
-    bottom: auto;
-  }
-  body:has(.hall-stage) .ambient .ambient-panel {
-    top: 0;
-    bottom: auto;
   }
 }
 

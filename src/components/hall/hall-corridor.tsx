@@ -31,7 +31,7 @@ import { PieceCard } from "./piece-card";
  * - At the far end of the corridor, NOVA the guide welcomes the visitor
  *   under "2046" (corridor-scene.tsx). Each archive's 2046 version is in
  *   its card ("Voir en 2046"); the Time Lens was taken out (2026-12-04).
- * - Screen readers hear "Salle de l'IA, 2024" as the year changes.
+ * - Screen readers hear "Salle Intelligence artificielle, 2024" as the year changes.
  * - Coming from the rotunda (hall-entry/): the visitor waits at the door
  *   behind the doorway's light, steps in as it fades, then walks on to the
  *   first piece unless they have already moved.
@@ -132,7 +132,11 @@ export function HallCorridor({
 
   // No WebGL: the accessible version.
   useEffect(() => {
-    if (!webgl) router.replace(`/${locale}/simple`);
+    if (!webgl) {
+      // A link to a piece's card (#fiche-<id>) lands on the same piece in the accessible version.
+      const fiche = location.hash.startsWith("#fiche-") ? `#piece-${location.hash.slice(7)}` : "";
+      router.replace(`/${locale}/simple${fiche}`);
+    }
   }, [webgl, locale, router]);
 
   // Coming in through the rotunda's doorway: wait at the door, step in as the light fades, walk to the first piece.
@@ -288,6 +292,21 @@ export function HallCorridor({
     },
     [pieces, t.card.restored],
   );
+
+  // Reached from the memories panel (#fiche-<id>): stand in front of the
+  // piece and open its card. The hash is then cleared.
+  useEffect(() => {
+    if (tour || !location.hash.startsWith("#fiche-")) return;
+    const id = decodeURIComponent(location.hash.slice(7));
+    const st = stations.find((x) => x.piece.id === id);
+    if (!st) return;
+    const frame = requestAnimationFrame(() => {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      window.scrollTo({ top: st.s * maxScroll(), behavior: "instant" });
+      open(id);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [tour, stations, open]);
 
   // In the tour, the tour says which card is open.
   const cardId = tour ? (tour.cardOpen ? tour.pieceId : null) : openId;

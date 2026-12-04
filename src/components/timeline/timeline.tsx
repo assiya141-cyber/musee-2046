@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 
 import { eraOf, FIRST_YEAR, LAST_YEAR, PRESENT_YEAR, type Era } from "@/content/pieces";
 
@@ -78,8 +78,14 @@ export function Timeline({ t }: { t: TimelineText }) {
 
   const valueText = t.valueText.replace("{year}", String(year)).replace("{era}", t.eras[eraOf(year)]);
 
+  // Reached from a link to #frise (the homepage's "40 years" tile): the
+  // slider takes the keyboard focus, so the arrows move through the years.
+  useEffect(() => {
+    if (location.hash === "#frise") handle.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <div className="timeline glass" dir="ltr">
+    <div id="frise" className="timeline glass" dir="ltr">
       <div
         ref={track}
         className="timeline-track"
