@@ -70,14 +70,14 @@ export default async function CollectionsPage() {
         <NovaRobot label={novaTexts[locale].greet} welcome={novaTexts[locale].welcome} voice={novaTexts[locale].voice} rtl={locale === "ar"} />
       </main>
 
-      <footer className="wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
+      <footer className="hall-corners wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
         <Link href={home} className="hall-corner pointer-events-auto">
           <ArrowIcon className="size-[1.1em] -scale-x-100 rtl:scale-x-100" />
-          {t.backHome}
+          <span className="hall-corner-text">{t.backHome}</span>
         </Link>
         <Link href={`${home}#credits`} className="hall-corner pointer-events-auto">
           <DocumentIcon className="size-[1.1em]" />
-          {t.credits}
+          <span className="hall-corner-text">{t.credits}</span>
         </Link>
       </footer>
 
