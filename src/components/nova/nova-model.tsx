@@ -214,11 +214,14 @@ export function NovaModel({
   cue,
   reduced,
   register,
+  studio = true,
 }: {
   cue: RefObject<NovaCue>;
   reduced: boolean;
   /** Receives a way to draw one more frame (reduced motion draws on demand). */
   register: (draw: (() => void) | undefined) => void;
+  /** Her own lights and reflections; false when she stands in a scene that has its own (a hall's corridor). */
+  studio?: boolean;
 }) {
   const m = useMaterials();
   const g = useGeometries();
@@ -375,7 +378,7 @@ export function NovaModel({
 
   return (
     <>
-      <Studio />
+      {studio ? <Studio /> : null}
       {/* A soft shadow on the floor under her. */}
       <mesh ref={shadow} geometry={g.disc(0.34)} material={m.shadow} position={[0, -1.24, 0]} rotation={[-Math.PI / 2, 0, 0]} />
       <group ref={root}>

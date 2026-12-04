@@ -2024,8 +2024,10 @@ html[data-text-size="130"] {
   padding-top: calc(var(--header-h) + 5.5rem);
 }
 
+/* The end of a hall stays above the timeline: its capsule (24px + 76px),
+   the "Aujourd'hui" label over it (16px + 1rem) and a margin. */
 .hall-others {
-  padding-bottom: calc(24px + 76px + 2rem);
+  padding-bottom: calc(24px + 76px + 16px + 1rem + 2rem + env(safe-area-inset-bottom));
 }
 
 /* A piece's DOM twin: a button laid exactly over its vitrine (frame and plate). */
