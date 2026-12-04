@@ -2605,54 +2605,104 @@ body:has(.tour-controls) .piece-card {
   opacity: 0;
 }
 
+/* Each hall's name is a museum plaque fixed on the wall above its arch
+   (asked by the team on 2026-12-04, an exception to DESIGN1 §2.4/§3.1 for
+   this one element): engraved capitals in Cormorant Garamond (Amiri in
+   Arabic), gold with a soft glow, between two thin gold rules, and a small
+   Roman numeral above. No pill, no dark capsule. MuseumRoom leans it with
+   the wall's line. A dark halo under the letters keeps them at 4.5:1 over
+   the lit wall. The name for screen readers is the display's link under it. */
 .hall-label {
   position: absolute;
   top: 0;
   left: 0;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.45em;
-  max-width: 13.5rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 36px;
-  background: rgb(17 17 17 / 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.22),
-    0 0 0 1px rgb(245 245 247 / 0.12);
-  color: var(--porcelain);
-  font-family: var(--font-sans);
+  gap: 0.2rem;
+  max-width: 14rem;
+  padding: 0.4rem 0.9rem 0.45rem;
+  border-block: 1px solid;
+  border-inline: 0;
+  border-image: linear-gradient(90deg, transparent, rgb(201 154 91 / 0.9) 18%, #f0d3a0 50%, rgb(201 154 91 / 0.9) 82%, transparent) 1;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.25) 70%, transparent);
+  color: #f0d3a0;
+  font-family: var(--font-cormorant), Georgia, serif;
   font-weight: 600;
-  font-size: clamp(0.9375rem, 0.3vw + 0.82rem, 1.0625rem);
-  line-height: 1.24;
-  letter-spacing: -0.012em;
+  font-size: clamp(0.9375rem, 0.35vw + 0.8rem, 1.125rem);
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   text-align: center;
   text-wrap: balance;
+  text-shadow:
+    0 1px 1px rgb(0 0 0 / 0.9),
+    0 0 3px rgb(0 0 0 / 0.85),
+    0 0 14px rgb(240 211 160 / 0.35);
   pointer-events: none;
   visibility: hidden;
+  transform-origin: 50% 50%;
   transition:
-    background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    text-shadow 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    filter 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
   &[data-placed] {
     visibility: visible;
   }
   &:lang(ar) {
+    font-family: var(--font-amiri), var(--font-plex-arabic), serif;
+    font-weight: 700;
+    font-size: clamp(1.0625rem, 0.35vw + 0.9rem, 1.25rem);
     letter-spacing: 0;
-    line-height: 1.45;
+    line-height: 1.5;
+    text-transform: none;
   }
 }
 
+/* The small Roman numeral, engraved above the name. */
+.hall-label-number {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.75em;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.3em;
+  padding-inline-start: 0.3em; /* the tracking after the last letter, so it stays centred */
+  color: #c99a5b;
+  font-variant-numeric: lining-nums;
+}
+
+.hall-label-name {
+  display: block;
+}
+
+/* The arrow appears only when the plaque lights up. */
 .hall-label-arrow {
   width: 1em;
   height: 1em;
   flex: none;
+  margin-top: 0.1rem;
+  opacity: 0;
+  translate: 0 -0.25rem;
+  transition:
+    opacity 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-/* Pointing at or focusing a display lights its name (DESIGN1 §6.4: the outline pill fills with porcelain). */
+/* Pointing at or focusing a display (the real link under the plaque): the plaque lights up and its arrow appears. */
 li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
-  background: var(--porcelain);
-  color: #000;
+  color: #fff4df;
+  text-shadow:
+    0 1px 1px rgb(0 0 0 / 0.9),
+    0 0 3px rgb(0 0 0 / 0.85),
+    0 0 10px rgb(240 211 160 / 0.8),
+    0 0 26px rgb(240 211 160 / 0.5);
+  & .hall-label-number {
+    color: #f0d3a0;
+  }
+  & .hall-label-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .museum-flying .hall-label {
@@ -2944,11 +2994,10 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-contrast: more) {
   .hall-label {
-    background: #1d1d1f;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    background: rgb(0 0 0 / 0.85);
+    color: #fff4df;
   }
 }
 
@@ -2963,5 +3012,33 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* /collections has no year slider (the sky drifts by itself): what stood
+   above it comes down to the foot of the screen, so no empty band is left.
+   The rotunda of the guided tour keeps the rules above. */
+.collections-hall {
+  --foot: clamp(0.9rem, 2.4svh, 1.6rem);
+  & .hall-look-timeline {
+    bottom: calc(var(--foot) + 3.4rem);
+    @media (width >= 48rem) {
+      bottom: var(--foot);
+    }
+  }
+  & .nova {
+    bottom: calc(var(--foot) + 6rem);
+    @media (width >= 48rem) {
+      bottom: calc(var(--foot) + 2.6rem);
+    }
+  }
+}
+
+@media (width < 48rem), (orientation: portrait) {
+  .collections-hall .hall-stage:has(.hall-strip) .hall-look-timeline {
+    bottom: calc(var(--foot) + 2.75rem + 0.75rem + 4rem + 0.75rem);
+  }
+  .collections-hall .hall-strip {
+    bottom: calc(var(--foot) + 2.75rem + 0.75rem);
   }
 }

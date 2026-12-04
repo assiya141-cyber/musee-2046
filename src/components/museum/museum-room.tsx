@@ -175,7 +175,12 @@ export function MuseumRoom({
         const a = project(view, s.w, s.h, point.start);
         const b = project(view, s.w, s.h, point.end);
         if (a && b) label.style.maxWidth = `${Math.max(136, Math.abs(b.x - a.x) + 16)}px`;
-        label.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        // A plaque fixed on the curved wall: it leans with the wall's line as
+        // seen from here (a slight skew, never more than 10°), so it seems
+        // pinned to the stone rather than floating in front of it.
+        const lean = a && b && Math.abs(b.x - a.x) > 1 ? (Math.atan((b.y - a.y) / (b.x - a.x)) * 180) / Math.PI : 0;
+        const skew = Math.max(-10, Math.min(10, lean));
+        label.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%) skewY(${skew.toFixed(2)}deg)`;
         label.setAttribute("data-placed", "");
       });
       // The year stands in the gold circle in the middle of the floor,
@@ -456,7 +461,8 @@ export function MuseumRoom({
                   }}
                   className="hall-label"
                 >
-                  <span>{hall.title}</span>
+                  <span className="hall-label-number">{ROMAN[i] ?? i + 1}</span>
+                  <span className="hall-label-name">{hall.title}</span>
                   <ArrowIcon className="hall-label-arrow rtl:-scale-x-100" />
                 </span>
               </li>
@@ -511,6 +517,9 @@ export function MuseumRoom({
     </div>
   );
 }
+
+/** The halls' numbers on their plaques, as engraved in a museum. */
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 function DragIcon() {
   return (
