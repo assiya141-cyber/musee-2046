@@ -7,12 +7,13 @@ import { MuseumRoom } from "@/components/museum/museum-room";
 import { novaTexts } from "@/components/nova/i18n";
 import { NovaRobot } from "@/components/nova/nova-robot";
 import { RoomLoader } from "@/components/museum/room-loader";
-import { Timeline } from "@/components/timeline/timeline";
 import { locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
 import { hallIds } from "@/i18n/types";
 
 import { hallHref } from "../salle/hall-data";
+
+import { SkyDrift } from "./sky-drift";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -37,6 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * hall (MuseumRoom lays them onto the 3D architecture). NOVA, the guide,
  * stands beside the visitor in a lower corner (NovaRobot). Two small
  * controls in the lower corners: back home, and the sources and credits.
+ * No year slider here: the sky drifts slowly by itself (SkyDrift), and the
+ * bottom of the screen is freed for the corners (.collections-hall in globals.css).
  */
 export default async function CollectionsPage() {
   const locale = await getLocale();
@@ -45,7 +48,7 @@ export default async function CollectionsPage() {
   const home = `/${locale}`;
 
   return (
-    <div className="relative isolate flex h-svh min-h-[28rem] flex-1 flex-col overflow-hidden bg-space">
+    <div className="collections-hall relative isolate flex h-svh min-h-[28rem] flex-1 flex-col overflow-hidden bg-space">
       <CollectionsHeader
         locale={locale}
         t={t.nav}
@@ -70,7 +73,7 @@ export default async function CollectionsPage() {
         <NovaRobot label={novaTexts[locale].greet} welcome={novaTexts[locale].welcome} voice={novaTexts[locale].voice} rtl={locale === "ar"} />
       </main>
 
-      <footer className="hall-corners wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[calc(24px+76px+1.75rem)]">
+      <footer className="hall-corners wrap pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 pb-[clamp(0.9rem,2.4svh,1.6rem)]">
         <Link href={home} className="hall-corner pointer-events-auto">
           <ArrowIcon className="size-[1.1em] -scale-x-100 rtl:scale-x-100" />
           <span className="hall-corner-text">{t.backHome}</span>
@@ -81,7 +84,7 @@ export default async function CollectionsPage() {
         </Link>
       </footer>
 
-      <Timeline t={dict.timeline} />
+      <SkyDrift />
 
       <RoomLoader label={t.loading.label} lines={t.loading.lines} />
     </div>
