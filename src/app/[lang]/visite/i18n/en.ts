@@ -3,12 +3,12 @@ import type { VisiteText } from "./types";
 const en = {
   meta: {
     title: "Guided tour",
-    description: "A guided tour of the museum: the rotunda, then the five halls, piece by piece, read aloud if you wish.",
+    description: "A guided tour of the museum: the rotunda, then the six halls, piece by piece, read aloud if you wish.",
   },
   title: "Guided tour",
   rotunda: {
     title: "Welcome to the rotunda",
-    text: "You are back from 2046 and your memories are already fading. This tour takes you through the museum's five halls, piece by piece: on the left, real achievements from 2006 to 2026; on the right, memories of the future. Each memory you see again is restored.",
+    text: "You are back from 2046 and your memories are already fading. This tour takes you through the museum's six halls, piece by piece: on the left, real achievements from 2006 to 2026; on the right, memories of the future. Each memory you see again is restored.",
   },
   controls: {
     label: "Tour controls",

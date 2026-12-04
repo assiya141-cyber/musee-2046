@@ -3,14 +3,14 @@ import { useSyncExternalStore } from "react";
 /**
  * The memories of the future the visitor has restored (reference/DESIGN.md
  * §6): the ids of the futur pieces they opened, kept in localStorage so the
- * counter follows them on every page and every visit. Only the fifteen
+ * counter follows them on every page and every visit. Only the eighteen
  * futur pieces count: the archive pieces were never forgotten.
  *
  * One store for every React root (the page, the 3D scenes), and kept in
  * step across tabs through the `storage` event.
  */
 
-export const MEMORY_TOTAL = 15;
+export const MEMORY_TOTAL = 18;
 const KEY = "musee2046:souvenirs";
 
 let ids: readonly string[] = [];

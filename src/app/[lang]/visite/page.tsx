@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** The guided tour: the rotunda, then the five halls piece by piece (TourPlayer). */
+/** The guided tour: the rotunda, then the six halls piece by piece (TourPlayer). */
 export default async function VisitePage() {
   const locale = await getLocale();
   const dict = await getDictionary(locale);

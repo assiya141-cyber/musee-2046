@@ -217,6 +217,51 @@ const emblems: Record<PieceHall, (p: Pen) => void> = {
     ctx.stroke();
     if (p.future) for (let i = 0; i < 6; i++) dot(p, bx + (rand() - 0.5) * r * 1.2, cy - r * 0.7 - rand() * r * 0.2, r * 0.025);
   },
+  // A circle of people holding hands around an open book.
+  humanity(p) {
+    const { ctx, cx, cy, r, rand } = p;
+    const n = (p.future ? 9 : 7) + Math.floor(rand() * 2);
+    const ring = r * 0.78;
+    const heads: [number, number][] = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      heads.push([cx + Math.cos(a) * ring, cy + Math.sin(a) * ring]);
+    }
+    // The arms: each person joined to the next.
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, ring * 0.82, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    for (const [x, y] of heads) dot(p, x, y, r * 0.075);
+    // The open book: two pages and a spine.
+    const bw = r * 0.34;
+    const bh = r * 0.26;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + bh * 0.5);
+      ctx.quadraticCurveTo(cx + side * bw * 0.5, cy + bh * 0.3, cx + side * bw, cy + bh * 0.45);
+      ctx.lineTo(cx + side * bw, cy - bh * 0.5);
+      ctx.quadraticCurveTo(cx + side * bw * 0.5, cy - bh * 0.7, cx, cy - bh * 0.5);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - bh * 0.5);
+    ctx.lineTo(cx, cy + bh * 0.5);
+    ctx.stroke();
+    if (p.future) {
+      ctx.globalAlpha = 0.5;
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i - 2) * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * bh * 0.8, cy - bh * 0.2 + Math.sin(a) * bh * 0.8);
+        ctx.lineTo(cx + Math.cos(a) * bh * 1.3, cy - bh * 0.2 + Math.sin(a) * bh * 1.3);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+  },
 };
 
 function hash(id: string) {

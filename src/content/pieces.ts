@@ -2,7 +2,7 @@ import type { Locale } from "@/i18n/config";
 import type { HallId } from "@/i18n/types";
 
 /**
- * The museum's thirty pieces (reference/PROMPT-redesign.md, phase 2), six
+ * The museum's thirty-six pieces (reference/PROMPT-redesign.md, phase 2), six
  * per hall: three "archive" pieces (real achievements, 2006–2026, each with
  * a public source) and three "futur" pieces (imagined, 2027–2046: memories
  * of the future, always shown as such).
@@ -11,7 +11,7 @@ import type { HallId } from "@/i18n/types";
  * Anything not yet double-checked carries a `// TODO verify` comment.
  */
 
-export type PieceHall = "ai" | "space" | "medicine" | "environment" | "future";
+export type PieceHall = "ai" | "space" | "medicine" | "environment" | "future" | "humanity";
 
 /** One text in the three languages of the site. */
 export type Localized = Record<Locale, string>;
@@ -50,6 +50,7 @@ export const hallIdOf: Record<PieceHall, HallId> = {
   medicine: "medicine",
   environment: "environment",
   future: "future-inventions",
+  humanity: "humanity",
 };
 
 export const pieces: readonly Piece[] = [
@@ -694,6 +695,136 @@ export const pieces: readonly Piece[] = [
       fr: "Ceux qui ont rêvé 2046 en 2026 sont devenus ceux qui le transmettent.",
       ar: "من حلموا بعام 2046 في 2026 صاروا هم من ينقلونه.",
       en: "Those who dreamed of 2046 in 2026 became the ones who pass it on.",
+    },
+  },
+  /* ── Humanité et société ───────────────────────────────────────────── */
+  {
+    id: "khan-academy",
+    hall: "humanity",
+    year: 2008,
+    kind: "archive",
+    title: { fr: "Khan Academy", ar: "أكاديمية خان (Khan Academy)", en: "Khan Academy" },
+    place: { fr: "Boston et Mountain View, États-Unis", ar: "بوسطن وماونتن فيو، الولايات المتحدة", en: "Boston and Mountain View, United States" },
+    text: {
+      // TODO verify: the first lessons by phone in 2004, and the cousins preferring the videos.
+      fr: "En 2004, Salman Khan, analyste financier, aide à distance sa jeune cousine Nadia en mathématiques, au téléphone. D'autres cousins demandent son aide, alors il enregistre ses leçons et les met sur YouTube. Surprise : ses cousins préfèrent la vidéo, qu'ils peuvent arrêter et revoir sans gêne, et des inconnus du monde entier la regardent aussi. En 2008, il crée Khan Academy, une école en ligne gratuite pour tous, puis quitte son travail pour s'y consacrer.",
+      ar: "في عام 2004 كان سلمان خان، المحلّل المالي، يساعد ابنة عمّه الصغيرة نادية في الرياضيات عن بُعد، عبر الهاتف. طلب أقارب آخرون مساعدته، فصار يسجّل دروسه وينشرها على يوتيوب. والمفاجأة أن أقاربه فضّلوا الفيديو، لأنهم يستطيعون إيقافه وإعادته دون حرج، وصار غرباء من العالم كله يشاهدونه أيضًا. في عام 2008 أسّس أكاديمية خان، مدرسةً مجانية على الإنترنت للجميع، ثم ترك عمله ليتفرّغ لها.",
+      en: "In 2004, Salman Khan, a financial analyst, helps his young cousin Nadia with maths from afar, over the phone. Other cousins ask for help, so he records his lessons and puts them on YouTube. Surprise: his cousins prefer the video, which they can pause and replay without embarrassment, and strangers all over the world watch it too. In 2008, he founds Khan Academy, a free online school for everyone, then leaves his job to work on it full time.",
+    },
+    why: {
+      fr: "Une aide entre cousins est devenue une école gratuite ouverte au monde entier.",
+      ar: "مساعدة بين أبناء العم صارت مدرسة مجانية مفتوحة للعالم كله.",
+      en: "Help between cousins became a free school open to the whole world.",
+    },
+    future2046: {
+      fr: "En 2046, chaque enfant a un tuteur patient, dans sa langue, même sans connexion.",
+      ar: "في عام 2046، لكل طفل معلّم صبور بلغته، حتى دون اتصال بالإنترنت.",
+      en: "In 2046, every child has a patient tutor, in their own language, even offline.",
+    },
+    source: { label: "Khan Academy, « About »", url: "https://www.khanacademy.org/about" },
+  },
+  {
+    id: "manuscrits-tombouctou",
+    hall: "humanity",
+    year: 2012,
+    kind: "archive",
+    title: { fr: "Les manuscrits sauvés de Tombouctou", ar: "مخطوطات تمبكتو المُنقَذة", en: "The rescued manuscripts of Timbuktu" },
+    place: { fr: "Tombouctou et Bamako, Mali", ar: "تمبكتو وباماكو، مالي", en: "Timbuktu and Bamako, Mali" },
+    text: {
+      // TODO verify: the number of manuscripts (about 350,000) and the boats on the Niger.
+      fr: "En 2012, des groupes armés prennent Tombouctou, où des familles gardent depuis des siècles des manuscrits de sciences, de droit et de poésie. Abdel Kader Haidara, bibliothécaire, organise avec des dizaines de volontaires une évacuation secrète. Cachés dans des malles, sous des fruits, en voiture puis en pirogue sur le fleuve Niger, environ 350 000 manuscrits rejoignent Bamako. En janvier 2013, des milliers de manuscrits sont brûlés, mais l'essentiel a déjà été sauvé.",
+      ar: "في عام 2012 استولت جماعات مسلّحة على تمبكتو، حيث تحفظ عائلات منذ قرون مخطوطات في العلوم والفقه والشعر. فنظّم أمين المكتبة عبد القادر حيدرة، مع عشرات المتطوعين، عملية إجلاء سرّية. خُبّئت المخطوطات في صناديق وتحت الفاكهة، ونُقلت بالسيارات ثم بالقوارب على نهر النيجر، حتى وصل نحو 350 ألف مخطوطة إلى باماكو. وفي يناير 2013 أُحرقت آلاف المخطوطات، لكن معظمها كان قد أُنقذ.",
+      en: "In 2012, armed groups take Timbuktu, where families have kept manuscripts of science, law and poetry for centuries. Abdel Kader Haidara, a librarian, organises a secret evacuation with dozens of volunteers. Hidden in trunks, under fruit, by car and then by boat on the Niger river, some 350,000 manuscripts reach Bamako. In January 2013, thousands of manuscripts are burned, but most had already been saved.",
+    },
+    why: {
+      fr: "Des volontaires ont risqué leur vie pour qu'une mémoire de plusieurs siècles ne disparaisse pas.",
+      ar: "خاطر متطوّعون بحياتهم كي لا تضيع ذاكرة عمرها قرون.",
+      en: "Volunteers risked their lives so that centuries of memory would not disappear.",
+    },
+    future2046: {
+      fr: "En 2046, les manuscrits, numérisés et traduits, sont revenus à Tombouctou, où on vient les lire du monde entier.",
+      ar: "في عام 2046 عادت المخطوطات، مرقمنةً ومترجمة، إلى تمبكتو، ويأتي الناس من العالم كله لقراءتها.",
+      en: "In 2046, the manuscripts, digitised and translated, are back in Timbuktu, where people come from all over the world to read them.",
+    },
+    source: { label: "Abdel Kader Haidara (Wikipédia)", url: "https://fr.wikipedia.org/wiki/Abdel_Kader_Haidara" },
+  },
+  {
+    id: "be-my-eyes",
+    hall: "humanity",
+    year: 2015,
+    kind: "archive",
+    title: { fr: "Be My Eyes", ar: "كن عينيّ (Be My Eyes)", en: "Be My Eyes" },
+    place: { fr: "Copenhague, Danemark", ar: "كوبنهاغن، الدنمارك", en: "Copenhagen, Denmark" },
+    text: {
+      // TODO verify: the number of volunteers who joined in the first day.
+      fr: "Hans Jørgen Wiberg, artisan danois du meuble, perd peu à peu la vue. Il remarque que ses amis aveugles appellent souvent un proche en vidéo pour lire une date ou trouver un objet. Il imagine une application gratuite qui relie une personne aveugle ou malvoyante à un volontaire voyant, n'importe où, qui regarde à travers la caméra de son téléphone. Lancée en janvier 2015, elle réunit des dizaines de milliers de volontaires dès les premiers jours.",
+      ar: "كان هانز يورغن فيبرغ، الحِرفي الدنماركي في صناعة الأثاث، يفقد بصره شيئًا فشيئًا. لاحظ أن أصدقاءه المكفوفين يتصلون كثيرًا بقريب عبر الفيديو ليقرأ لهم تاريخًا أو يجد لهم شيئًا. فتخيّل تطبيقًا مجانيًا يربط شخصًا كفيفًا أو ضعيف البصر بمتطوّع مبصر، في أي مكان، يرى عبر كاميرا هاتفه. أُطلق التطبيق في يناير 2015، فانضمّ إليه عشرات الآلاف من المتطوعين منذ أيامه الأولى.",
+      en: "Hans Jørgen Wiberg, a Danish furniture craftsman, is slowly losing his sight. He notices that his blind friends often video-call a relative to read a date or find an object. He imagines a free app that connects a blind or low-vision person with a sighted volunteer, anywhere, who looks through their phone's camera. Launched in January 2015, it brings together tens of thousands of volunteers in its first days.",
+    },
+    why: {
+      fr: "Quelques minutes de bonne volonté rendent la vie quotidienne plus libre pour des millions de personnes.",
+      ar: "دقائق قليلة من حسن النية تجعل الحياة اليومية أكثر حرية لملايين الأشخاص.",
+      en: "A few minutes of goodwill make daily life freer for millions of people.",
+    },
+    future2046: {
+      fr: "En 2046, chaque ville est décrite en audio, rue par rue, par ses habitants : on s'y déplace seul, sans voir.",
+      ar: "في عام 2046 يصف السكان كل مدينة صوتيًا، شارعًا شارعًا، فيتنقّل فيها المرء وحده دون أن يرى.",
+      en: "In 2046, every city is described in audio, street by street, by its residents: people get around alone, without seeing.",
+    },
+    source: { label: "Be My Eyes, « About us »", url: "https://www.bemyeyes.com/about" },
+  },
+  {
+    id: "archive-des-voix",
+    hall: "humanity",
+    year: 2031,
+    kind: "futur",
+    title: { fr: "L'archive des voix", ar: "أرشيف الأصوات", en: "The archive of voices" },
+    place: { fr: "Pacifique Sud, des Fidji au Vanuatu", ar: "جنوب المحيط الهادئ، من فيجي إلى فانواتو", en: "South Pacific, from Fiji to Vanuatu" },
+    text: {
+      fr: "La montée des eaux oblige des îles entières à partir, et avec les habitants, des langues risquent de disparaître. Des anciennes et des lycéennes du Pacifique décident de ne pas attendre les linguistes : avec de simples téléphones, elles enregistrent chants, recettes, noms des poissons et des étoiles. Leur méthode, libre et simple, est reprise par des milliers de communautés. En 2046, plus de 4 000 langues ont chacune leur archive, tenue par ceux qui les parlent.",
+      ar: "أجبر ارتفاع مياه البحر جزرًا بأكملها على الرحيل، ومع سكانها كادت لغات تختفي. فقرّرت مسنّات وتلميذات من المحيط الهادئ ألّا ينتظرن علماء اللغة: بهواتف بسيطة سجّلن الأغاني والوصفات وأسماء الأسماك والنجوم. طريقتهن الحرة والبسيطة تبنّتها آلاف الجماعات. وفي عام 2046 صار لأكثر من 4000 لغة أرشيفها الخاص، يديره من يتكلّمونها.",
+      en: "Rising seas force whole islands to leave, and with their people, languages risk disappearing. Elders and high-school girls from the Pacific decide not to wait for linguists: with simple phones, they record songs, recipes, the names of fish and of stars. Their free and simple method is taken up by thousands of communities. In 2046, more than 4,000 languages each have their own archive, kept by those who speak them.",
+    },
+    why: {
+      fr: "Quand une terre disparaît, sa langue peut rester vivante.",
+      ar: "حين تختفي أرضٌ، يمكن أن تبقى لغتها حيّة.",
+      en: "When a land disappears, its language can stay alive.",
+    },
+  },
+  {
+    id: "ecole-partout",
+    hall: "humanity",
+    year: 2037,
+    kind: "futur",
+    title: { fr: "L'école partout", ar: "المدرسة في كل مكان", en: "School everywhere" },
+    place: { fr: "Camp de Kakuma, Kenya, puis le monde", ar: "مخيّم كاكوما، كينيا، ثم العالم", en: "Kakuma camp, Kenya, then the world" },
+    text: {
+      fr: "Dans les camps de déplacés, des enfants attendent parfois des années sans école. Des enseignants réfugiés et des étudiants en informatique construisent une école qui tient dans une boîte : un petit serveur solaire, des tablettes réparables et des cours écrits par les enseignants eux-mêmes, dans les langues des élèves. Elle fonctionne sans internet et suit l'élève s'il doit repartir. En 2046, aucun enfant déplacé ne reste plus d'un mois sans classe.",
+      ar: "في مخيّمات النازحين ينتظر أطفال أحيانًا سنوات بلا مدرسة. فبنى معلّمون لاجئون وطلاب في الإعلام الآلي مدرسةً تتّسع في صندوق: خادم صغير يعمل بالطاقة الشمسية، وألواح رقمية قابلة للإصلاح، ودروس كتبها المعلّمون أنفسهم بلغات التلاميذ. تعمل دون إنترنت، وتتبع التلميذ إن اضطر إلى الرحيل من جديد. وفي عام 2046 لم يعد أي طفل نازح يبقى أكثر من شهر بلا قسم.",
+      en: "In camps for displaced people, children sometimes wait years without school. Refugee teachers and computing students build a school that fits in a box: a small solar server, repairable tablets and lessons written by the teachers themselves, in the pupils' languages. It works without the internet and follows the pupil if they have to move on again. In 2046, no displaced child goes more than a month without a class.",
+    },
+    why: {
+      fr: "Apprendre n'attend plus que la vie redevienne stable.",
+      ar: "لم يعد التعلّم ينتظر أن تستقرّ الحياة.",
+      en: "Learning no longer waits for life to become stable again.",
+    },
+  },
+  {
+    id: "assemblees-citoyennes",
+    hall: "humanity",
+    year: 2044,
+    kind: "futur",
+    title: { fr: "Les assemblées tirées au sort", ar: "المجالس المختارة بالقرعة", en: "Assemblies drawn by lot" },
+    place: { fr: "Lyon, France, et des centaines de villes", ar: "ليون، فرنسا، ومئات المدن", en: "Lyon, France, and hundreds of cities" },
+    text: {
+      fr: "Après des années de canicules et de colère, beaucoup de citoyens ne croient plus qu'on les écoute. Des villes essaient une idée ancienne : tirer au sort des habitants de tous âges et de tous milieux pour décider ensemble de l'eau, des transports et de l'ombre dans les rues. Une IA traduit, résume les débats et vérifie les chiffres, mais ce sont les humains qui votent. En 2044, des centaines de villes décident ainsi, et la confiance revient.",
+      ar: "بعد سنوات من موجات الحرّ والغضب، صار كثير من المواطنين لا يصدّقون أن أحدًا يسمعهم. فجرّبت مدن فكرة قديمة: أن تختار بالقرعة سكانًا من كل الأعمار والأوساط ليقرّروا معًا في شؤون الماء والنقل والظلّ في الشوارع. يترجم ذكاء اصطناعي النقاشات ويلخّصها ويتحقّق من الأرقام، لكن البشر هم من يصوّتون. وفي عام 2044 صارت مئات المدن تقرّر بهذه الطريقة، وعادت الثقة.",
+      en: "After years of heatwaves and anger, many citizens no longer believe anyone listens to them. Cities try an old idea: drawing by lot residents of every age and background to decide together about water, transport and shade in the streets. An AI translates, sums up the debates and checks the figures, but humans cast the votes. In 2044, hundreds of cities decide this way, and trust returns.",
+    },
+    why: {
+      fr: "Décider ensemble est redevenu l'affaire de tout le monde.",
+      ar: "عاد القرار المشترك شأنًا للجميع.",
+      en: "Deciding together became everyone's business again.",
     },
   },
 ];

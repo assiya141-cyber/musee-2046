@@ -13,8 +13,7 @@ const nextConfig: NextConfig = {
   /*
    * One museum, one path: the halls' old 3D rooms (/collections/<hall>) lead
    * to their corridors (/salle/<id>). Their files stay, and these redirects
-   * are temporary (307), so the team can undo this in one place. The
-   * humanity hall keeps its room until it has a corridor of pieces.
+   * are temporary (307), so the team can undo this in one place.
    */
   async redirects() {
     const rooms: Record<string, string> = {
@@ -23,6 +22,7 @@ const nextConfig: NextConfig = {
       medecine: "medicine",
       environnement: "environment",
       inventions: "future-inventions",
+      humanite: "humanity",
     };
     return Object.entries(rooms).map(([slug, id]) => ({
       source: `/:lang(fr|ar|en)/collections/${slug}`,
