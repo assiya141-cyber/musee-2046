@@ -44,6 +44,8 @@ export type EscapeTexts = {
     open: string;
     time: string;
     hints: string;
+    /** Under the status list: the rings of the 3D door, and the list itself, open a lock. */
+    pick: string;
   };
   mission: {
     eyebrow: string;
@@ -113,6 +115,8 @@ export type EscapeTexts = {
       right: string;
       output: string;
       empty: string;
+      /** Under the 3D dial: it can be turned by hand. */
+      drag: string;
     };
     logs: {
       label: string;

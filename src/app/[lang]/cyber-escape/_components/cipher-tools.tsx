@@ -1,10 +1,109 @@
 "use client";
 
-import { useId, useState } from "react";
+import dynamic from "next/dynamic";
+import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { shiftText } from "../caesar";
 import type { EscapeTexts } from "../i18n/types";
+import type { DialPalette } from "./cipher-dial-canvas";
 import { ChevronIcon } from "./icons";
+import { useTheme, type Theme } from "./progress";
+import { WebGLBoundary } from "./vault-visual";
+
+/* three.js loads on its own, after the tools: the flat wheel shows meanwhile. */
+const CipherDialCanvas = dynamic(() => import("./cipher-dial-canvas").then((m) => m.CipherDialCanvas), { ssr: false });
+
+/** AMAN's tokens in hex for three.js (same values as the vault door). */
+const DIAL_PALETTES: Record<Theme, DialPalette> = {
+  dark: {
+    body: "#4a463e",
+    face: "#24211b",
+    inner: "#1a1814",
+    ink: "#ece8df",
+    accent: "#3bc080",
+  },
+  light: {
+    body: "#b9b5ab",
+    face: "#f7f5ef",
+    inner: "#e6e3da",
+    ink: "#24211b",
+    accent: "#007f49",
+  },
+};
+
+const TURN = Math.PI * 2;
+
+/**
+ * The wheel in 3D, turned by hand: drag round the dial (mouse, finger or
+ * pen) and the inner disc follows, one notch per letter. The slider and the
+ * buttons beside it do the same with a keyboard; `flat` (the SVG wheel)
+ * shows while three.js loads, and stays if WebGL is missing.
+ */
+function TurnableWheel({
+  letters,
+  shift,
+  onShift,
+  still,
+  flat,
+}: {
+  letters: readonly string[];
+  shift: number;
+  onShift: (shift: number) => void;
+  still: boolean;
+  flat: ReactNode;
+}) {
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ last: number; turned: number; start: number } | null>(null);
+  const [ready, setReady] = useState(false);
+  const n = letters.length;
+
+  /** The pointer's angle round the dial's centre, clockwise from the top. */
+  function angle(e: PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2)));
+  }
+
+  function onPointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { last: angle(e), turned: 0, start: shift };
+  }
+
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    const d = drag.current;
+    if (!d) return;
+    const a = angle(e);
+    let delta = a - d.last;
+    if (delta > Math.PI) delta -= TURN;
+    if (delta < -Math.PI) delta += TURN;
+    d.last = a;
+    d.turned += delta;
+    const next = (((d.start + Math.round(d.turned / (TURN / n))) % n) + n) % n;
+    if (next !== shift) onShift(next);
+  }
+
+  function onPointerEnd() {
+    drag.current = null;
+  }
+
+  return (
+    <div
+      ref={box}
+      className="ce-wheel ce-wheel-3d"
+      aria-hidden
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+    >
+      {!ready && flat}
+      <WebGLBoundary>
+        <CipherDialCanvas letters={letters} shift={shift} still={still} palette={DIAL_PALETTES[theme]} onReady={() => setReady(true)} />
+      </WebGLBoundary>
+    </div>
+  );
+}
 
 type Texts = EscapeTexts["tools"];
 
@@ -26,7 +125,13 @@ function decodeBase64(input: string): string | null {
  * from the server already scrambled; the plain text never reaches the page.
  */
 export function CipherTools({ t, message, alphabet, still }: { t: Texts; message: string; alphabet: string; still: boolean }) {
-  const ids = { input: useId(), output: useId(), wheelInput: useId(), shift: useId(), result: useId() };
+  const ids = {
+    input: useId(),
+    output: useId(),
+    wheelInput: useId(),
+    shift: useId(),
+    result: useId(),
+  };
   const [encoded, setEncoded] = useState("");
   const [decoded, setDecoded] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -83,7 +188,11 @@ export function CipherTools({ t, message, alphabet, still }: { t: Texts; message
             </button>
           </div>
           <div aria-live="polite">
-            {invalid && <p className="ce-feedback mt-3" data-kind="error">{t.base64.invalid}</p>}
+            {invalid && (
+              <p className="ce-feedback mt-3" data-kind="error">
+                {t.base64.invalid}
+              </p>
+            )}
             {decoded !== null && (
               <div className="mt-4">
                 <p id={ids.output} className="ce-label">
@@ -114,34 +223,48 @@ export function CipherTools({ t, message, alphabet, still }: { t: Texts; message
           </h4>
 
           <div className="ce-wheel-row">
-            <svg viewBox="-150 -150 300 300" className="ce-wheel" aria-hidden focusable="false">
-              <circle r="146" className="ce-wheel-rim" />
-              <circle r="118" className="ce-wheel-rim ce-wheel-rim-faint" />
-              <circle r="88" className="ce-wheel-rim ce-wheel-rim-faint" />
-              {letters.map((letter, i) => {
-                const a = ((i * step - 90) * Math.PI) / 180;
-                return (
-                  <text key={`o${i}`} x={Math.cos(a) * 132} y={Math.sin(a) * 132} className="ce-wheel-outer">
-                    {letter}
+            <TurnableWheel
+              letters={letters}
+              shift={shift}
+              onShift={setShift}
+              still={still}
+              flat={
+                <svg viewBox="-150 -150 300 300" className="ce-wheel-flat" aria-hidden focusable="false">
+                  <circle r="146" className="ce-wheel-rim" />
+                  <circle r="118" className="ce-wheel-rim ce-wheel-rim-faint" />
+                  <circle r="88" className="ce-wheel-rim ce-wheel-rim-faint" />
+                  {letters.map((letter, i) => {
+                    const a = ((i * step - 90) * Math.PI) / 180;
+                    return (
+                      <text key={`o${i}`} x={Math.cos(a) * 132} y={Math.sin(a) * 132} className="ce-wheel-outer">
+                        {letter}
+                      </text>
+                    );
+                  })}
+                  {/* The inner ring turns: plain letter j sits under cipher letter j + shift. */}
+                  <g
+                    className="ce-wheel-inner"
+                    style={{
+                      transform: `rotate(${shift * step}deg)`,
+                      transition: still ? "none" : undefined,
+                    }}
+                  >
+                    {letters.map((letter, j) => {
+                      const a = ((j * step - 90) * Math.PI) / 180;
+                      return (
+                        <text key={`i${j}`} x={Math.cos(a) * 103} y={Math.sin(a) * 103} className="ce-wheel-inner-letter">
+                          {letter}
+                        </text>
+                      );
+                    })}
+                  </g>
+                  <path d="M0 -150 L-7 -138 L7 -138 Z" className="ce-wheel-pointer" />
+                  <text y="8" className="ce-wheel-count">
+                    {shift}
                   </text>
-                );
-              })}
-              {/* The inner ring turns: plain letter j sits under cipher letter j + shift. */}
-              <g className="ce-wheel-inner" style={{ transform: `rotate(${shift * step}deg)`, transition: still ? "none" : undefined }}>
-                {letters.map((letter, j) => {
-                  const a = ((j * step - 90) * Math.PI) / 180;
-                  return (
-                    <text key={`i${j}`} x={Math.cos(a) * 103} y={Math.sin(a) * 103} className="ce-wheel-inner-letter">
-                      {letter}
-                    </text>
-                  );
-                })}
-              </g>
-              <path d="M0 -150 L-7 -138 L7 -138 Z" className="ce-wheel-pointer" />
-              <text y="8" className="ce-wheel-count">
-                {shift}
-              </text>
-            </svg>
+                </svg>
+              }
+            />
 
             <div className="grid content-start gap-3">
               <label htmlFor={ids.shift} className="ce-label ce-mono">
@@ -165,6 +288,7 @@ export function CipherTools({ t, message, alphabet, still }: { t: Texts; message
                   <ChevronIcon className="size-5 -scale-x-100" />
                 </button>
               </div>
+              <p className="ce-faint ce-wheel-hint">{t.caesar.drag}</p>
             </div>
           </div>
 

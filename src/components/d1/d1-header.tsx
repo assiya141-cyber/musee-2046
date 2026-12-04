@@ -122,6 +122,8 @@ export function D1Header({ locale, t }: { locale: Locale; t: Dictionary["header"
         { href: "#halls", label: t.allHalls },
         // The guided tour is already in the tools (G): the third link goes to the exhibitions.
         { href: "#expositions", label: d1Text(locale).navExhibitions },
+        // The AMAN Technologies défi: a security escape game inside the museum.
+        { href: `${home}/cyber-escape`, label: t.nav.escape },
       ]}
     />
   );

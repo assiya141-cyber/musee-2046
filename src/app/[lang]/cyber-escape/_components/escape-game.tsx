@@ -70,6 +70,12 @@ export function EscapeGame({ locale, t, intercepted, memories, links }: Props) {
   const solved = lockIds.map((id) => Boolean(progress.answers[id]));
   const opened = progress.reward !== null;
 
+  /** From a ring of the 3D door, or a lock of the status list: straight to that lock. */
+  function pick(index: number) {
+    setCurrent(lockIds[index]);
+    start();
+  }
+
   function start() {
     if (!progress.startedAt) updateProgress((p) => ({ ...p, startedAt: Date.now() }));
     const heading = document.getElementById("ce-mission-title");
@@ -125,7 +131,7 @@ export function EscapeGame({ locale, t, intercepted, memories, links }: Props) {
           </div>
 
           <div className="grid gap-6">
-            <VaultVisual solved={solved} open={opened} still={still} theme={theme} />
+            <VaultVisual solved={solved} open={opened} still={still} theme={theme} onPick={pick} />
             {/* The text version of the 3D door (it is aria-hidden). */}
             <div className="ce-status" role="group" aria-labelledby="ce-status-label">
               <p id="ce-status-label" className="ce-eyebrow">
@@ -134,10 +140,12 @@ export function EscapeGame({ locale, t, intercepted, memories, links }: Props) {
               <ul className="ce-status-list">
                 {lockIds.map((id, i) => (
                   <li key={id} data-open={solved[i] || undefined}>
-                    <LockIcon open={solved[i]} className="size-4" />
-                    <span>{t.status.lock.replace("{n}", two(i + 1))}</span>
-                    <span className="ce-faint">· {t.locks[id].category}</span>
-                    <span className="ce-status-state">{solved[i] ? t.status.open : t.status.locked}</span>
+                    <button type="button" className="ce-status-pick" onClick={() => pick(i)}>
+                      <LockIcon open={solved[i]} className="size-4" />
+                      <span>{t.status.lock.replace("{n}", two(i + 1))}</span>
+                      <span className="ce-faint">· {t.locks[id].category}</span>
+                      <span className="ce-status-state">{solved[i] ? t.status.open : t.status.locked}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -149,6 +157,7 @@ export function EscapeGame({ locale, t, intercepted, memories, links }: Props) {
                 <span aria-hidden> · </span>
                 {t.status.hints} <span className="ce-ink">{hintsUsed(progress)}</span>
               </p>
+              <p className="ce-faint ce-status-hint">{t.status.pick}</p>
             </div>
           </div>
         </div>

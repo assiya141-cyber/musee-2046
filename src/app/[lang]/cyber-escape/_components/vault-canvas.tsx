@@ -1,7 +1,7 @@
 "use client";
 
-import { Canvas, useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
 import { MathUtils, type Group, type Mesh } from "three";
 
 /*
@@ -11,12 +11,23 @@ import { MathUtils, type Group, type Mesh } from "three";
  * When the server opens the vault, the door swings on its hinge and the
  * memories glow inside.
  *
- * Decorative only (aria-hidden): the page says the same thing in text.
+ * The rings are also the way into the mission: a click on a ring opens
+ * its lock. The canvas stays aria-hidden: the status list beside it says the
+ * same thing in text, and its buttons do the same with a keyboard.
  */
 
 export type VaultPalette = { door: string; rim: string; ring: string; accent: string; inside: string };
 
-type Props = { solved: readonly boolean[]; open: boolean; still: boolean; palette: VaultPalette; active: boolean; onReady?: () => void };
+type Props = {
+  solved: readonly boolean[];
+  open: boolean;
+  still: boolean;
+  palette: VaultPalette;
+  active: boolean;
+  onReady?: () => void;
+  /** A ring was clicked: go to lock `index`. */
+  onPick?: (index: number) => void;
+};
 
 const DOOR_R = 1.7;
 const RADII = [0.62, 1.0, 1.38];
@@ -31,7 +42,26 @@ function nearest(current: number, target: number) {
   return target + Math.round((current - target) / (Math.PI * 2)) * Math.PI * 2;
 }
 
-function Ring({ index, solved, still, palette }: { index: number; solved: boolean; still: boolean; palette: VaultPalette }) {
+/** Half the gap between two rings: the invisible band that catches a click on a ring. */
+const HIT = 0.17;
+
+function Ring({
+  index,
+  solved,
+  still,
+  palette,
+  hovered,
+  onHover,
+  onPick,
+}: {
+  index: number;
+  solved: boolean;
+  still: boolean;
+  palette: VaultPalette;
+  hovered: boolean;
+  onHover: (index: number | null) => void;
+  onPick?: (index: number) => void;
+}) {
   const group = useRef<Group>(null);
 
   useFrame((_, delta) => {
@@ -41,24 +71,51 @@ function Ring({ index, solved, still, palette }: { index: number; solved: boolea
     else g.rotation.z += SPEEDS[index] * delta;
   });
 
-  const color = solved ? palette.accent : palette.ring;
+  const color = solved || hovered ? palette.accent : palette.ring;
+  const glow = solved ? 0.55 : hovered ? 0.3 : 0;
   return (
     <group ref={group} rotation={[0, 0, still ? (solved ? TOP : STARTS[index]) : STARTS[index]]}>
-      <mesh>
-        <torusGeometry args={[RADII[index], 0.032, 16, 180]} />
-        <meshStandardMaterial color={color} emissive={solved ? palette.accent : "#000000"} emissiveIntensity={solved ? 0.55 : 0} roughness={0.4} metalness={0.5} />
+      <mesh scale={hovered ? 1.04 : 1}>
+        <torusGeometry args={[RADII[index], hovered ? 0.05 : 0.032, 16, 180]} />
+        <meshStandardMaterial color={color} emissive={glow ? palette.accent : "#000000"} emissiveIntensity={glow} roughness={0.4} metalness={0.5} />
       </mesh>
+      {onPick && (
+        <mesh
+          onClick={(e: ThreeEvent<MouseEvent>) => {
+            e.stopPropagation();
+            onPick(index);
+          }}
+          onPointerOver={(e: ThreeEvent<PointerEvent>) => {
+            e.stopPropagation();
+            onHover(index);
+          }}
+          onPointerOut={() => onHover(null)}
+        >
+          <torusGeometry args={[RADII[index], HIT, 8, 96]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+        </mesh>
+      )}
       {/* The notch */}
       <mesh position={[RADII[index], 0, 0.05]}>
         <boxGeometry args={[0.2, 0.08, 0.08]} />
-        <meshStandardMaterial color={color} emissive={solved ? palette.accent : "#000000"} emissiveIntensity={solved ? 0.8 : 0} roughness={0.35} metalness={0.4} />
+        <meshStandardMaterial color={color} emissive={glow ? palette.accent : "#000000"} emissiveIntensity={glow ? glow + 0.25 : 0} roughness={0.35} metalness={0.4} />
       </mesh>
     </group>
   );
 }
 
-function Door({ solved, open, still, palette }: Omit<Props, "active" | "onReady">) {
+function Door({ solved, open, still, palette, onPick }: Omit<Props, "active" | "onReady">) {
   const hinge = useRef<Group>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  // Once the vault is open, the rings are no longer a way in.
+  const pick = open ? undefined : onPick;
+
+  function hover(index: number | null) {
+    setHovered(index);
+    document.body.style.cursor = index === null ? "" : "pointer";
+  }
+  // Never leave the page with a pointer cursor (the door can unmount under the mouse).
+  useEffect(() => () => void (document.body.style.cursor = ""), []);
 
   useFrame((_, delta) => {
     const h = hinge.current;
@@ -80,7 +137,7 @@ function Door({ solved, open, still, palette }: Omit<Props, "active" | "onReady"
         </mesh>
         <group position={[0, 0, 0.14]}>
           {RADII.map((_, i) => (
-            <Ring key={i} index={i} solved={solved[i]} still={still} palette={palette} />
+            <Ring key={i} index={i} solved={solved[i]} still={still} palette={palette} hovered={pick !== undefined && hovered === i} onHover={hover} onPick={pick} />
           ))}
           {/* The core: lights up when the three rings are lined up. */}
           <mesh>
@@ -168,7 +225,7 @@ export function VaultCanvas({ active, onReady, ...scene }: Props) {
           <meshStandardMaterial color={scene.palette.rim} roughness={0.45} metalness={0.5} />
         </mesh>
         <Inside open={scene.open} still={scene.still} palette={scene.palette} />
-        <Door solved={scene.solved} open={scene.open} still={scene.still} palette={scene.palette} />
+        <Door solved={scene.solved} open={scene.open} still={scene.still} palette={scene.palette} onPick={scene.onPick} />
       </group>
       <Orbit still={scene.still} palette={scene.palette} />
     </Canvas>

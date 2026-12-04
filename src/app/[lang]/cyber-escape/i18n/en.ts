@@ -35,6 +35,7 @@ const en = {
     open: "open",
     time: "Time",
     hints: "Hints",
+    pick: "Click a ring on the vault, or a lock in this list, to go to its challenge.",
   },
   mission: {
     eyebrow: "The mission",
@@ -162,6 +163,7 @@ const en = {
       right: "Turn one notch forward",
       output: "Text with this shift",
       empty: "First send a text from the decoder, or paste it here.",
+      drag: "Turn the dial’s inner disc with your mouse or finger, or use the slider.",
     },
     logs: {
       label: "Access log, night of 3 to 4 December",

@@ -16,7 +16,7 @@ const PALETTES: Record<Theme, VaultPalette> = {
 };
 
 /** No WebGL (old phone, blocked GPU)? Keep the 2D drawing instead of an error. */
-class WebGLBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+export class WebGLBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
     return { failed: true };
@@ -43,7 +43,19 @@ function FlatVault({ solved }: { solved: readonly boolean[] }) {
   );
 }
 
-export function VaultVisual({ solved, open, still, theme }: { solved: readonly boolean[]; open: boolean; still: boolean; theme: Theme }) {
+export function VaultVisual({
+  solved,
+  open,
+  still,
+  theme,
+  onPick,
+}: {
+  solved: readonly boolean[];
+  open: boolean;
+  still: boolean;
+  theme: Theme;
+  onPick?: (index: number) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(false);
   const [ready, setReady] = useState(false);
@@ -60,7 +72,15 @@ export function VaultVisual({ solved, open, still, theme }: { solved: readonly b
     <div ref={box} className="ce-vault" aria-hidden>
       {!ready && <FlatVault solved={solved} />}
       <WebGLBoundary>
-        <VaultCanvas active={onScreen} still={still} solved={solved} open={open} palette={PALETTES[theme]} onReady={() => setReady(true)} />
+        <VaultCanvas
+          active={onScreen}
+          still={still}
+          solved={solved}
+          open={open}
+          palette={PALETTES[theme]}
+          onReady={() => setReady(true)}
+          onPick={onPick}
+        />
       </WebGLBoundary>
     </div>
   );

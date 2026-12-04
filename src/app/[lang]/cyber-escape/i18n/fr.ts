@@ -35,6 +35,7 @@ const fr = {
     open: "ouvert",
     time: "Temps",
     hints: "Indices",
+    pick: "Cliquez sur un anneau du coffre, ou sur un verrou de cette liste, pour aller à son épreuve.",
   },
   mission: {
     eyebrow: "La mission",
@@ -162,6 +163,7 @@ const fr = {
       right: "Tourner d’un cran en avant",
       output: "Texte avec ce décalage",
       empty: "Envoyez d’abord un texte depuis le décodeur, ou collez-le ici.",
+      drag: "Faites tourner le disque intérieur du cadran à la souris ou au doigt, ou utilisez le curseur.",
     },
     logs: {
       label: "Journal d’accès, nuit du 3 au 4 décembre",
