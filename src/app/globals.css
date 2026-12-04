@@ -3549,3 +3549,67 @@ html[data-nova-travel] .nova-bubble {
     animation: none;
   }
 }
+
+/* ── Who is behind a piece (hall/makers-block.tsx, content/makers.ts) ── */
+
+.makers-kind {
+  color: var(--color-porcelain);
+}
+.makers[data-era="futur"] .makers-kind {
+  color: var(--color-signal-orange);
+}
+.makers-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.875rem;
+}
+.makers-person {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+/* A portrait in a thin bronze frame, as on the pieces (DESIGN1 §2.4). */
+.makers-portrait {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  object-fit: cover;
+  background: var(--color-ink-surface);
+  outline: 1px solid rgb(201 154 91 / 0.55);
+  outline-offset: 2px;
+}
+.makers-name {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.24;
+  color: var(--color-porcelain);
+}
+.makers-role {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+  line-height: 1.29;
+  color: var(--color-steel);
+}
+.makers-how {
+  margin-top: 0.875rem;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  color: var(--color-porcelain);
+}
+.makers-credit {
+  margin-top: 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.33;
+  color: var(--color-steel);
+}
+:lang(ar) .makers-how {
+  line-height: 1.7;
+}
+:lang(ar) .makers-name,
+:lang(ar) .makers-role {
+  line-height: 1.45;
+}

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 
 import type { SalleText } from "@/app/[lang]/salle/i18n/types";
 import { getEntry, isEnteringHall, subscribeEntry } from "@/components/hall-entry/entry-store";
@@ -30,7 +30,11 @@ import { PieceCard } from "./piece-card";
  *   the counter in the header grows.
  * - At the far end of the corridor, NOVA the guide welcomes the visitor
  *   under "2046" (corridor-scene.tsx). Each archive's 2046 version is in
- *   its card ("Voir en 2046"); the Time Lens was taken out (2026-12-04).
+ *   its card ("Voir en 2046"); the Time Lens was taken out (2026-12-04),
+ *   except in a hall whose people are known (content/makers.ts): there it
+ *   finds who is behind a piece, their portraits in the vitrine and their
+ *   names and story under the lens (the card says the same, for everyone).
+ *   Not with reduced motion; lighter on a weak device.
  * - Screen readers hear "Salle Intelligence artificielle, 2024" as the year changes.
  * - Coming from the rotunda (hall-entry/): the visitor waits at the door
  *   behind the doorway's light, steps in as it fades, then walks on to the
@@ -70,6 +74,17 @@ function hasWebGL() {
   return webglCache;
 }
 const noSubscribe = () => () => {};
+
+/** The window's size (none on the server), for the Time Lens. */
+let sizeCache: { w: number; h: number } | null = null;
+function windowSize() {
+  if (!sizeCache || sizeCache.w !== window.innerWidth || sizeCache.h !== window.innerHeight) sizeCache = { w: window.innerWidth, h: window.innerHeight };
+  return sizeCache;
+}
+function subscribeSize(l: () => void) {
+  window.addEventListener("resize", l);
+  return () => window.removeEventListener("resize", l);
+}
 
 export type HallLink = { id: string; title: string; href: string };
 
@@ -126,6 +141,7 @@ export function HallCorridor({
   const [openId, setOpenId] = useState<string | null>(null);
   const [restoredNow, setRestoredNow] = useState<string | null>(null);
   const [level, setLevel] = useState<Level>(2);
+  const [lensOver, setLensOver] = useState<string | null>(null);
   const [announce, setAnnounce] = useState("");
   const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => true);
   const twins = useRef<(HTMLButtonElement | null)[]>([]);
@@ -196,6 +212,10 @@ export function HallCorridor({
     const bridge = bridgeRef.current!;
     bridge.restored = new Set(restored);
   }, [restored]);
+  useEffect(() => {
+    const bridge = bridgeRef.current!;
+    bridge.onLensOver = (id) => setLensOver(id);
+  }, []);
 
   /* ── Walking: scroll ↔ track ↔ timeline ────────────────────────────── */
 
@@ -322,6 +342,61 @@ export function HallCorridor({
 
   const openPiece = pieces.find((p) => p.id === cardId) ?? null;
 
+  /* ── The Time Lens ─────────────────────────────────────────────────── */
+
+  /** This hall's people are known: the lens is there to find who is behind a piece (the other halls have none). */
+  const lensMakers = useMemo(() => pieces.some((p) => p.kind === "archive" && p.makers?.people.length), [pieces]);
+  // Then always there, even on a weak device (the scene draws it only over a piece).
+  const lensAllowed = webgl && !reduced && lensMakers;
+  const lensRadius = 80;
+  const size = useSyncExternalStore(subscribeSize, windowSize, () => null);
+  // Where the visitor put it; until then, the middle of the corridor, a little low.
+  const [lensMoved, setLensMoved] = useState<{ x: number; y: number } | null>(null);
+  // On a phone the entrance's text fills the top: the lens starts lower, clear of its button.
+  const lensPos = lensMoved ?? (size ? { x: size.w * (rtl ? 0.3 : 0.7), y: size.h * (size.w < 768 ? 0.76 : 0.56) } : null);
+
+  const lensX = lensPos?.x;
+  const lensY = lensPos?.y;
+  useEffect(() => {
+    const bridge = bridgeRef.current!;
+    bridge.lens.on = lensAllowed && lensX != null;
+    if (lensX != null && lensY != null) {
+      bridge.lens.x = lensX;
+      bridge.lens.y = lensY;
+    }
+    bridge.lens.r = lensRadius;
+  }, [lensAllowed, lensX, lensY]);
+
+  const moveLens = (x: number, y: number) => {
+    const r = lensRadius;
+    setLensMoved({ x: Math.min(window.innerWidth - r, Math.max(r, x)), y: Math.min(window.innerHeight - r, Math.max(r, y)) });
+  };
+  const drag = useRef<{ dx: number; dy: number } | null>(null);
+  const onLensDown = (e: PointerEvent<HTMLButtonElement>) => {
+    if (!lensPos) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { dx: e.clientX - lensPos.x, dy: e.clientY - lensPos.y };
+  };
+  const onLensMove = (e: PointerEvent<HTMLButtonElement>) => {
+    if (drag.current) moveLens(e.clientX - drag.current.dx, e.clientY - drag.current.dy);
+  };
+  const onLensUp = () => {
+    drag.current = null;
+  };
+  const onLensKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    if (!lensPos) return;
+    const step = e.shiftKey ? 64 : 16;
+    const d: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    const m = d[e.key];
+    if (!m) return;
+    e.preventDefault();
+    moveLens(lensPos.x + m[0], lensPos.y + m[1]);
+  };
+  const overPiece = pieces.find((p) => p.id === lensOver);
+  /** Under the lens: the people behind the piece (when known), else the piece in 2046. */
+  const overPeople = overPiece?.makers?.people.length ? overPiece.makers : null;
+  const overNames = overPeople ? new Intl.ListFormat(locale, { type: "conjunction" }).format(overPeople.people.map((p) => p.name)) : "";
+
   /* ── Render ────────────────────────────────────────────────────────── */
 
   const tags = t.tags;
@@ -343,7 +418,7 @@ export function HallCorridor({
             rtl={rtl}
             level={level}
             onLevel={setLevel}
-            lensOn={false}
+            lensOn={lensAllowed}
             onOpen={tour ? tour.onPick : open}
           />
         ) : null}
@@ -442,7 +517,7 @@ export function HallCorridor({
                   <div className="hall-how-panel d1-glass d1-glass-dark">
                     <p className="d1-label">{t.entrance.howLabel}</p>
                     <ol className="hall-how mt-3">
-                      {[t.entrance.how[0], t.entrance.how[1], t.entrance.howNoLens].map((step, i) => (
+                      {[t.entrance.how[0], t.entrance.how[1], lensAllowed ? t.entrance.howLensMakers : t.entrance.howNoLens].map((step, i) => (
                         <li key={i} className="d1-body">
                           <span aria-hidden className="hall-how-n d1-latin">
                             {i + 1}
@@ -515,6 +590,52 @@ export function HallCorridor({
           </section>
         </div>
       ) : null}
+
+      {/* The Time Lens. */}
+      {lensAllowed && lensPos ? (
+        <>
+          <button
+            type="button"
+            className="time-lens"
+            style={{ left: lensPos.x - lensRadius, top: lensPos.y - lensRadius, width: lensRadius * 2, height: lensRadius * 2 }}
+            aria-label={t.lens.label}
+            aria-describedby="time-lens-hint"
+            onPointerDown={onLensDown}
+            onPointerMove={onLensMove}
+            onPointerUp={onLensUp}
+            onPointerCancel={onLensUp}
+            onKeyDown={onLensKey}
+          />
+          <p id="time-lens-hint" className="sr-only">
+            {t.lens.hintMakers}
+          </p>
+          {overPeople ? (
+            <p
+              className="time-lens-caption glass type-small"
+              style={{ left: lensPos.x, top: lensPos.y + lensRadius + 10 }}
+            >
+              <span className="type-overline block">{t.makers.label}</span>
+              <span className="block font-semibold text-porcelain">{overNames}</span>
+              {overPeople.how}
+            </p>
+          ) : overPiece?.future2046 ? (
+            <p
+              className="time-lens-caption glass type-small"
+              style={{ left: lensPos.x, top: lensPos.y + lensRadius + 10 }}
+            >
+              <span className="type-overline block">2046</span>
+              {overPiece.future2046}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+      <p aria-live="polite" className="sr-only">
+        {overPeople && overPiece
+          ? t.lens.seenMakers.replace("{title}", overPiece.title).replace("{names}", overNames).replace("{how}", overPeople.how)
+          : overPiece?.future2046
+            ? t.lens.seen.replace("{title}", overPiece.title).replace("{text}", overPiece.future2046)
+            : ""}
+      </p>
 
       {openPiece ? (
         <PieceCard

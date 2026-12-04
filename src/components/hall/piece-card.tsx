@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/config";
 import type { SalleText } from "@/app/[lang]/salle/i18n/types";
 
 import type { HallPiece } from "./corridor-layout";
+import { MakersBlock } from "./makers-block";
 import { drawPieceArt, fontsOf } from "./piece-art";
 import { cachedPiecePhoto, loadPiecePhoto, piecePhotoSrc } from "./piece-photos";
 
@@ -14,8 +15,8 @@ import { cachedPiecePhoto, loadPiecePhoto, piecePhotoSrc } from "./piece-photos"
  * A piece's card (reference/DESIGN.md §7.2): a .glass panel, 440px wide,
  * on the end side (right; left in Arabic). In this order: the overline
  * (year · field · place) and the piece's tag, the title, the 16:9 picture,
- * the story, why it matters, the buttons (Écouter, Voir en 2046, close),
- * the source.
+ * the story, why it matters, who is behind it (content/makers.ts), the
+ * buttons (Écouter, Voir en 2046, close), the source.
  *
  * A dialog that does not trap: the hall stays usable around it. It takes
  * the focus (its title) when it opens; Escape closes it and the page puts
@@ -161,6 +162,12 @@ export function PieceCard({
 
       <h3 className="type-overline piece-card-rule mt-5">{t.card.why}</h3>
       <p className="type-body mt-2 text-ivory">{piece.why}</p>
+
+      {piece.makers ? (
+        <div className="mt-5">
+          <MakersBlock makers={piece.makers} era={piece.kind} t={t.makers} links heading="h3" headingClass="piece-card-rule" />
+        </div>
+      ) : null}
 
       <div className="mt-5 flex flex-wrap items-center gap-2.5">
         {canSpeak ? (

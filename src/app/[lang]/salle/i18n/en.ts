@@ -41,6 +41,7 @@ const en = {
       "Drag the Time Lens over an archive piece to see it in 2046.",
     ],
     howNoLens: "Open an archive piece and choose “See in 2046”.",
+    howLensMakers: "Drag the Time Lens over an archive piece to meet the people behind it.",
     keyboard: "With a keyboard: Tab goes from piece to piece, Enter opens its card.",
     simple: "Accessible version",
     texts: "Read the hall's exhibitions as text",
@@ -66,10 +67,25 @@ const en = {
     image: "Illustration: {title}, {year}",
     aiImage: "AI-generated illustration",
   },
+  makers: {
+    label: "Who is behind it",
+    kinds: {
+      savant: "Passionate scientists",
+      inventor: "Inventors",
+      collective: "A passionate collective",
+      team: "A committed team",
+      luck: "A happy accident",
+    },
+    portrait: "Portrait of {name}",
+    photo: "Photo: {author}",
+    imagined: "These people are imagined: no face has been invented for them.",
+  },
   lens: {
     label: "Time Lens",
     hint: "Drag the lens over an archive piece to see what it becomes in 2046. With the keyboard: the arrow keys move it.",
     seen: "In the lens, {title} in 2046: {text}",
+    hintMakers: "Drag the lens over an archive piece to see the people who made it possible. With the keyboard: the arrow keys move it.",
+    seenMakers: "In the lens, behind {title}: {names}. {how}",
   },
 } satisfies SalleText;
 

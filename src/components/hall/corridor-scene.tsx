@@ -18,6 +18,7 @@ import { easeScan, prefersReducedMotion, SCAN_MS } from "./ease";
 import { FloatingFloor, SLAB_Y } from "./floating-floor";
 import { HeroPiece } from "./hero-objects";
 import { drawPieceArt, drawPlate, fontsOf } from "./piece-art";
+import { drawMakersArt, loadPortrait } from "./makers-art";
 import { cachedPiecePhoto, loadPiecePhoto } from "./piece-photos";
 
 /**
@@ -31,7 +32,8 @@ import { cachedPiecePhoto, loadPiecePhoto } from "./piece-photos";
  *
  * Quality (reference/DESIGN.md §9), set by drei's PerformanceMonitor:
  * 2 High: reflections, pixel ratio up to 1.75, the lens.
- * 1 Medium: no reflections. 0 Low: pixel ratio 1, no lens (no extra pass).
+ * 1 Medium: no reflections. 0 Low: pixel ratio 1; the lens draws its
+ * extra pass only while it is over a piece.
  */
 
 export type Quad = [{ x: number; y: number }, { x: number; y: number }, { x: number; y: number }, { x: number; y: number }];
@@ -186,23 +188,27 @@ type VitrineMats = { picture: THREE.ShaderMaterial; plate: THREE.MeshBasicMateri
 
 function makeVitrineMaterials(piece: HallPiece, tag: string, rtl: boolean, invalidate: () => void): VitrineMats {
   const art = canvasTexture(1024, 768);
-  const future = piece.future2046 ? canvasTexture(1024, 768) : null;
+  // Under the lens: the people behind the piece when they are known (makers-art.ts), else the piece in 2046.
+  const people = piece.makers?.people.length ? piece.makers : null;
+  const future = people || piece.future2046 ? canvasTexture(1024, 768) : null;
   const plate = canvasTexture(1024, 200);
   const paint = () => {
     const fonts = fontsOf(rtl);
     drawPieceArt(art.ctx, piece, { tag, rtl, fonts, photo: cachedPiecePhoto(piece.id) });
     art.texture.needsUpdate = true;
-    if (future) {
-      drawPieceArt(future.ctx, piece, { tag, rtl, fonts, in2046: true, photo: cachedPiecePhoto(piece.id, true) });
-      future.texture.needsUpdate = true;
-    }
+    if (future && people) drawMakersArt(future.ctx, people, fonts, rtl);
+    else if (future) drawPieceArt(future.ctx, piece, { tag, rtl, fonts, in2046: true, photo: cachedPiecePhoto(piece.id, true) });
+    if (future) future.texture.needsUpdate = true;
     drawPlate(plate.ctx, piece, fonts, rtl);
     plate.texture.needsUpdate = true;
     invalidate();
   };
   whenFontsReady(paint);
   // The pictures (piece-photos.ts) replace the drawing once loaded.
-  void Promise.all([loadPiecePhoto(piece.id), future ? loadPiecePhoto(piece.id, true) : null]).then(paint);
+  void Promise.all([
+    loadPiecePhoto(piece.id),
+    people ? Promise.all(people.people.map((p) => loadPortrait(p.portrait.src))) : future ? loadPiecePhoto(piece.id, true) : null,
+  ]).then(paint);
   const picture = new THREE.ShaderMaterial({
     ...pictureShader,
     uniforms: {
@@ -518,7 +524,22 @@ const lensShader = {
 
 const v = new THREE.Vector3();
 
-function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[]; keys: Parameters<typeof viewAt>[0]; bridgeRef: RefObject<Bridge>; mats: VitrineMats[]; lensOn: boolean }) {
+function Rig({
+  stations,
+  keys,
+  bridgeRef,
+  mats,
+  lensOn,
+  cheap,
+}: {
+  stations: Station[];
+  keys: Parameters<typeof viewAt>[0];
+  bridgeRef: RefObject<Bridge>;
+  mats: VitrineMats[];
+  lensOn: boolean;
+  /** Low quality: the lens's extra pass only while it is over a piece. */
+  cheap: boolean;
+}) {
   const fbo = useFBO({ samples: 4 });
   const lens = useMemo(() => {
     const geometry = new THREE.BufferGeometry();
@@ -637,8 +658,10 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
       bridge.onLensOver(over);
     }
 
-    // Draw: the scene, then the lens (the scene again with every archive piece in 2046, bent by the glass).
-    if (lensOn && bridge.lens.on) {
+    // Draw: the scene, then the lens (the scene again with every archive piece in 2046, or its people, bent by the glass).
+    // On a weak device, only while it is over a piece: elsewhere the lens is just its glass ring (the page's button).
+    const drawLens = lensOn && bridge.lens.on && (!cheap || over !== null);
+    if (drawLens) {
       setGlobals({ showFuture: 1 });
       gl.setRenderTarget(fbo);
       gl.render(scene, camera);
@@ -646,7 +669,7 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
       setGlobals({ showFuture: 0 });
     }
     gl.render(scene, camera);
-    if (lensOn && bridge.lens.on) {
+    if (drawLens) {
       const dpr = gl.getPixelRatio();
       const u = lens.material.uniforms;
       u.uRes.value.set(size.width * dpr, size.height * dpr);
@@ -733,7 +756,7 @@ export function CorridorScene({
       {mats.map((m, i) => (
         <Vitrine key={stations[i].piece.id} st={stations[i]} mats={m} />
       ))}
-      <Rig stations={stations} keys={keys} bridgeRef={bridgeRef} mats={mats} lensOn={lensOn} />
+      <Rig stations={stations} keys={keys} bridgeRef={bridgeRef} mats={mats} lensOn={lensOn} cheap={level === 0} />
       {hero ? (
         <HeroPiece
           hall={hall}

@@ -1,3 +1,4 @@
+import type { MakerKind, Portrait } from "@/content/makers";
 import { FIRST_YEAR, LAST_YEAR, type PieceHall } from "@/content/pieces";
 
 /**
@@ -29,6 +30,15 @@ export type HallPiece = {
   source?: { label: string; url: string };
   /** The hall's centrepiece: also a 3D object under a glass dome. */
   hero: boolean;
+  /** Who is behind it (content/makers.ts), when known. */
+  makers?: HallMakers;
+};
+
+/** content/makers.ts in one language. */
+export type HallMakers = {
+  kind: MakerKind;
+  how: string;
+  people: { name: string; role: string; portrait: Portrait }[];
 };
 
 /** One centrepiece per hall (reference/DESIGN.md §7.1). */

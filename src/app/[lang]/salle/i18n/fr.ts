@@ -41,6 +41,7 @@ const fr = {
       "Glissez la lentille du temps sur une archive pour la voir en 2046.",
     ],
     howNoLens: "Ouvrez une archive et choisissez « Voir en 2046 ».",
+    howLensMakers: "Glissez la lentille du temps sur une archive pour découvrir qui est derrière.",
     keyboard: "Au clavier : Tab va d’une pièce à l’autre, Entrée ouvre sa fiche.",
     simple: "Version accessible",
     texts: "Lire les expositions de la salle, en texte",
@@ -66,10 +67,25 @@ const fr = {
     image: "Illustration : {title}, {year}",
     aiImage: "Illustration générée par IA",
   },
+  makers: {
+    label: "Qui est derrière",
+    kinds: {
+      savant: "Savants passionnés",
+      inventor: "Inventeurs",
+      collective: "Un collectif passionné",
+      team: "Une équipe engagée",
+      luck: "Un hasard heureux",
+    },
+    portrait: "Portrait de {name}",
+    photo: "Photo : {author}",
+    imagined: "Ces personnes sont imaginées : aucun visage ne leur est inventé.",
+  },
   lens: {
     label: "Lentille du temps",
     hint: "Glissez la lentille sur une pièce d’archive pour voir ce qu’elle devient en 2046. Au clavier : les flèches la déplacent.",
     seen: "Dans la lentille, {title} en 2046 : {text}",
+    hintMakers: "Glissez la lentille sur une pièce d’archive pour voir les personnes qui l’ont rendue possible. Au clavier : les flèches la déplacent.",
+    seenMakers: "Dans la lentille, derrière {title} : {names}. {how}",
   },
 } satisfies SalleText;
 

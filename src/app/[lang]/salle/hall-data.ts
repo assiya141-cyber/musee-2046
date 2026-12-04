@@ -1,4 +1,5 @@
-import { HERO, type HallPiece } from "@/components/hall/corridor-layout";
+import { HERO, type HallMakers, type HallPiece } from "@/components/hall/corridor-layout";
+import { makersOf } from "@/content/makers";
 import { hallIdOf, piecesByHall, type PieceHall } from "@/content/pieces";
 import type { Locale } from "@/i18n/config";
 import { hallPath } from "@/app/[lang]/collections/_salle/slugs";
@@ -45,5 +46,17 @@ export function hallPieces(id: HallId, locale: Locale): HallPiece[] {
     future2046: p.future2046?.[locale],
     source: p.source,
     hero: HERO[hall] === p.id,
+    makers: hallMakers(p.id, locale),
   }));
+}
+
+/** Who is behind a piece, in one language (content/makers.ts). */
+export function hallMakers(id: string, locale: Locale): HallMakers | undefined {
+  const m = makersOf[id];
+  if (!m) return undefined;
+  return {
+    kind: m.kind,
+    how: m.how[locale],
+    people: (m.people ?? []).map((p) => ({ name: p.name[locale], role: p.role[locale], portrait: p.portrait })),
+  };
 }
