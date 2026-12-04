@@ -27,6 +27,9 @@ const FILES: ReadonlySet<string> = new Set([
   // Future inventions
   "nuit-de-l-info", "nuit-de-l-info-2046", "raspberry-pi", "raspberry-pi-2046", "e-nable", "e-nable-2046",
   "ateliers-reparation", "maisons-terre", "nuit-de-l-info-40",
+  // Humanity and society
+  "khan-academy", "khan-academy-2046", "manuscrits-tombouctou", "manuscrits-tombouctou-2046",
+  "be-my-eyes", "be-my-eyes-2046", "archive-des-voix", "ecole-partout", "assemblees-citoyennes",
 ]);
 
 /** The pictures' size in pixels (16:9). */
