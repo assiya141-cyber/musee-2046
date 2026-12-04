@@ -23,8 +23,8 @@ export function D1Footer({ locale }: { locale: Locale }) {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-8">
           {/* The museum: its mark, its promise, the years it covers, what it is. */}
           <div className="lg:col-span-4 lg:pe-6">
-            <Link href={home} className="inline-flex items-center gap-2.5 rounded-[10px] text-[var(--d1-porcelain)]" lang="en">
-              <MuseumLogo className="h-6 w-auto" />
+            <Link href={home} className="inline-flex items-center gap-3.5 rounded-[10px] text-[var(--d1-porcelain)]" lang="en">
+              <MuseumLogo className="h-10 w-auto" />
               <span className="d1-label !text-[1.3125rem]">Museum 2046</span>
             </Link>
             <p className="d1-body mt-4 max-w-[32ch]">{t.tagline}</p>

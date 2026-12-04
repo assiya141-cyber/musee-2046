@@ -46,7 +46,7 @@ export function D1Bars({
       <header className="d1-global">
         <div className="mx-auto flex h-full max-w-[1200px] items-center gap-4 px-5 md:gap-8">
           <Link href={home} aria-label={homeLabel} className="d1-navlink flex shrink-0 items-center">
-            <MuseumLogo className="h-5 w-auto" />
+            <MuseumLogo className="h-7 w-auto" />
           </Link>
           <nav aria-label={navLabel} className="min-w-0 flex-1">
             <ul className="flex items-center gap-4 overflow-x-auto md:justify-center md:gap-10">
