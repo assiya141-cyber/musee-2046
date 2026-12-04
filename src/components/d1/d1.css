@@ -763,6 +763,50 @@ html[data-intro] .d1 .intro {
     box-shadow: none;
   }
 }
+/* A restored memory: its title, sharp, a link to its card. */
+.d1 .tool-memory-link {
+  border-radius: 10px;
+  color: var(--d1-porcelain);
+  text-decoration: underline;
+  text-decoration-color: rgb(245 245 247 / 0.35);
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* A faded memory: greyed (Steel, still 4.65:1: it must stay readable), its title gone. */
+.d1 .tool-memory-lost {
+  color: var(--d1-steel);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  &:lang(ar) {
+    font-style: normal;
+    letter-spacing: 0;
+  }
+}
+.d1 .tool-memory-hint {
+  font-size: 0.8125rem;
+}
+/* 15 / 15: a line above the congratulations. */
+.d1 .tool-memory-done {
+  padding-top: 1rem;
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+/* "Start again": quiet, at the end of the panel. */
+.d1 .tool-memory-reset {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--d1-ease-ui);
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+  }
+}
+
 /* Text size: three choices, the chosen one outlined in porcelain. */
 .d1 .tool-size {
   display: grid;

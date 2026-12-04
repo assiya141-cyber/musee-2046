@@ -80,12 +80,12 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
             aria-label={t.floatingLabel}
             className="flex w-[min(86vw,24rem)] flex-col gap-4 lg:w-full lg:max-w-[min(34rem,max(16rem,calc(100svh-24rem)))]"
           >
-            <FloatingCard locale={locale} hall={archive.hall} piece={archive.piece} tag={tags.archive} className="self-start" />
+            <FloatingCard locale={locale} hall={archive.hall} piece={archive.piece} tag={tags.archive} className="self-start lg:-mb-[10%]" />
             <div className="relative aspect-square w-full">
               <div aria-hidden className="d1-stage-light pointer-events-none absolute -inset-[18%]" />
               <GlobeSlot id="home" label={hero.sceneLabel} />
             </div>
-            <FloatingCard locale={locale} hall={future.hall} piece={future.piece} tag={tags.futur} className="self-end" />
+            <FloatingCard locale={locale} hall={future.hall} piece={future.piece} tag={tags.futur} className="self-end lg:-mt-[10%]" />
           </div>
         </div>
       </div>
