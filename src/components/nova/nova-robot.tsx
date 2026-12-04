@@ -145,7 +145,10 @@ export function NovaRobot({
         setShown(true);
         // Her welcome opens by itself only where it has room above the displays
         // (wide, landscape, tall enough); elsewhere she just arrives, and greeting her opens it.
-        const room = window.matchMedia("(min-width: 48rem) and (orientation: landscape) and (min-height: 820px)").matches;
+        // With enlarged text (A+), the card grows: it needs a taller screen in proportion.
+        const textScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+        const room =
+          window.matchMedia("(min-width: 48rem) and (orientation: landscape)").matches && window.innerHeight >= 820 * Math.max(1, textScale);
         if (full && room) {
           rememberWelcome();
           bubbleTimer = window.setTimeout(() => {

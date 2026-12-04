@@ -2894,6 +2894,27 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   }
 }
 
+/* The guided tour's first stop (the rotunda): its panel rises into the dome,
+   above the displays' band, so it no longer sits over the halls' names; a
+   darker veil keeps its text at 4.5:1 over the lit scene (DESIGN1 §5.2). */
+.tour-panel {
+  top: calc(var(--header-h) + 1rem);
+  background: rgb(17 17 17 / 0.8);
+  @media (width < 48rem) {
+    top: calc(var(--header-h) + 0.75rem);
+    padding-block: 1.1rem;
+  }
+}
+
+/* Phones, at the tour's rotunda stop: the panel fills the top of the dome,
+   where the ambient-sound button sits on this page; the tour has its own
+   reading aloud, so the button steps aside until the next stop. */
+@media (width < 48rem) {
+  body:has(.tour-panel) .ambient {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .hall-label {
     background: #1d1d1f;
