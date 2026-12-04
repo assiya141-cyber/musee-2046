@@ -182,28 +182,6 @@ function Inside({ open, still, palette }: { open: boolean; still: boolean; palet
   );
 }
 
-/** AMAN's orbit line under the object, with its travelling dot. */
-function Orbit({ still, palette }: { still: boolean; palette: VaultPalette }) {
-  const dot = useRef<Mesh>(null);
-  useFrame(({ clock }) => {
-    if (!dot.current || still) return;
-    const a = clock.elapsedTime * 0.35;
-    dot.current.position.set(Math.cos(a) * 2.45, -2.05, Math.sin(a) * 0.55);
-  });
-  return (
-    <group>
-      <mesh position={[0, -2.05, 0]} scale={[1, 0.225, 1]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[2.45, 0.006, 8, 200]} />
-        <meshBasicMaterial color={palette.accent} transparent opacity={0.55} />
-      </mesh>
-      <mesh ref={dot} position={[0, -2.05, 0.55]}>
-        <sphereGeometry args={[0.045, 16, 16]} />
-        <meshBasicMaterial color={palette.accent} />
-      </mesh>
-    </group>
-  );
-}
-
 export function VaultCanvas({ active, onReady, ...scene }: Props) {
   return (
     <Canvas
@@ -227,7 +205,6 @@ export function VaultCanvas({ active, onReady, ...scene }: Props) {
         <Inside open={scene.open} still={scene.still} palette={scene.palette} />
         <Door solved={scene.solved} open={scene.open} still={scene.still} palette={scene.palette} onPick={scene.onPick} />
       </group>
-      <Orbit still={scene.still} palette={scene.palette} />
     </Canvas>
   );
 }
