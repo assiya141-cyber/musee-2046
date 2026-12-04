@@ -2605,13 +2605,12 @@ body:has(.tour-controls) .piece-card {
   opacity: 0;
 }
 
-/* Each hall's name is a museum plaque fixed on the wall above its arch
-   (asked by the team on 2026-12-04, an exception to DESIGN1 §2.4/§3.1 for
-   this one element): engraved capitals in Cormorant Garamond (Amiri in
-   Arabic), gold with a soft glow, between two thin gold rules, and a small
-   Roman numeral above. No pill, no dark capsule. MuseumRoom leans it with
-   the wall's line. A dark halo under the letters keeps them at 4.5:1 over
-   the lit wall. The name for screen readers is the display's link under it. */
+/* Each hall's name is a plaque fixed on the wall above its arch, in the
+   DESIGN1 voice: a small dark glass plate (veil .72, §5.2) with a thin
+   luminous rim and a soft glow, Inter 600 (IBM Plex Sans Arabic in Arabic),
+   the hall's number "01"… in Steel above. MuseumRoom leans it with the
+   wall's line so it seems pinned to it. The name for screen readers is the
+   display's link under it. */
 .hall-label {
   position: absolute;
   top: 0;
@@ -2619,70 +2618,70 @@ body:has(.tour-controls) .piece-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  max-width: 14rem;
-  padding: 0.4rem 0.9rem 0.45rem;
-  border-block: 1px solid;
-  border-inline: 0;
-  border-image: linear-gradient(90deg, transparent, rgb(201 154 91 / 0.9) 18%, #f0d3a0 50%, rgb(201 154 91 / 0.9) 82%, transparent) 1;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.25) 70%, transparent);
-  color: #f0d3a0;
-  font-family: var(--font-cormorant), Georgia, serif;
+  gap: 0.05rem;
+  max-width: 11rem;
+  padding: 0.3rem 0.65rem 0.35rem;
+  border-radius: 12px;
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(245 245 247 / 0.16),
+    0 0 16px rgb(245 245 247 / 0.06);
+  color: var(--porcelain);
+  font-family: var(--font-inter), var(--font-sans), system-ui, sans-serif;
   font-weight: 600;
-  font-size: clamp(0.9375rem, 0.35vw + 0.8rem, 1.125rem);
+  font-size: clamp(0.8125rem, 0.1vw + 0.75rem, 0.875rem);
   line-height: 1.2;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
   text-align: center;
-  text-wrap: balance;
-  text-shadow:
-    0 1px 1px rgb(0 0 0 / 0.9),
-    0 0 3px rgb(0 0 0 / 0.85),
-    0 0 14px rgb(240 211 160 / 0.35);
   pointer-events: none;
   visibility: hidden;
   transform-origin: 50% 50%;
   transition:
-    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    text-shadow 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    filter 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    box-shadow 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
   &[data-placed] {
     visibility: visible;
   }
   &:lang(ar) {
-    font-family: var(--font-amiri), var(--font-plex-arabic), serif;
-    font-weight: 700;
-    font-size: clamp(1.0625rem, 0.35vw + 0.9rem, 1.25rem);
+    font-family: var(--font-plex-arabic), var(--font-sans), sans-serif;
+    font-weight: 500;
     letter-spacing: 0;
-    line-height: 1.5;
-    text-transform: none;
+    line-height: 1.45;
   }
 }
 
-/* The small Roman numeral, engraved above the name. */
+/* The hall's number, small and calm, above its name. */
 .hall-label-number {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: 0.75em;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0.3em;
-  padding-inline-start: 0.3em; /* the tracking after the last letter, so it stays centred */
-  color: #c99a5b;
-  font-variant-numeric: lining-nums;
+  color: var(--steel);
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  &:lang(ar) {
+    letter-spacing: 0;
+  }
 }
 
+/* One or two lines (the plaque's width is set by MuseumRoom), words never cut. */
 .hall-label-name {
   display: block;
+  max-width: 100%;
+  text-wrap: balance;
 }
 
-/* The arrow appears only when the plaque lights up. */
+/* The arrow appears beside the number only when the plaque lights up (the plaque keeps its size). */
 .hall-label-arrow {
-  width: 1em;
-  height: 1em;
-  flex: none;
-  margin-top: 0.1rem;
+  position: absolute;
+  top: 0.4rem;
+  inset-inline-end: 0.55rem;
+  width: 0.75rem;
+  height: 0.75rem;
   opacity: 0;
-  translate: 0 -0.25rem;
+  translate: -0.2rem 0;
   transition:
     opacity 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
     translate 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -2690,15 +2689,11 @@ body:has(.tour-controls) .piece-card {
 
 /* Pointing at or focusing a display (the real link under the plaque): the plaque lights up and its arrow appears. */
 li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
-  color: #fff4df;
-  text-shadow:
-    0 1px 1px rgb(0 0 0 / 0.9),
-    0 0 3px rgb(0 0 0 / 0.85),
-    0 0 10px rgb(240 211 160 / 0.8),
-    0 0 26px rgb(240 211 160 / 0.5);
-  & .hall-label-number {
-    color: #f0d3a0;
-  }
+  background: rgb(29 29 31 / 0.9);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(245 245 247 / 0.5),
+    0 0 28px rgb(245 245 247 / 0.16);
   & .hall-label-arrow {
     opacity: 1;
     translate: 0 0;
@@ -2994,10 +2989,20 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  .hall-label {
+    background: #1d1d1f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 @media (prefers-contrast: more) {
   .hall-label {
-    background: rgb(0 0 0 / 0.85);
-    color: #fff4df;
+    background: #1d1d1f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--steel);
   }
 }
 
