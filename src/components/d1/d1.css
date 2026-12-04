@@ -1091,6 +1091,57 @@ html[data-intro] .d1 .intro {
   inset: -6rem 0 0;
   background: linear-gradient(to top, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0.75) 55%, rgb(0 0 0 / 0) 100%);
 }
+/* The entrance's text stays compact: about a third of the width on a wide
+   screen, a title 40% smaller than a section heading, so the corridor
+   shows beside it. The veil fades sooner, past the text. */
+.d1 .hall-intro-title {
+  font-family: var(--d1-font-display);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 1.1vw + 1rem, 2.125rem);
+  line-height: 1.1;
+  letter-spacing: -0.009em;
+  color: var(--d1-porcelain);
+  &:lang(ar) {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+}
+@media (min-width: 768px) {
+  /* The title and the story take a third of the width; the buttons keep one line. */
+  .d1 .hall-intro-inner :is(.hall-intro-title, .hall-intro-story) {
+    max-width: min(36rem, 34vw);
+  }
+  .hall-veil:not(.hall-veil-end) {
+    background: linear-gradient(to right, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.78) 36%, rgb(0 0 0 / 0) 56%);
+  }
+  [dir="rtl"] .hall-veil:not(.hall-veil-end) {
+    background: linear-gradient(to left, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.78) 36%, rgb(0 0 0 / 0) 56%);
+  }
+}
+/* The end of a hall: a long "next hall" label wraps instead of running off a phone's screen. */
+.d1 .hall-others :is(.d1-btn, .d1-btn-outline) {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+
+/* Short screens (a laptop, a phone held sideways): the entrance tightens,
+   so its buttons stay above the timeline and its "Aujourd'hui" label. */
+@media (max-height: 760px) {
+  .d1 .hall-intro {
+    padding-top: calc(var(--header-h) + 0.75rem);
+  }
+  .d1 .hall-intro-inner > * + * {
+    margin-top: 0.75rem;
+  }
+  /* The end of the hall: a smaller title and tighter spacing, so its buttons stay above the timeline. */
+  .d1 .hall-others .d1-section {
+    font-size: clamp(1.75rem, 1.5vw + 1rem, 2.5rem);
+  }
+  .d1 .hall-others .wrap > * + * {
+    margin-top: 0.75rem;
+  }
+}
 @media (max-width: 767px) {
   .hall-veil,
   [dir="rtl"] .hall-veil {
