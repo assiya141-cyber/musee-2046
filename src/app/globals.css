@@ -2633,6 +2633,93 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   transition: opacity 0.3s;
 }
 
+/* NOVA's welcome: a compact DESIGN1 glass card under the header, at the
+   inline end, above the displays' band, so it never hides a hall (it used to
+   stand beside her, over the last two displays). No tail. It opens by itself
+   only where it has room (nova-robot.tsx) and closes at the first gesture. */
+.nova-bubble {
+  position: fixed;
+  top: calc(var(--header-h) + 1rem);
+  bottom: auto;
+  inset-inline-start: auto;
+  inset-inline-end: clamp(1rem, 2vw, 2rem);
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem 1.1rem;
+  border: 0;
+  border-radius: 28px;
+  background: rgb(17 17 17 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.22),
+    0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  &::after,
+  &:dir(rtl)::after {
+    display: none;
+  }
+  & .type-tagline {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.24;
+    letter-spacing: -0.022em;
+    color: var(--porcelain);
+  }
+  & .type-small {
+    margin-top: 0.5rem;
+    font-size: 1.0625rem;
+    line-height: 1.45;
+    color: var(--porcelain);
+  }
+  &:lang(ar) .type-tagline,
+  &:lang(ar) .type-small {
+    letter-spacing: 0;
+    line-height: 1.65;
+  }
+}
+
+.nova-bubble-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.5rem;
+  & .type-small {
+    margin-top: 0;
+    color: var(--steel);
+  }
+}
+
+.nova-bubble-close {
+  color: var(--steel);
+  &:hover {
+    color: var(--porcelain);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+  }
+}
+
+.nova-sound {
+  margin-top: 0;
+  border-color: rgb(245 245 247 / 0.6);
+  color: var(--porcelain);
+  font-size: 0.875rem;
+  &:hover {
+    border-color: var(--porcelain);
+    background: var(--porcelain);
+    color: #000;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--sky-link);
+  }
+}
+
+.nova-hit:focus-visible {
+  outline: 2px solid var(--sky-link);
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .hall-label {
     background: #1d1d1f;
