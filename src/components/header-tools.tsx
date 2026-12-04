@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/types";
 
 import type { ToolsText } from "./header-tools-text";
 import type { MemoryHall } from "./memories/memory-index";
-import { MEMORY_TOTAL, useRestored, useRestoredNow } from "./memories/memory-store";
+import { MEMORY_TOTAL, resetMemories, useRestored, useRestoredNow } from "./memories/memory-store";
 
 /**
  * The header's second row, on every page (reference/PROMPT-redesign.md,
@@ -107,6 +107,25 @@ export function MemoryCounter({
   const panel = useRef<HTMLDivElement>(null);
   usePanelPlacement(button, panel);
 
+  // What the counter announces to screen readers (the live region below):
+  // a reset, or congratulations when the last memory comes back in this tab.
+  const [live, setLive] = useState("");
+  const allBack = count >= MEMORY_TOTAL && pulse > 0;
+
+  // A link to #souvenirs (the homepage's "memories" tile) opens this panel.
+  // The hash is then cleared, so the same link works again.
+  useEffect(() => {
+    const open = () => {
+      if (location.hash !== "#souvenirs" || !panel.current || !button.current) return;
+      button.current.focus();
+      panel.current.showPopover();
+      history.replaceState(history.state, "", location.pathname + location.search);
+    };
+    open();
+    addEventListener("hashchange", open);
+    return () => removeEventListener("hashchange", open);
+  }, []);
+
   const value = t.memoriesValue.replace("{n}", String(count)).replace("{total}", String(MEMORY_TOTAL));
   const face = (
     <>
@@ -126,11 +145,11 @@ export function MemoryCounter({
   );
 
   // Without the panel's data (older headers): the plain counter.
-  if (!memories || !text || !locale) return <p className={`header-tool memory-count ${className}`}>{face}</p>;
+  if (!memories || !text || !locale) return <p id="souvenirs" className={`header-tool memory-count ${className}`}>{face}</p>;
 
   return (
     <>
-      <button ref={button} type="button" popoverTarget={id} className={`header-tool memory-count ${className}`}>
+      <button ref={button} id="souvenirs" type="button" popoverTarget={id} className={`header-tool memory-count ${className}`}>
         {face}
       </button>
       <ToolPanel id={id} panel={panel} heading={text.heading} close={text.close}>
@@ -152,36 +171,73 @@ export function MemoryCounter({
                   <h3 className="tool-panel-label">{h.name}</h3>
                   <span className="tool-panel-small">{text.count.replace("{n}", String(n)).replace("{total}", String(h.pieces.length))}</span>
                 </div>
-                <ul className="mt-1.5 grid gap-1">
+                <ul className="mt-1.5 grid gap-1.5">
                   {h.pieces.map((p) => {
                     const back = restored.includes(p.id);
                     return (
                       <li key={p.id} className="tool-memory" data-back={back ? "" : undefined}>
                         <span aria-hidden className="tool-memory-dot" />
-                        {back ? p.title : text.lost}
+                        {back ? (
+                          // Restored: its title, sharp, opening its card in the hall.
+                          <Link
+                            href={`/${locale}/salle/${h.hall}#fiche-${p.id}`}
+                            aria-label={text.seeCard.replace("{title}", p.title)}
+                            className="tool-memory-link"
+                          >
+                            {p.title}
+                          </Link>
+                        ) : (
+                          // Faded: no title (it is lost), a clue and the way to its hall.
+                          <span className="grid">
+                            <span className="tool-memory-lost">{text.lost}</span>
+                            <Link href={`/${locale}/salle/${h.hall}`} className="tool-panel-link tool-memory-hint">
+                              {text.hint.replace("{year}", String(p.year))}
+                            </Link>
+                          </span>
+                        )}
                       </li>
                     );
                   })}
                 </ul>
-                {n < h.pieces.length && (
-                  <Link href={`/${locale}/salle/${h.hall}`} className="tool-panel-link mt-1.5 inline-block">
-                    {text.go}
-                  </Link>
-                )}
               </li>
             );
           })}
         </ul>
-        <p className="tool-panel-text mt-5">
-          {count >= MEMORY_TOTAL ? (
-            text.done
-          ) : (
+        {count >= MEMORY_TOTAL ? (
+          <div className="tool-memory-done mt-5">
+            <p className="tool-panel-text">{text.done}</p>
+            <Link href={`/${locale}/avenir`} className="d1-btn mt-3 inline-flex">
+              {text.avenir}
+            </Link>
+          </div>
+        ) : (
+          <p className="tool-panel-text mt-5">
             <Link href={`/${locale}/visite`} className="tool-panel-link">
               {text.tour}
             </Link>
-          )}
-        </p>
+          </p>
+        )}
+        {count > 0 && (
+          <button
+            type="button"
+            className="tool-memory-reset mt-4"
+            onClick={() => {
+              if (!window.confirm(text.resetConfirm)) return;
+              resetMemories();
+              setLive(text.resetDone);
+              button.current?.focus();
+              panel.current?.hidePopover();
+            }}
+          >
+            {text.reset}
+          </button>
+        )}
       </ToolPanel>
+      {/* Restoring a memory is announced where it happens (the hall, the tour);
+          the counter announces what only it knows: all of them back, or a reset. */}
+      <p aria-live="polite" className="sr-only">
+        {allBack ? text.allBack : live}
+      </p>
     </>
   );
 }
@@ -307,7 +363,7 @@ export function HeaderTools({
 }: {
   locale: Locale;
   t: Tools;
-  /** The fifteen memories by hall, for the counter's panel (see memoryIndex). */
+  /** The eighteen memories by hall, for the counter's panel (see memoryIndex). */
   memories?: MemoryHall[];
   /** The two panels' texts (see toolsText). */
   text?: ToolsText;

@@ -2,13 +2,15 @@
 
 import { Environment, Lightformer, PerformanceMonitor, useFBO } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
+import { CORRIDOR_READY } from "@/components/hall-entry/entry-store";
 import type { PieceHall } from "@/content/pieces";
 
 import { quadMatrix } from "../museum/room-frame";
 import { materials } from "../museum/scene/common";
+import { NovaModel, type NovaCue } from "../nova/nova-model";
 import { EraDriver } from "../museum/scene/era-driver";
 import { Sky } from "../museum/scene/sky-city";
 import { CORRIDOR, pictureCorners, viewAt, vitrineCorners, type HallPiece, type Station } from "./corridor-layout";
@@ -49,7 +51,23 @@ export type Bridge = {
   /** The archive piece under the lens (the page announces it). */
   overId: string | null;
   onLensOver: (id: string | null) => void;
+  /**
+   * Stepping in from the rotunda's doorway: 0 when done, -1 while waiting at
+   * the door (behind the doorway's light), -2 to step in from the next frame
+   * drawn, or when the step started.
+   */
+  arrive: number;
+  /** Called once the step in is done. */
+  onArrived: () => void;
 };
+
+/** The step in from the door: how far back it starts (m), and how long it lasts. */
+const ARRIVE_BACK = 2.2;
+export const ARRIVE_MS = 1800;
+const easeInOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+
+/** Tells the entry (hall-entry/) that the corridor is on screen, once. */
+let announced: Bridge | null = null;
 
 export function makeBridge(): Bridge {
   return {
@@ -62,6 +80,8 @@ export function makeBridge(): Bridge {
     scans: new Map(),
     overId: null,
     onLensOver: () => {},
+    arrive: 0,
+    onArrived: () => {},
   };
 }
 
@@ -410,6 +430,39 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
   );
 }
 
+/* ── NOVA at the far end ─────────────────────────────────────────────── */
+
+/** NOVA's size in the corridor (her model is about 2.2 units tall). */
+const NOVA_SCALE = 0.7;
+const noDraw = () => {};
+
+/**
+ * NOVA, the guide, waits at the far end of the corridor under "2046" and
+ * welcomes the visitor: she floats, blinks and faces the way in. Under
+ * reduced motion she stands still. She uses the corridor's own light.
+ */
+function NovaGuide({ rtl }: { rtl: boolean }) {
+  const cue = useRef<NovaCue>({
+    look: null,
+    presenting: false,
+    lookAt: 0,
+    rect: null,
+    inward: rtl ? 1 : -1,
+    appear: Number.NEGATIVE_INFINITY,
+    wave: [0, 0],
+    talk: [0, 0],
+    happy: [0, 0],
+    hop: Number.NEGATIVE_INFINITY,
+    face: [0, Number.POSITIVE_INFINITY],
+  });
+  const reduced = useMemo(() => prefersReducedMotion(), []);
+  return (
+    <group position={[0, SLAB_Y + 1.24 * NOVA_SCALE, CORRIDOR.END_Z + 3]} scale={NOVA_SCALE}>
+      <NovaModel cue={cue} reduced={reduced} register={noDraw} studio={false} />
+    </group>
+  );
+}
+
 function Reflections() {
   return (
     <Environment frames={1} resolution={128}>
@@ -484,6 +537,11 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
   useFrame((state, dt) => {
     const { gl, scene, camera, size } = state;
     const bridge = bridgeRef.current;
+    // This frame is the corridor's first on screen: the black of the entry may lift.
+    if (announced !== bridge) {
+      announced = bridge;
+      window.dispatchEvent(new Event(CORRIDOR_READY));
+    }
     const reduced = prefersReducedMotion();
     const now = performance.now();
     setGlobals({ time: reduced ? 0 : state.clock.elapsedTime, noise: reduced ? 0 : 1 });
@@ -501,9 +559,20 @@ function Rig({ stations, keys, bridgeRef, mats, lensOn }: { stations: Station[];
       cam.updateProjectionMatrix();
     }
     cam.rotation.order = "YXZ";
-    cam.position.set(0, CORRIDOR.EYE, view.z);
-    // Slightly down: the living floor is part of the view.
-    cam.rotation.set(-0.06, view.yaw, 0);
+    // Coming in from the rotunda: a step back at the door, then into the hall.
+    let back = 0;
+    if (bridge.arrive === -2) bridge.arrive = now;
+    if (bridge.arrive !== 0) {
+      const k = bridge.arrive < 0 ? 0 : Math.min(1, (now - bridge.arrive) / ARRIVE_MS);
+      back = reduced ? 0 : (1 - easeInOut(k)) * ARRIVE_BACK;
+      if (k >= 1) {
+        bridge.arrive = 0;
+        bridge.onArrived();
+      }
+    }
+    cam.position.set(0, CORRIDOR.EYE, view.z + back);
+    // Slightly down: the living floor is part of the view (level at the door).
+    cam.rotation.set(-0.06 + (back / ARRIVE_BACK) * 0.05, view.yaw, 0);
     cam.updateMatrixWorld();
 
     // The memories: faded, scanning, or restored.
@@ -659,6 +728,7 @@ export function CorridorScene({
       {level === 2 ? <Reflections /> : null}
       <Sky star={[0, 1, 0]} starSize={0.0001} />
       <Shell stations={stations} labels={labels} rtl={rtl} />
+      <NovaGuide rtl={rtl} />
       <FloatingFloor hall={hall} stations={stations} keys={keys} bridgeRef={bridgeRef} level={level} />
       {mats.map((m, i) => (
         <Vitrine key={stations[i].piece.id} st={stations[i]} mats={m} />

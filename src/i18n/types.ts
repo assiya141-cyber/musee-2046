@@ -32,6 +32,8 @@ export type Dictionary = {
       about: string;
       visit: string;
       learn: string;
+      /** Link to the Cyber Escape Challenge section (défi AMAN Technologies). */
+      escape: string;
     };
     /** Items of the "Learn" dropdown (sections of the Learn part of the homepage). */
     learnItems: {

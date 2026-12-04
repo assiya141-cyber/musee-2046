@@ -11,6 +11,7 @@ const en = {
     medicine: "Medicine",
     environment: "Environment",
     future: "Inventions",
+    humanity: "Humanity and society",
   },
   tags: { archive: "Archive", futur: "Memory of the future" },
   sceneLabel:
@@ -24,11 +25,12 @@ const en = {
   entrance: {
     rank: "Hall {n} of {total}",
     story: {
-      ai: "A huge bank of images, neural networks that learn to see, an AI that predicts the shape of proteins: in fifteen years, machines learned to learn. In 2046 you saw what came next; only fragments of it remain.",
-      space: "A robot landing on a comet, the ripples of space-time finally heard, the first picture of a black hole: humanity looked further than ever. In 2046 you saw the rest of the journey; only fragments of it remain.",
-      medicine: "Cells made young again, scissors to repair DNA, vaccines designed in a few months: twenty years of discoveries that save lives. In 2046 you saw what came next; only fragments of it remain.",
-      environment: "A new material to catch sunlight, an agreement signed by almost every country, a bacterium that eats plastic: in the face of the climate crisis, solutions. In 2046 you saw where they lead; only fragments of it remain.",
-      future: "A night of challenges between students, a computer for a few dozen euros, hands 3D-printed by volunteers: inventions born of passionate groups. In 2046 you saw what they became; only fragments of it remain.",
+      ai: "Neural networks that learn to see, an AI that predicts the shape of proteins: machines learned to learn. In 2046, only fragments of it remain.",
+      space: "A robot landing on a comet, the first picture of a black hole: humanity looked further than ever. In 2046, only fragments of it remain.",
+      medicine: "Scissors to repair DNA, vaccines designed in a few months: discoveries that save lives. In 2046, only fragments of it remain.",
+      environment: "A new material to catch sunlight, a bacterium that eats plastic: solutions to the climate crisis. In 2046, only fragments of it remain.",
+      future: "A computer for a few dozen euros, hands 3D-printed by volunteers: inventions born of passionate groups. In 2046, only fragments of it remain.",
+      humanity: "Lessons filmed for a cousin, manuscripts saved from war: achievements that are first of all human gestures. In 2046, only fragments of it remain.",
     },
     memories: "Memories of the future saved here: {n} of {total}",
     start: "Enter the hall",

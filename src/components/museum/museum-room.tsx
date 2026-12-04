@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
+import { beginEntry, setEntryPhase } from "@/components/hall-entry/entry-store";
 import { HallVisual } from "@/components/hall-visuals";
 import { ArrowIcon } from "@/components/icons";
 import { MEMORY_TOTAL, useRestored } from "@/components/memories/memory-store";
 import { useYear } from "@/components/timeline/year-store";
-import type { HallId } from "@/i18n/types";
+import { hallIds, type HallId } from "@/i18n/types";
 
 import { LookController } from "./look-controller";
 import {
@@ -45,8 +46,9 @@ import { useJourneyLanding } from "./use-journey-landing";
  *   moved with the view in the same frame as the 3D, so they stay crisp,
  *   focusable and readable by screen readers, in DOM order 1 → 5 whatever
  *   the language's direction.
- * - Choosing a hall walks up to its display (1.5 s), then opens its room
- *   (room-visit.tsx); coming back out of a room, the walk ends here: from
+ * - Choosing a hall walks up to its display (1.5 s): the doorway's light
+ *   grows and stays on screen while its corridor loads (hall-entry/), so
+ *   the visitor steps straight into the hall; coming back out of a room, the walk ends here: from
  *   that display back to the visitor's place (room-return.ts).
  * - The journey's landing in the night sky: use-journey-landing.ts.
  */
@@ -54,6 +56,8 @@ import { useJourneyLanding } from "./use-journey-landing";
 export type HallLink = { id: HallId; title: string; href: string };
 
 const ENTRY_MS = 1500;
+/** Into a corridor: its page opens this much before the walk ends, under the black. */
+const OPEN_EARLY_MS = 400;
 /** Back from a room: from its display to the visitor's place. */
 const RETURN_MS = 1300;
 const deg = Math.PI / 180;
@@ -130,8 +134,10 @@ export function MuseumRoom({
         const { corners, sign } = bayLinkArea(bay);
         const [tl, tr, br, bl] = corners;
         const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-        const at = (u: number) => mix(mix(tl, tr, u), mix(bl, br, u), sign.top + sign.height / 2);
-        return { mid: at(sign.left + sign.width / 2), start: at(sign.left), end: at(sign.left + sign.width) };
+        const at = (u: number, v = sign.top + sign.height / 2) => mix(mix(tl, tr, u), mix(bl, br, u), v);
+        // foot: the middle of the sign's lower edge, just above the opening, where the plaque rests.
+        const mid = sign.left + sign.width / 2;
+        return { mid: at(mid), foot: at(mid, sign.top + sign.height * 0.8), start: at(sign.left), end: at(sign.left + sign.width) };
       }),
     [list],
   );
@@ -166,16 +172,26 @@ export function MuseumRoom({
       labelPoints.forEach((point, i) => {
         const label = labelEls.current[i];
         if (!label) return;
-        const p = project(view, s.w, s.h, point.mid);
+        const p = project(view, s.w, s.h, point.foot);
         if (!p || p.x < 0 || p.x > s.w || p.y < 0 || p.y > s.h) {
           label.removeAttribute("data-placed");
           return;
         }
-        // No wider than its sign (a little margin), so two names never touch.
+        // At most nine tenths of its sign's width: inside the frame, never touching its neighbour.
         const a = project(view, s.w, s.h, point.start);
         const b = project(view, s.w, s.h, point.end);
-        if (a && b) label.style.maxWidth = `${Math.max(136, Math.abs(b.x - a.x) + 16)}px`;
-        label.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+        // Its type follows the arch's width on screen (14px on a large screen, smaller on a laptop), so the name holds on two lines.
+        if (a && b) {
+          const signW = Math.abs(b.x - a.x);
+          label.style.maxWidth = `${Math.max(150, signW * 0.9)}px`;
+          label.style.fontSize = `${Math.min(14, Math.max(11.5, signW * 0.07)).toFixed(1)}px`;
+        }
+        // A plaque fixed on the curved wall: it leans with the wall's line as
+        // seen from here (a slight skew, never more than 10°), so it seems
+        // pinned to the stone rather than floating in front of it.
+        const lean = a && b && Math.abs(b.x - a.x) > 1 ? (Math.atan((b.y - a.y) / (b.x - a.x)) * 180) / Math.PI : 0;
+        const skew = Math.max(-10, Math.min(10, lean));
+        label.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%) skewY(${skew.toFixed(2)}deg)`;
         label.setAttribute("data-placed", "");
       });
       // The year stands in the gold circle in the middle of the floor,
@@ -368,6 +384,17 @@ export function MuseumRoom({
     look.current.turnTo(yawToward(base, list[i]) - base.yaw, 0);
   };
 
+  // The halls' corridor code, loaded while the visitor looks around: entering one is quicker.
+  useEffect(() => {
+    const load = () => void import("@/components/hall/corridor-canvas");
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(load, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(load, 2500);
+    return () => clearTimeout(id);
+  }, []);
+
   /** Choosing a hall: walk up to its display, then open it. */
   const onNavigate = (i: number, href: string) => (e: { preventDefault: () => void }) => {
     const controller = look.current;
@@ -375,7 +402,21 @@ export function MuseumRoom({
     e.preventDefault();
     if (controller.entering) return;
     setEntering(true);
-    controller.enter(entryCamera(controller.view(), list[i]), ENTRY_MS, () => router.push(href));
+    // A hall's corridor: the view fades to black at the end of the walk, and its page opens under it.
+    const hall = list[i]?.id;
+    const corridor = hall && href.includes("/salle/");
+    if (corridor) {
+      beginEntry(hall, href, hallIds.indexOf(hall) + 1);
+      router.prefetch(href);
+      void import("@/components/hall/corridor-canvas");
+      window.setTimeout(() => {
+        setEntryPhase("hold");
+        router.push(href);
+      }, ENTRY_MS - OPEN_EARLY_MS);
+    }
+    controller.enter(entryCamera(controller.view(), list[i]), ENTRY_MS, () => {
+      if (!corridor) router.push(href);
+    });
   };
 
   const slot = size && size.w > 0 && size.h > 0 ? slotBoxFor(landingCircle(size.w, size.h)) : null;
@@ -456,7 +497,8 @@ export function MuseumRoom({
                   }}
                   className="hall-label"
                 >
-                  <span>{hall.title}</span>
+                  <span className="hall-label-number">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="hall-label-name">{hall.title}</span>
                   <ArrowIcon className="hall-label-arrow rtl:-scale-x-100" />
                 </span>
               </li>

@@ -11,6 +11,7 @@ const fr = {
     medicine: "Médecine",
     environment: "Environnement",
     future: "Inventions",
+    humanity: "Humanité et société",
   },
   tags: { archive: "Archive", futur: "Souvenir du futur" },
   sceneLabel:
@@ -24,11 +25,12 @@ const fr = {
   entrance: {
     rank: "Salle {n} sur {total}",
     story: {
-      ai: "Une immense base d’images, des réseaux de neurones qui apprennent à voir, une IA qui prédit la forme des protéines : en quinze ans, les machines ont appris à apprendre. En 2046, vous avez vu la suite ; il ne vous en reste que des fragments.",
-      space: "Un robot posé sur une comète, les ondes de l’espace-temps enfin entendues, la première image d’un trou noir : l’humanité a regardé plus loin que jamais. En 2046, vous avez vu la suite du voyage ; il ne vous en reste que des fragments.",
-      medicine: "Des cellules qui redeviennent jeunes, des ciseaux pour réparer l’ADN, des vaccins conçus en quelques mois : vingt ans de découvertes qui sauvent des vies. En 2046, vous avez vu la suite ; il ne vous en reste que des fragments.",
-      environment: "Une nouvelle matière pour capter le soleil, un accord signé par presque tous les pays, une bactérie qui mange le plastique : face à la crise du climat, des solutions. En 2046, vous avez vu où elles mènent ; il ne vous en reste que des fragments.",
-      future: "Une nuit de défis entre étudiants, un ordinateur à quelques dizaines d’euros, des mains imprimées en 3D par des bénévoles : des inventions nées de collectifs passionnés. En 2046, vous avez vu ce qu’elles sont devenues ; il ne vous en reste que des fragments.",
+      ai: "Des réseaux de neurones qui apprennent à voir, une IA qui prédit la forme des protéines : les machines ont appris à apprendre. En 2046, il ne vous en reste que des fragments.",
+      space: "Un robot posé sur une comète, la première image d’un trou noir : l’humanité a regardé plus loin que jamais. En 2046, il ne vous en reste que des fragments.",
+      medicine: "Des ciseaux pour réparer l’ADN, des vaccins conçus en quelques mois : des découvertes qui sauvent des vies. En 2046, il ne vous en reste que des fragments.",
+      environment: "Une nouvelle matière pour capter le soleil, une bactérie qui mange le plastique : des solutions face à la crise du climat. En 2046, il ne vous en reste que des fragments.",
+      future: "Un ordinateur à quelques dizaines d’euros, des mains imprimées en 3D par des bénévoles : des inventions nées de collectifs passionnés. En 2046, il ne vous en reste que des fragments.",
+      humanity: "Des leçons filmées pour une cousine, des manuscrits sauvés de la guerre : des réussites qui sont d’abord des gestes humains. En 2046, il ne vous en reste que des fragments.",
     },
     memories: "Souvenirs du futur sauvés ici : {n} sur {total}",
     start: "Entrer dans la salle",

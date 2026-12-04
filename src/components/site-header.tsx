@@ -146,6 +146,12 @@ export function SiteHeader({ locale, t, hallLinks }: Props) {
                 </a>
               </li>
               <Dropdown label={t.nav.learn} items={learnLinks} />
+              {/* Cyber Escape Challenge (défi AMAN Technologies). */}
+              <li>
+                <Link href={`/${locale}/cyber-escape`} className="nav-link">
+                  {t.nav.escape}
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>
@@ -176,7 +182,13 @@ export function SiteHeader({ locale, t, hallLinks }: Props) {
       <div id="mobile-menu" hidden={!menuOpen} className="glass-panel absolute inset-x-[clamp(1.25rem,5.2vw,6rem)] top-full mt-3 rounded-3xl p-6 lg:hidden">
         <nav aria-label={t.navLabel}>
           <ul className="flex flex-col gap-1" onClick={() => setMenuOpen(false)}>
-            {[...collectionsMenu.slice(0, 1), { href: "#about", label: t.nav.about }, { href: "#visit", label: t.nav.visit }, ...learnLinks].map(
+            {[
+              ...collectionsMenu.slice(0, 1),
+              { href: "#about", label: t.nav.about },
+              { href: "#visit", label: t.nav.visit },
+              ...learnLinks,
+              { href: `/${locale}/cyber-escape`, label: t.nav.escape },
+            ].map(
               (item) => (
                 <li key={item.href}>
                   <a href={item.href} className="type-tagline block py-2 text-ivory hover:text-gold-light">

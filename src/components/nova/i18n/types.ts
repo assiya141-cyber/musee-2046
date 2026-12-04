@@ -1,3 +1,5 @@
+import type { HallId } from "@/i18n/types";
+
 /**
  * NOVA's own texts (kept apart from the shared dictionaries). Loaded in the
  * browser by NOVA herself (novaTexts[locale]), so they may hold functions.
@@ -86,6 +88,11 @@ export type NovaTexts = {
     error: string;
   };
 
+  /** At a hall's door (hall-entry/entry-veil.tsx): her name as written, and her line for each hall. */
+  threshold: {
+    name: string;
+    halls: Record<HallId, string>;
+  };
   /** Her voice (the browser's speech synthesis). */
   voice: {
     /** BCP 47 language of the voice to look for. */

@@ -92,6 +92,17 @@ export const fr = {
     error: "Je n’arrive pas à répondre pour le moment. Réessayez dans un instant.",
   },
 
+  threshold: {
+    name: "NOVA",
+    halls: {
+      ai: "Ici, les machines ont appris à voir et à comprendre. Vos souvenirs de 2046 y sont encore, à moitié effacés.",
+      space: "Ici, l’humanité a regardé plus loin que jamais. Suivez les années jusqu’aux étoiles de 2046.",
+      medicine: "Ici, vingt ans de découvertes ont sauvé des vies. Certaines de vos visions de 2046 s’y cachent encore.",
+      environment: "Ici, face à la crise du climat, des femmes et des hommes ont trouvé des solutions. Voyez où elles mènent.",
+      "future-inventions": "Ici, des collectifs passionnés ont inventé avec presque rien. Voyez ce que leurs idées sont devenues.",
+      humanity: "Ici, les plus belles réussites sont des gestes humains. Sauvez les derniers souvenirs avant qu’ils ne s’effacent.",
+    },
+  },
   voice: {
     lang: "fr-FR",
     listen: "Écouter",

@@ -1,46 +1,41 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Cormorant_Garamond, IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { Manrope, Syne, Tajawal } from "next/font/google";
 
 import { AmbientSound } from "@/components/ambient/ambient-sound";
 import { ambientTexts } from "@/components/ambient/i18n";
+import { EntryVeil } from "@/components/hall-entry/entry-veil";
 import { JourneyProvider } from "@/components/journey/journey-provider";
+import { novaTexts } from "@/components/nova/i18n";
 import { directionOf, locales } from "@/i18n/config";
 import { getDictionary, getLocale } from "@/i18n/get-dictionary";
+import { siteName } from "@/i18n/site-name";
 import "../globals.css";
 
-/** Latin serif for display, titles and overlines. Preloaded on all locales (the wordmark is Latin everywhere). */
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-/** Text face for paragraphs, lists, buttons and cards (reference/DESIGN.md §3). */
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
 /**
- * Arabic faces are not preloaded: the browser only downloads them when
- * Arabic glyphs are drawn (unicode-range), so FR and EN never fetch them.
+ * Three faces (globals.css, "Fonts"; DESIGN1 §3.1):
+ * - Syne for headings and the logo: wide, geometric, futuristic;
+ * - Manrope for every paragraph, button and label: modern and very readable;
+ * - Tajawal for Arabic, headings and text alike.
+ * The older names --font-inter and --font-plex-arabic (read by the 3D
+ * scenes) are kept in globals.css as aliases of these.
  */
-const amiri = Amiri({
-  variable: "--font-amiri",
-  subsets: ["arabic"],
-  weight: ["400", "700"],
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
-  preload: false,
 });
 
-/** Arabic text; Amiri above stays for Arabic titles. */
-const plexArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-plex-arabic",
-  subsets: ["arabic"],
-  weight: ["400", "500", "600"],
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+/** Not preloaded on every page: FR and EN only need it for a few Arabic words. */
+const tajawal = Tajawal({
+  variable: "--font-tajawal",
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "700"],
   display: "swap",
   preload: false,
 });
@@ -54,13 +49,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const dict = await getDictionary(locale);
   return {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-    title: { default: dict.meta.title, template: "%s · Museum 2046" },
+    title: { default: dict.meta.title, template: `%s · ${siteName[locale]}` },
     description: dict.meta.description,
     alternates: {
       canonical: `/${locale}`,
       languages: { ...Object.fromEntries(locales.map((l) => [l, `/${l}`])), "x-default": "/fr" },
     },
-    openGraph: { locale, siteName: "Museum 2046", title: dict.meta.title, description: dict.meta.description },
+    openGraph: { locale, siteName: siteName[locale], title: dict.meta.title, description: dict.meta.description },
   };
 }
 
@@ -91,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       data-scroll-behavior="smooth"
       // The boot script below may add data-text-size / data-intro before hydration.
       suppressHydrationWarning
-      className={`${cormorant.variable} ${amiri.variable} ${inter.variable} ${plexArabic.variable} h-full antialiased`}
+      className={`${syne.variable} ${manrope.variable} ${tajawal.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
@@ -104,6 +99,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           {dict.skipLink}
         </a>
         <JourneyProvider t={dict.journey}>{children}</JourneyProvider>
+        {/* Entering a hall from the rotunda: NOVA's line, and a short fade to black kept on screen while the page changes. */}
+        <EntryVeil nova={novaTexts[locale].threshold} rtl={directionOf(locale) === "rtl"} />
         <AmbientSound t={ambientTexts[locale]} />
       </body>
     </html>

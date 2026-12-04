@@ -21,7 +21,7 @@ export default async function HomePage() {
       <D1Header locale={locale} t={dict.header} />
       <main id="contenu">
         <D1Hero locale={locale} dict={dict} />
-        <D1Metrics locale={locale} />
+        <D1Metrics locale={locale} halls={dict.halls} />
         <D1Halls locale={locale} t={dict.halls} />
         <D1Exhibitions locale={locale} />
         <D1Closing locale={locale} />

@@ -72,8 +72,8 @@
   --ease-scan: cubic-bezier(0.7, 0, 0.25, 1);
   --ease-badge: cubic-bezier(0.3, 1.6, 0.5, 1);
 
-  /* Height of the overlay header (global bar 44px + local bar 52px, DESIGN1 §6.1–6.2). */
-  --header-h: 96px;
+  /* Height of the overlay header (global bar 64px, for the 56px badge, + local bar 52px, DESIGN1 §6.1–6.2). */
+  --header-h: 116px;
 }
 
 /* The Tailwind colours (bg-night, text-porcelain…) read the variables above. */
@@ -119,24 +119,37 @@
 }
 
 @theme {
-  /* One family (DESIGN1 §3.1): Inter, with IBM Plex Sans Arabic for Arabic. */
-  --font-serif: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-display: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  /* Fonts (loaded in src/app/[lang]/layout.tsx with next/font; DESIGN1 §3.1):
+     - headings (h1, h2, h3, big numbers, the logo): Syne;
+     - text (paragraphs, buttons, labels, tags): Manrope;
+     - Arabic: Tajawal for both (below).
+     --font-display = headings, --font-sans = text. --font-serif is an old
+     name kept so older pages keep working: it is the text face. */
+  --font-serif: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: var(--font-syne), var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 
   --ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Arabic: IBM Plex Sans Arabic everywhere; Latin glyphs inside Arabic text
-   ("2046") fall through to Inter. */
+/* Old names, still read by the 3D scenes (piece-art, corridor-scene,
+   floating-floor) and older styles: they now point to the new faces. */
+html {
+  --font-inter: var(--font-manrope);
+  --font-plex-arabic: var(--font-tajawal);
+  --font-space-grotesk: var(--font-syne);
+}
+
+/* Arabic: Tajawal everywhere (headings and text); Latin glyphs inside
+   Arabic text ("2046") fall through to Manrope. */
 html:lang(ar) {
-  --font-serif: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-tajawal), var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ── Type (DESIGN1 §3.2: Apple's scale, with a phone size) ─────────────
-   Inter 600 for display and headings, 400 for text. Latin sizes are
+   Syne 600 for display and headings, Manrope 400 for text. Latin sizes are
    slightly tracked in; Arabic is never tracked or upper-cased, and its
    lines are taller. Paragraphs at most 62ch wide (base layer, below). */
 
@@ -325,13 +338,13 @@ html:lang(ar) {
 
 /* Latin face regardless of language ("2046", the wordmark). */
 @utility font-latin {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
 }
 
-/* "Museum 2046" next to the temple: Latin in every language. */
+/* The museum's name next to the logo, in the heading face. */
 @utility wordmark {
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.0625rem;
   letter-spacing: -0.022em;
@@ -1403,26 +1416,47 @@ html:lang(ar) {
   }
 }
 
-/* Ambient sound: a small round glass button on the start edge, mid-height,
-   opening a panel toward the page. Hidden during the time-travel journey. */
+/* Ambient sound: a small round button in the bottom end corner (bottom
+   right; bottom left in Arabic), out of the way of the page's content,
+   opening its panel upward. Hidden during the time-travel journey.
+   Where the bottom is taken (the timeline, the tour's controls, the
+   rotunda's corner links), it sits beside them on wide screens and moves
+   up under the header on narrower ones. */
 .ambient {
   position: fixed;
   z-index: 40;
-  inset-inline-start: clamp(0.4rem, 1vw, 1rem);
-  top: 50%;
-  translate: 0 -50%;
+  inset-inline-end: 1rem;
+  bottom: 1rem;
   transition: opacity 0.4s;
-  /* Small screens: low in the start corner, beside the hall's hint, clear of the displays' titles. */
-  @media (width < 48rem) {
+  .ambient-panel {
     top: auto;
-    bottom: calc(clamp(0.9rem, 2.4svh, 1.6rem) + 3.55rem);
+    bottom: calc(100% + 0.6rem);
+    inset-inline-start: auto;
+    inset-inline-end: 0;
     translate: none;
+  }
+}
+/* The timeline (880px wide, centred) and the tour's controls (760px) leave
+   room on their side only on wide screens: beside them, level with them. */
+body:has(.timeline) .ambient,
+body:has(.tour-controls) .ambient {
+  bottom: 24px;
+}
+@media (width < 66rem) {
+  body:has(.timeline) .ambient,
+  body:has(.tour-controls) .ambient {
+    top: calc(var(--header-h, 6rem) + 0.75rem);
+    bottom: auto;
     .ambient-panel {
-      top: auto;
-      bottom: 0;
-      translate: none;
+      top: calc(100% + 0.6rem);
+      bottom: auto;
     }
   }
+}
+/* While a piece's card is open, the button steps aside (the card may rise from the bottom). */
+body:has(.piece-card) .ambient {
+  opacity: 0;
+  pointer-events: none;
 }
 html[data-journey] .ambient {
   opacity: 0;
@@ -1431,25 +1465,70 @@ html[data-journey] .ambient {
 .ambient-button {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid rgb(201 154 91 / 0.45);
+  /* 44px: a comfortable touch target. */
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid rgb(245 245 247 / 0.6);
   border-radius: 999px;
-  background: rgb(4 7 16 / 0.55);
-  backdrop-filter: blur(6px);
-  color: var(--color-ivory-dim);
+  background: rgb(17 17 17 / 0.72);
+  backdrop-filter: blur(20px) saturate(1.5);
+  color: var(--porcelain);
   transition:
-    color 0.25s,
-    border-color 0.25s;
+    background-color 0.2s var(--ease-ui),
+    border-color 0.2s var(--ease-ui);
   &:hover,
-  &[aria-expanded="true"],
+  &[aria-expanded="true"] {
+    background: rgb(51 51 54 / 0.9);
+    border-color: var(--porcelain);
+  }
+  /* Sound on: the waves, and an orange rim. */
   &[data-on] {
-    color: var(--color-gold-light);
-    border-color: rgb(240 211 160 / 0.7);
+    border-color: var(--signal-orange);
   }
   &:focus-visible {
-    outline: 2px solid var(--color-gold-light);
+    outline: 2px solid var(--sky-link);
     outline-offset: 2px;
+  }
+}
+/* Its tooltip: says what the button does, on hover and on keyboard focus;
+   Escape hides it; never while the panel is open. */
+.ambient-tip {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  width: max-content;
+  max-width: min(16rem, calc(100vw - 2rem));
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: #1d1d1f;
+  box-shadow: inset 0 0 0 1px rgb(245 245 247 / 0.12);
+  color: var(--porcelain);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 0.25rem;
+  transition:
+    opacity 0.2s var(--ease-ui),
+    translate 0.2s var(--ease-ui);
+}
+.ambient-button:is(:hover, :focus-visible):not([aria-expanded="true"]) + .ambient-tip:not([data-dismissed]) {
+  opacity: 1;
+  translate: 0;
+}
+/* Under the header (narrow screens with a timeline): the tooltip opens downward. */
+@media (width < 66rem) {
+  body:has(.timeline) .ambient-tip,
+  body:has(.tour-controls) .ambient-tip {
+    top: calc(100% + 0.5rem);
+    bottom: auto;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ambient-button {
+    background: #1d1d1f;
+    backdrop-filter: none;
   }
 }
 .ambient-panel {
@@ -2127,6 +2206,24 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* An element reached by an anchor stops below the fixed header of the
+   other pages (the homepage has its own rule, d1.css "Anchors"). */
+:target {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+/* Headings use the heading face by default. In the base layer, so any
+   class on a heading (type-card-title, d1-strong…) still decides. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+}
+
 ::selection {
   background: color-mix(in oklab, var(--color-gold) 40%, transparent);
   color: var(--color-ivory);
@@ -2285,8 +2382,10 @@ html[data-text-size="130"] {
   padding-top: calc(var(--header-h) + 5.5rem);
 }
 
+/* The end of a hall stays above the timeline: its capsule (24px + 76px),
+   the "Aujourd'hui" label over it (16px + 1rem) and a margin. */
 .hall-others {
-  padding-bottom: calc(24px + 76px + 2rem);
+  padding-bottom: calc(24px + 76px + 16px + 1rem + 2rem + env(safe-area-inset-bottom));
 }
 
 /* A piece's DOM twin: a button laid exactly over its vitrine (frame and plate). */
@@ -2866,54 +2965,99 @@ body:has(.tour-controls) .piece-card {
   opacity: 0;
 }
 
+/* Each hall's name is a plaque fixed on the wall above its arch, in the
+   DESIGN1 voice: a small dark glass plate (veil .72, §5.2) with a thin
+   luminous rim and a soft glow, Manrope 600 (Tajawal in Arabic),
+   the hall's number "01"… in Steel above. MuseumRoom leans it with the
+   wall's line so it seems pinned to it. The name for screen readers is the
+   display's link under it. */
 .hall-label {
   position: absolute;
   top: 0;
   left: 0;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.45em;
-  max-width: 13.5rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 36px;
+  gap: 0.05rem;
+  max-width: 11rem;
+  padding: 0.3rem 0.65rem 0.35rem;
+  border-radius: 12px;
   background: rgb(17 17 17 / 0.72);
   -webkit-backdrop-filter: blur(20px) saturate(1.5);
   backdrop-filter: blur(20px) saturate(1.5);
   box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.22),
-    0 0 0 1px rgb(245 245 247 / 0.12);
+    inset 0 1px 1px rgb(255 255 255 / 0.28),
+    0 0 0 1px rgb(245 245 247 / 0.16),
+    0 0 16px rgb(245 245 247 / 0.06);
   color: var(--porcelain);
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: clamp(0.9375rem, 0.3vw + 0.82rem, 1.0625rem);
-  line-height: 1.24;
-  letter-spacing: -0.012em;
+  font-size: clamp(0.8125rem, 0.1vw + 0.75rem, 0.875rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-align: center;
-  text-wrap: balance;
   pointer-events: none;
   visibility: hidden;
+  transform-origin: 50% 50%;
   transition:
     background-color 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
-    color 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    box-shadow 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
   &[data-placed] {
     visibility: visible;
   }
   &:lang(ar) {
+    font-family: var(--font-tajawal), var(--font-sans), sans-serif;
+    font-weight: 500;
     letter-spacing: 0;
     line-height: 1.45;
   }
 }
 
-.hall-label-arrow {
-  width: 1em;
-  height: 1em;
-  flex: none;
+/* The hall's number, small and calm, above its name. */
+.hall-label-number {
+  color: var(--steel);
+  font-size: 0.78em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  &:lang(ar) {
+    letter-spacing: 0;
+  }
 }
 
-/* Pointing at or focusing a display lights its name (DESIGN1 §6.4: the outline pill fills with porcelain). */
+/* One or two lines (the plaque's width is set by MuseumRoom), words never cut. */
+.hall-label-name {
+  display: block;
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+/* The arrow appears beside the number only when the plaque lights up (the plaque keeps its size). */
+.hall-label-arrow {
+  position: absolute;
+  top: 0.4rem;
+  inset-inline-end: 0.55rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  opacity: 0;
+  translate: -0.2rem 0;
+  transition:
+    opacity 200ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* Pointing at or focusing a display (the real link under the plaque): the plaque lights up and its arrow appears. */
 li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
-  background: var(--porcelain);
-  color: #000;
+  background: rgb(29 29 31 / 0.9);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.4),
+    0 0 0 1px rgb(245 245 247 / 0.5),
+    0 0 28px rgb(245 245 247 / 0.16);
+  & .hall-label-arrow {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .museum-flying .hall-label {
@@ -3012,8 +3156,8 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
 /* The bottom of the rotunda: the timeline already shows the year, so none is
    written on the floor; the corner links and the hint are DESIGN1 capsules
    (§6.4, §6.11); on phones the corner links are round icon buttons (their
-   names stay for screen readers) and the ambient-sound button moves up under
-   the header, leaving the bottom to the timeline. */
+   names stay for screen readers); the ambient-sound button moves up under
+   the header (see .ambient), leaving the bottom to the timeline. */
 .hall-stage .floor-year {
   display: none;
 }
@@ -3069,14 +3213,6 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
     clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
-  }
-  body:has(.hall-stage) .ambient {
-    top: calc(var(--header-h) + 0.75rem);
-    bottom: auto;
-  }
-  body:has(.hall-stage) .ambient .ambient-panel {
-    top: 0;
-    bottom: auto;
   }
 }
 
@@ -3213,6 +3349,15 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
   }
 }
 
+@media (prefers-contrast: more) {
+  .hall-label {
+    background: #1d1d1f;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 0 0 1px var(--steel);
+  }
+}
+
 /* prefers-reduced-motion (DESIGN1 §7): everything that still moves after the
    rules above is cut to an instant change; scrolling jumps. The 3D scenes
    read the same preference themselves (no camera flight, no turning). */
@@ -3224,5 +3369,183 @@ li:has(> .hall-display:is(:hover, :focus-visible)) > .hall-label {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* /collections has no year slider (the sky drifts by itself): what stood
+   above it comes down to the foot of the screen, so no empty band is left.
+   The rotunda of the guided tour keeps the rules above. */
+.collections-hall {
+  --foot: clamp(0.9rem, 2.4svh, 1.6rem);
+  & .hall-look-timeline {
+    bottom: calc(var(--foot) + 3.4rem);
+    @media (width >= 48rem) {
+      bottom: var(--foot);
+    }
+  }
+  & .nova {
+    bottom: calc(var(--foot) + 6rem);
+    @media (width >= 48rem) {
+      bottom: calc(var(--foot) + 2.6rem);
+    }
+  }
+}
+
+@media (width < 48rem), (orientation: portrait) {
+  .collections-hall .hall-stage:has(.hall-strip) .hall-look-timeline {
+    bottom: calc(var(--foot) + 2.75rem + 0.75rem + 4rem + 0.75rem);
+  }
+  .collections-hall .hall-strip {
+    bottom: calc(var(--foot) + 2.75rem + 0.75rem);
+  }
+}
+
+/* ── Entering a hall (hall-entry/entry-veil.tsx) ──────────────────────────
+ * NOVA's line rises in a glass capsule as the walk starts. In the walk's
+ * last moment the rotunda fades to the gallery's black (the hall's page
+ * opens under it); the black lifts on the corridor's first frame, and the
+ * line leaves with it. */
+.entry-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: var(--color-gallery-black);
+  /* The walk lasts 1.5 s; the page opens at 1.1 s, fully under the black. */
+  animation: entry-dark 0.4s var(--ease-ui) 0.7s both;
+  &[data-phase="reveal"],
+  &[data-phase="after"] {
+    animation: entry-lift var(--reveal-ms, 500ms) var(--ease-arrive) both;
+  }
+}
+@keyframes entry-dark {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes entry-lift {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* NOVA going in with the visitor (hall-entry/entry-nova.tsx): she glides
+   from her corner of the rotunda to the foot of the screen, her line in a
+   floating capsule beside her (DESIGN1 §6.11, glass on a dark veil). */
+.entry-guide {
+  position: fixed;
+  z-index: 71;
+  inset-inline: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-inline: 1rem;
+  pointer-events: none;
+  &[data-phase="reveal"],
+  &[data-phase="after"] {
+    animation: entry-lift 0.45s var(--ease-ui) both;
+  }
+}
+.entry-nova-figure {
+  position: relative;
+  flex: none;
+  height: 10rem;
+  width: 7.5rem;
+  @media (width < 48rem) {
+    height: 7.5rem;
+    width: 5.6rem;
+  }
+  /* No NOVA on screen in the rotunda to start from: she fades in here. */
+  &[data-fade] {
+    opacity: 0;
+  }
+  &[data-fade][data-live] {
+    opacity: 1;
+  }
+}
+/* The rotunda's NOVA stays until this one has drawn, then hands over (and her welcome closes). */
+html[data-nova-travel="pending"] main:has(.hall-stage[data-entering]) .nova {
+  opacity: 1;
+}
+html[data-nova-travel="on"] .nova {
+  opacity: 0;
+  transition: none;
+}
+html[data-nova-travel] .nova-bubble {
+  display: none;
+}
+.entry-nova {
+  flex: 0 1 auto;
+  max-width: 30rem;
+  padding: 0.875rem 1.375rem;
+  border-radius: 28px;
+  background: rgb(17 17 17 / 0.72);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow: var(--glass-rim);
+  color: var(--color-porcelain);
+  font-family: var(--font-sans);
+  /* Her line appears as she arrives beside it. */
+  animation: entry-nova-in 0.4s var(--ease-arrive) 0.55s both;
+}
+@keyframes entry-nova-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.entry-nova-name {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.33;
+  letter-spacing: 0.08em;
+  color: var(--color-steel);
+  :lang(ar) & {
+    letter-spacing: 0;
+  }
+}
+.entry-nova-line {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.0625rem;
+  line-height: 1.47;
+  letter-spacing: -0.022em;
+  :lang(ar) & {
+    letter-spacing: 0;
+    line-height: 1.7;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .entry-nova {
+    background: var(--color-ink-surface);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .entry-nova {
+    background: var(--color-ink-surface);
+    backdrop-filter: none;
+    box-shadow: none;
+    border: 1px solid var(--color-steel);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-veil {
+    animation-duration: 0.15s;
+  }
+  .entry-nova {
+    animation: none;
   }
 }
