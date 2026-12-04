@@ -1271,8 +1271,32 @@ html:lang(ar) .ce-message {
   background: var(--ce-raised);
 }
 .ce-lock-art {
-  margin-bottom: 1.75rem;
   border-radius: 1.25rem;
+}
+/* The team's signature, small, in the picture's corner (on a dark veil: 4.5:1 over any light). */
+.ce-art {
+  position: relative;
+  margin: 0;
+}
+.ce-art-lock {
+  margin-bottom: 1.75rem;
+}
+.ce-art-credit {
+  position: absolute;
+  inset-inline-end: 0.75rem;
+  bottom: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.25rem 0.5rem;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #f5f5f7;
+  font-size: 0.75rem;
+  line-height: 1.33;
+  letter-spacing: -0.01em;
+}
+html:lang(ar) .ce-art-credit {
+  letter-spacing: 0;
+  line-height: 1.6;
 }
 .ce-vault-art {
   border-radius: var(--ce-radius-lg);

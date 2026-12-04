@@ -7,6 +7,7 @@ const ar = {
       "أقفل متسلّل خزنة ذكريات عام 2046. ثلاثة ألغاز في الأمن السيبراني (الويب، والتشفير، والتحقيق الرقمي) لإعادة فتحها.",
   },
   navLabel: "Cyber Escape Challenge",
+  imageCredit: "© 2026 Team VOID · صورة مولّدة بالذكاء الاصطناعي (Gemini) · تحدّي AMAN Technologies",
   hero: {
     eyebrow: "Cyber Escape Challenge · تحدي الهروب السيبراني",
     titleStart: "أعيدوا فتح ",

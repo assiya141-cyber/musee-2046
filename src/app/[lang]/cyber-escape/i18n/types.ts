@@ -25,6 +25,8 @@ export type EscapeTexts = {
   meta: { title: string; description: string };
   /** Current page in the museum's header. */
   navLabel: string;
+  /** The signature in the corner of every picture: who made it, and how. */
+  imageCredit: string;
   hero: {
     eyebrow: string;
     titleStart: string;

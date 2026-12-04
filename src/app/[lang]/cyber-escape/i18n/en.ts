@@ -7,6 +7,7 @@ const en = {
       "An intruder has locked the vault of the memories of 2046. Three cybersecurity puzzles (web, cryptography, forensics) to open it again.",
   },
   navLabel: "Cyber Escape Challenge",
+  imageCredit: "© 2026 Team VOID · AI-generated image (Gemini) · AMAN Technologies challenge",
   hero: {
     eyebrow: "Cyber Escape Challenge",
     titleStart: "Reopen the ",

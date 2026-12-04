@@ -7,6 +7,7 @@ const fr = {
       "Un intrus a verrouillé le coffre des souvenirs de 2046. Trois énigmes de cybersécurité (web, cryptographie, investigation) pour le rouvrir.",
   },
   navLabel: "Cyber Escape Challenge",
+  imageCredit: "© 2026 Team VOID · Image générée par IA (Gemini) · Défi AMAN Technologies",
   hero: {
     eyebrow: "Cyber Escape Challenge",
     titleStart: "Rouvrez le ",
