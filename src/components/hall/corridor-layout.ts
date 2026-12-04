@@ -38,6 +38,7 @@ export const HERO: Record<PieceHall, string> = {
   medicine: "crispr",
   environment: "perovskite",
   future: "raspberry-pi",
+  humanity: "manuscrits-tombouctou",
 };
 
 export const CORRIDOR = {

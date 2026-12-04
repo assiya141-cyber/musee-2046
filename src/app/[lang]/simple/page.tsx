@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * The accessible version (reference/DESIGN.md §10.1): the whole museum as
  * plain, semantic HTML, with the same identity on the night colour. The
- * five halls, the thirty pieces with their years, tags and sources. No 3D,
+ * six halls, the thirty-six pieces with their years, tags and sources. No 3D,
  * no motion. Linked from every header ("Version accessible"); the 3D pages
  * send the visitor here when the device has no WebGL.
  */

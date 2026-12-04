@@ -40,7 +40,7 @@ const Z_NEAR = CORRIDOR.START_Z - GAP;
 const Z_FAR = CORRIDOR.END_Z + GAP;
 const MAX_RIPPLES = 4;
 
-const HALL_INDEX: Record<PieceHall, number> = { ai: 0, space: 1, medicine: 2, environment: 3, future: 4 };
+const HALL_INDEX: Record<PieceHall, number> = { ai: 0, space: 1, medicine: 2, environment: 3, future: 4, humanity: 5 };
 
 /* ── The slab's top: every line is drawn here, in world metres ──────────── */
 
@@ -282,6 +282,39 @@ const floorShader = {
       return m;
     }
 
+    /* Humanity: circles of people holding hands, threads between the circles. */
+    float humanity(vec2 p) {
+      float m = 0.0;
+      float cell = 2.2;
+      vec2 id = floor(p / cell);
+      for (int j = -1; j <= 1; j++)
+        for (int i = -1; i <= 1; i++) {
+          vec2 n = id + vec2(float(i), float(j));
+          vec2 h = hash2(n);
+          vec2 c = (n + 0.5 + 0.25 * (h - 0.5)) * cell;
+          float R = 0.45 + 0.25 * h.x;
+          float d = length(p - c);
+          float breathe = 0.5 + 0.5 * sin(uTime * 0.6 + 6.283 * h.y);
+          m += stroke(abs(d - R), 0.01) * (0.3 + 0.25 * breathe);
+          // The people: small dots on the circle.
+          float k = 6.0 + floor(h.y * 4.0);
+          float a = atan(p.y - c.y, p.x - c.x) + uTime * 0.05 * (h.x - 0.5);
+          float sector = 6.283 / k;
+          float ac = (floor(a / sector) + 0.5) * sector;
+          vec2 dotP = c + R * vec2(cos(ac), sin(ac));
+          m += stroke(length(p - dotP), 0.045) * 0.9;
+          // A thread to the next circle along the corridor, a pulse running on it.
+          vec2 nb = n + vec2(0.0, 1.0);
+          vec2 hb = hash2(nb);
+          vec2 cb = (nb + 0.5 + 0.25 * (hb - 0.5)) * cell;
+          float t;
+          float s = seg(p, c, cb, t);
+          float u = fract(uTime * 0.12 + h.x);
+          m += stroke(s, 0.006) * (0.18 + 1.0 * exp(-abs(t - u) * 14.0) * uDetail);
+        }
+      return m;
+    }
+
     void main() {
       vec2 p = vP;
       float t = uTime;
@@ -290,7 +323,8 @@ const floorShader = {
       else if (uHall == 1) m = space(p);
       else if (uHall == 2) m = medicine(p);
       else if (uHall == 3) m = environment(p);
-      else m = inventions(p);
+      else if (uHall == 4) m = inventions(p);
+      else m = humanity(p);
 
       // The projection is brightest around the visitor, and fades far away.
       float ahead = uCamZ - p.y;
