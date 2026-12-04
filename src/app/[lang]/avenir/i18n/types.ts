@@ -1,54 +1,137 @@
-import type { ActionId, GroupId } from "../data";
+import type { Locale } from "@/i18n/config";
 
-/** Textes de la lettre à 2046 (passés au composant client). */
-export type LetterTexts = {
-  heading: string;
-  intro: string;
-  promptsLabel: string;
-  prompts: readonly [string, string, string];
-  ideaLabel: string;
-  ideaHint: string;
-  /** Compteur : « {count} » et « {max} » sont remplacés (pas de fonction : ces textes vont au composant client). */
-  counter: string;
-  signatureLabel: string;
-  signatureHint: string;
-  download: string;
-  print: string;
-  privacy: string;
-  emptyError: string;
-  downloaded: string;
-  /** Nom du fichier téléchargé (sans accents ni espaces). */
-  fileName: string;
-  /** Titre en haut de la lettre (fichier et impression). */
-  letterTitle: string;
-  writtenOn: string;
-};
+import type { BuilderId, MemoryId, MissionId } from "../data";
 
-/** Forme commune des textes de la page « Construire l'avenir », vérifiée avec `satisfies`. */
-export type AvenirTexts = {
+/**
+ * Forme commune des textes de la page « Le futur commence maintenant ».
+ * Chaque langue est vérifiée avec `satisfies AvenirText` : un texte oublié est une erreur au build.
+ */
+export type AvenirText = {
   meta: { title: string; description: string };
-  navLabel: string;
-  eyebrow: string;
-  title: string;
-  /** Le texte de fin de la grande histoire, en paragraphes. */
-  story: readonly string[];
-  future: { label: string; text: string };
-  actions: {
+  languageLabel: string;
+  /** Nom accessible des boutons d'écoute ; {title} est remplacé. */
+  listen: string;
+
+  hero: {
+    eyebrow: string;
+    title: string;
+    sentence: string;
+    /** Nom accessible de la frise animée. */
+    timelineLabel: string;
+    /** Lu par les lecteurs d'écran à la place de l'animation. */
+    timelineText: string;
+    now: string;
+    /** Sous 2046, au départ de la frise. */
+    seen: string;
+    scroll: string;
+    /** Nom de la liste des étapes, visible sous le hero avant « Descendre ». */
+    program: string;
+  };
+
+  vote: {
+    eyebrow: string;
+    /** Lu à voix haute et dans les métadonnées. */
+    heading: string;
+    /** Le titre en trois morceaux : le 2e (« en 2046 ») est en orange futur. */
+    headingParts: [string, string, string];
+    intro: string;
+    futureBadge: string;
+    /** Lien court vers la source du souvenir (le nom complet est lu par les lecteurs d'écran). */
+    source: string;
+    sdgLabel: string;
+    choose: string;
+    chosen: string;
+    /** L'encadré « Ton choix » de l'en-tête. */
+    yourChoice: string;
+    notChosen: string;
+    /** L'encadré « Aujourd'hui » : le fait réel actuel. */
+    today: string;
+    privacy: string;
+    sdgNote: string;
+    sdgNames: Record<number, string>;
+    items: Record<MemoryId, { title: string; text: string; today: string }>;
+  };
+
+  builders: {
+    eyebrow: string;
     heading: string;
     intro: string;
-    groups: Record<GroupId, string>;
-    items: Record<ActionId, { title: string; text: string; link: string; language: string; museum?: string }>;
-    /** Avant le lien vers la salle du musée. */
-    inMuseum: string;
-    newTab: string;
+    realBadge: string;
+    source: string;
+    items: Record<BuilderId, { label: string; title: string; text: string }>;
   };
-  letter: LetterTexts;
-  outro: {
+
+  missions: {
+    eyebrow: string;
     heading: string;
-    text: string;
-    restart: string;
-    collections: string;
-    insolite: string;
-    exposition: string;
+    intro: string;
+    flip: string;
+    back: string;
+    stepsLabel: string;
+    choose: string;
+    chosen: string;
+    linkLabel: string;
+    items: Record<MissionId, { title: string; teaser: string; steps: [string, string, string]; link: string; language?: string }>;
+  };
+
+  /** Fin de la visite : la lettre pour 2046 devient l'étoile du visiteur. */
+  letter: {
+    eyebrow: string;
+    heading: string;
+    intro: string;
+    /** La lettre */
+    fieldLabel: string;
+    invitation: string;
+    placeholder: string;
+    /** {n} et {max} sont remplacés. */
+    counter: string;
+    privacy: string;
+    seal: string;
+    empty: string;
+    sealedTitle: string;
+    /** {date} est remplacé. */
+    sealedOn: string;
+    openIn: string;
+    reread: string;
+    hide: string;
+    erase: string;
+    /** L'étoile */
+    light: string;
+    writeFirst: string;
+    /** Nom accessible du bouton-étoile. */
+    starName: string;
+    litText: string;
+    final: string;
+    home: string;
+    /** La petite fenêtre */
+    dialogTitle: string;
+    missionLabel: string;
+    noMission: string;
+    download: string;
+    close: string;
+    imageTitle: string;
+    imageFooter: string;
+  };
+
+  /** Petit lien tout en bas : sources et remerciements. */
+  credits: {
+    summary: string;
+    teamHeading: string;
+    team: string;
+    members: string;
+    sourcesHeading: string;
+    /** {date} est remplacé. */
+    checked: string;
+    sourcesGroups: { sdg: string; memories: string; builders: string; missions: string };
   };
 };
+
+const loaders: Record<Locale, () => Promise<AvenirText>> = {
+  fr: () => import("./fr").then((m) => m.default),
+  ar: () => import("./ar").then((m) => m.default),
+  en: () => import("./en").then((m) => m.default),
+};
+
+export function getAvenirText(locale: Locale): Promise<AvenirText> {
+  return loaders[locale]();
+}

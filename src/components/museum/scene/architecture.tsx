@@ -321,7 +321,7 @@ function Dome() {
   return (
     <group>
       <mesh geometry={glass} renderOrder={1}>
-        <meshBasicMaterial color="#f5f5f7" transparent opacity={0.03} side={THREE.BackSide} depthWrite={false} />
+        <meshBasicMaterial color="#c8ccd4" transparent opacity={0.025} side={THREE.BackSide} depthWrite={false} />
       </mesh>
       <mesh geometry={ribs} material={m.steel} />
     </group>

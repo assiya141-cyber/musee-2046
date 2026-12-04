@@ -8,6 +8,7 @@ import type { SalleText } from "@/app/[lang]/salle/i18n/types";
 
 import type { HallPiece } from "./corridor-layout";
 import { drawPieceArt, fontsOf } from "./piece-art";
+import { cachedPiecePhoto, loadPiecePhoto, piecePhotoSrc } from "./piece-photos";
 
 /**
  * A piece's card (reference/DESIGN.md §7.2): a .glass panel, 440px wide,
@@ -32,17 +33,19 @@ function PieceImage({ piece, tag, rtl, in2046, scan, label }: { piece: HallPiece
   const under = useRef<HTMLCanvasElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
 
-  // Draw what is shown now (over) and what it replaces (under), then again once the faces are loaded.
+  // Draw what is shown now (over) and what it replaces (under), then again once the faces and the pictures are loaded.
   useLayoutEffect(() => {
+    const underIn2046 = scan?.from === "2046";
     const draw = () => {
       const fonts = fontsOf(rtl);
       const o = over.current?.getContext("2d");
-      if (o) drawPieceArt(o, piece, { tag, rtl, fonts, in2046 });
+      if (o) drawPieceArt(o, piece, { tag, rtl, fonts, in2046, photo: cachedPiecePhoto(piece.id, in2046) });
       const u = under.current?.getContext("2d");
-      if (u && scan) drawPieceArt(u, piece, { tag, rtl, fonts, in2046: scan.from === "2046" });
+      if (u && scan) drawPieceArt(u, piece, { tag, rtl, fonts, in2046: underIn2046, photo: cachedPiecePhoto(piece.id, underIn2046) });
     };
     draw();
     void document.fonts.ready.then(draw);
+    void Promise.all([loadPiecePhoto(piece.id, in2046), scan ? loadPiecePhoto(piece.id, underIn2046) : null]).then(draw);
   }, [piece, tag, rtl, in2046, scan]);
 
   return (
@@ -145,6 +148,7 @@ export function PieceCard({
         scan={scan}
         label={t.card.image.replace("{title}", piece.title).replace("{year}", String(in2046 ? 2046 : piece.year))}
       />
+      {piecePhotoSrc(piece.id, in2046) ? <p className="type-small mt-2 text-ivory-3">{t.card.aiImage}</p> : null}
 
       {in2046 && piece.future2046 ? (
         <div className="piece-card-2046" aria-live="polite">

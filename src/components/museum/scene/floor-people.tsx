@@ -17,7 +17,7 @@ import { DEG, light, materials, seeded } from "./common";
 
 /* ── Floor ────────────────────────────────────────────────────────────── */
 
-/** Black marble with fine pale veins (DESIGN1: Gallery Black), drawn once on a canvas. */
+/** Near-black marble with fine warm veins, drawn once on a canvas. */
 function marble() {
   const size = 1024;
   const canvas = document.createElement("canvas");
@@ -25,7 +25,7 @@ function marble() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   const random = seeded(12);
-  ctx.fillStyle = "#0a0a0a";
+  ctx.fillStyle = "#0b0b0c";
   ctx.fillRect(0, 0, size, size);
   // Soft clouds of lighter stone.
   for (let i = 0; i < 70; i++) {
@@ -33,8 +33,8 @@ function marble() {
     const y = random() * size;
     const r = 60 + random() * 220;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(80, 80, 84, ${0.05 + random() * 0.08})`);
-    g.addColorStop(1, "rgba(80, 80, 84, 0)");
+    g.addColorStop(0, `rgba(70, 66, 60, ${0.04 + random() * 0.06})`);
+    g.addColorStop(1, "rgba(70, 66, 60, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   }
@@ -43,7 +43,7 @@ function marble() {
     let x = random() * size;
     let y = random() * size;
     let a = random() * Math.PI * 2;
-    ctx.strokeStyle = `rgba(190, 196, 214, ${0.05 + random() * 0.12})`;
+    ctx.strokeStyle = `rgba(200, 190, 175, ${0.04 + random() * 0.08})`;
     ctx.lineWidth = 0.6 + random() * 1.6;
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -101,14 +101,14 @@ export function Floor({ reflect }: { reflect: boolean }) {
             roughness={0.22}
             metalness={0.55}
             depthScale={0}
-            color="#2a2a2e"
+            color="#2a2826"
           />
         ) : (
-          <meshStandardMaterial map={map ?? undefined} color="#2a2a2e" metalness={0.55} roughness={0.22} />
+          <meshStandardMaterial map={map ?? undefined} color="#2a2826" metalness={0.55} roughness={0.22} />
         )}
       </mesh>
       <mesh geometry={inlays}>
-        <meshStandardMaterial color="#c99a5b" metalness={1} roughness={0.3} emissive="#3a2a14" />
+        <meshStandardMaterial color="#6b5035" metalness={1} roughness={0.32} emissive="#21160b" />
       </mesh>
     </group>
   );
@@ -191,7 +191,7 @@ export function Pools({ list }: { list: Bay[] }) {
       transparent: true,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      uniforms: { uColor: { value: light("#ffd9a8", 0.16) } },
+      uniforms: { uColor: { value: light("#c99a5b", 0.14) } },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
         void main() { vUv = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
