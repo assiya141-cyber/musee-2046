@@ -10,7 +10,7 @@ const fr = {
 
   salles: {
     ai: {
-      title: "Salle de l’IA",
+      title: "Salle Intelligence artificielle",
       intro: "Comment les machines apprennent à reconnaître, à traduire et à raisonner, et ce que cela change pour nous.",
     },
     space: {
@@ -26,11 +26,11 @@ const fr = {
       intro: "Comprendre le climat qui change, et les idées capables d’alimenter le monde sans l’épuiser.",
     },
     "future-inventions": {
-      title: "Salle des inventions du futur",
+      title: "Salle Inventions du futur",
       intro: "Les prototypes et les idées qui préparent, dès aujourd’hui, notre quotidien de 2046.",
     },
     society: {
-      title: "Salle Humanité et Société",
+      title: "Salle Humanité et société",
       intro: "Apprendre, s’entraider, témoigner, partager : les idées qui ont changé notre façon de vivre ensemble.",
     },
   },

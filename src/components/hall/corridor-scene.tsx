@@ -2,7 +2,7 @@
 
 import { Environment, Lightformer, PerformanceMonitor, useFBO } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, type RefObject } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 
 import { CORRIDOR_READY } from "@/components/hall-entry/entry-store";
@@ -10,6 +10,7 @@ import type { PieceHall } from "@/content/pieces";
 
 import { quadMatrix } from "../museum/room-frame";
 import { materials } from "../museum/scene/common";
+import { NovaModel, type NovaCue } from "../nova/nova-model";
 import { EraDriver } from "../museum/scene/era-driver";
 import { Sky } from "../museum/scene/sky-city";
 import { CORRIDOR, pictureCorners, viewAt, vitrineCorners, type HallPiece, type Station } from "./corridor-layout";
@@ -435,6 +436,39 @@ function Shell({ stations, labels, rtl }: { stations: Station[]; labels: { past:
   );
 }
 
+/* ── NOVA at the far end ─────────────────────────────────────────────── */
+
+/** NOVA's size in the corridor (her model is about 2.2 units tall). */
+const NOVA_SCALE = 0.7;
+const noDraw = () => {};
+
+/**
+ * NOVA, the guide, waits at the far end of the corridor under "2046" and
+ * welcomes the visitor: she floats, blinks and faces the way in. Under
+ * reduced motion she stands still. She uses the corridor's own light.
+ */
+function NovaGuide({ rtl }: { rtl: boolean }) {
+  const cue = useRef<NovaCue>({
+    look: null,
+    presenting: false,
+    lookAt: 0,
+    rect: null,
+    inward: rtl ? 1 : -1,
+    appear: Number.NEGATIVE_INFINITY,
+    wave: [0, 0],
+    talk: [0, 0],
+    happy: [0, 0],
+    hop: Number.NEGATIVE_INFINITY,
+    face: [0, Number.POSITIVE_INFINITY],
+  });
+  const reduced = useMemo(() => prefersReducedMotion(), []);
+  return (
+    <group position={[0, SLAB_Y + 1.24 * NOVA_SCALE, CORRIDOR.END_Z + 3]} scale={NOVA_SCALE}>
+      <NovaModel cue={cue} reduced={reduced} register={noDraw} studio={false} />
+    </group>
+  );
+}
+
 function Reflections() {
   return (
     <Environment frames={1} resolution={128}>
@@ -717,6 +751,7 @@ export function CorridorScene({
       {level === 2 ? <Reflections /> : null}
       <Sky star={[0, 1, 0]} starSize={0.0001} />
       <Shell stations={stations} labels={labels} rtl={rtl} />
+      <NovaGuide rtl={rtl} />
       <FloatingFloor hall={hall} stations={stations} keys={keys} bridgeRef={bridgeRef} level={level} />
       {mats.map((m, i) => (
         <Vitrine key={stations[i].piece.id} st={stations[i]} mats={m} />

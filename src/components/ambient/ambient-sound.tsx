@@ -20,8 +20,9 @@ function readVolume() {
 }
 
 /**
- * The museum's ambient sound: one small round button on the start edge of
- * the screen, opening a panel with an on/off switch and a volume slider.
+ * The museum's ambient sound: one small round button in the bottom end
+ * corner of the screen (globals.css, .ambient), with a tooltip saying what
+ * it does, opening a panel with an on/off switch and a volume slider.
  * Mounted in the root layout, so the sound carries on across pages. It never
  * starts by itself: the audio is only created on the visitor's click.
  */
@@ -35,6 +36,9 @@ export function AmbientSound({ t }: { t: AmbientTexts }) {
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  const tipId = useId();
+  // Escape hides the tooltip until the pointer or the focus leaves the button.
+  const [tipDismissed, setTipDismissed] = useState(false);
   const volumeLoaded = useRef(false);
 
   // Page hidden: pause; closed: release everything.
@@ -116,11 +120,20 @@ export function AmbientSound({ t }: { t: AmbientTexts }) {
           }
           setOpen((v) => !v);
         }}
+        aria-describedby={tipId}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setTipDismissed(true);
+        }}
+        onBlur={() => setTipDismissed(false)}
+        onPointerLeave={() => setTipDismissed(false)}
         className="ambient-button"
         data-on={on ? "" : undefined}
       >
         <WaveIcon on={on} />
       </button>
+      <span id={tipId} role="tooltip" className="ambient-tip" data-dismissed={tipDismissed ? "" : undefined}>
+        {t.tip}
+      </span>
 
       <div id={panelId} hidden={!open} className="ambient-panel glass-panel">
         <p className="type-ui text-gold-light">{t.title}</p>

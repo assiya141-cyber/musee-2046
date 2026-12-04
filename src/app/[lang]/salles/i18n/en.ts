@@ -10,7 +10,7 @@ const en = {
 
   salles: {
     ai: {
-      title: "AI Hall",
+      title: "Artificial Intelligence Hall",
       intro: "How machines learn to recognise, translate and reason, and what it changes for us.",
     },
     space: {

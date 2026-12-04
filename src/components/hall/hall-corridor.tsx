@@ -28,13 +28,14 @@ import { PieceCard } from "./piece-card";
  *   order, and focusing one walks to it. Enter or a click opens its card.
  * - Opening a memory of the future restores it (§6): the scan line, and
  *   the counter in the header grows.
- * - The Time Lens: a glass disc to drag over an archive piece to see it in
- *   2046 (not with reduced motion: the card's "Voir en 2046" button does
- *   the same; on a weak device it stays, lighter). Over a piece whose people are
- *   known (content/makers.ts), it shows them instead: their portraits in
- *   the vitrine, their names and story under the lens (the card says the
- *   same, for everyone).
- * - Screen readers hear "Salle de l'IA, 2024" as the year changes.
+ * - At the far end of the corridor, NOVA the guide welcomes the visitor
+ *   under "2046" (corridor-scene.tsx). Each archive's 2046 version is in
+ *   its card ("Voir en 2046"); the Time Lens was taken out (2026-12-04),
+ *   except in a hall whose people are known (content/makers.ts): there it
+ *   finds who is behind a piece, their portraits in the vitrine and their
+ *   names and story under the lens (the card says the same, for everyone).
+ *   Not with reduced motion; lighter on a weak device.
+ * - Screen readers hear "Salle Intelligence artificielle, 2024" as the year changes.
  * - Coming from the rotunda (hall-entry/): the visitor waits at the door
  *   behind the doorway's light, steps in as it fades, then walks on to the
  *   first piece unless they have already moved.
@@ -74,7 +75,7 @@ function hasWebGL() {
 }
 const noSubscribe = () => () => {};
 
-/** The window's size (none on the server). */
+/** The window's size (none on the server), for the Time Lens. */
 let sizeCache: { w: number; h: number } | null = null;
 function windowSize() {
   if (!sizeCache || sizeCache.w !== window.innerWidth || sizeCache.h !== window.innerHeight) sizeCache = { w: window.innerWidth, h: window.innerHeight };
@@ -147,7 +148,11 @@ export function HallCorridor({
 
   // No WebGL: the accessible version.
   useEffect(() => {
-    if (!webgl) router.replace(`/${locale}/simple`);
+    if (!webgl) {
+      // A link to a piece's card (#fiche-<id>) lands on the same piece in the accessible version.
+      const fiche = location.hash.startsWith("#fiche-") ? `#piece-${location.hash.slice(7)}` : "";
+      router.replace(`/${locale}/simple${fiche}`);
+    }
   }, [webgl, locale, router]);
 
   // Coming in through the rotunda's doorway: wait at the door, step in as the light fades, walk to the first piece.
@@ -308,6 +313,21 @@ export function HallCorridor({
     [pieces, t.card.restored],
   );
 
+  // Reached from the memories panel (#fiche-<id>): stand in front of the
+  // piece and open its card. The hash is then cleared.
+  useEffect(() => {
+    if (tour || !location.hash.startsWith("#fiche-")) return;
+    const id = decodeURIComponent(location.hash.slice(7));
+    const st = stations.find((x) => x.piece.id === id);
+    if (!st) return;
+    const frame = requestAnimationFrame(() => {
+      history.replaceState(history.state, "", location.pathname + location.search);
+      window.scrollTo({ top: st.s * maxScroll(), behavior: "instant" });
+      open(id);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [tour, stations, open]);
+
   // In the tour, the tour says which card is open.
   const cardId = tour ? (tour.cardOpen ? tour.pieceId : null) : openId;
 
@@ -324,8 +344,10 @@ export function HallCorridor({
 
   /* ── The Time Lens ─────────────────────────────────────────────────── */
 
-  // Always there to find who is behind a piece, even on a weak device (the scene then draws it only over a piece).
-  const lensAllowed = webgl && !reduced;
+  /** This hall's people are known: the lens is there to find who is behind a piece (the other halls have none). */
+  const lensMakers = useMemo(() => pieces.some((p) => p.kind === "archive" && p.makers?.people.length), [pieces]);
+  // Then always there, even on a weak device (the scene draws it only over a piece).
+  const lensAllowed = webgl && !reduced && lensMakers;
   const lensRadius = 80;
   const size = useSyncExternalStore(subscribeSize, windowSize, () => null);
   // Where the visitor put it; until then, the middle of the corridor, a little low.
@@ -374,8 +396,6 @@ export function HallCorridor({
   /** Under the lens: the people behind the piece (when known), else the piece in 2046. */
   const overPeople = overPiece?.makers?.people.length ? overPiece.makers : null;
   const overNames = overPeople ? new Intl.ListFormat(locale, { type: "conjunction" }).format(overPeople.people.map((p) => p.name)) : "";
-  /** This hall's lens shows people (its hint and "how to visit" say so). */
-  const lensMakers = useMemo(() => pieces.some((p) => p.kind === "archive" && p.makers?.people.length), [pieces]);
 
   /* ── Render ────────────────────────────────────────────────────────── */
 
@@ -447,7 +467,7 @@ export function HallCorridor({
         <div className="hall-scroll d1 relative" style={{ background: "transparent" }}>
           <header className="hall-intro relative z-20">
             <div aria-hidden className="hall-veil" />
-            <div className="wrap relative">
+            <div className="hall-intro-inner wrap relative">
               <Link href={backHref} className="d1-btn-outline d1-btn-sm" onClick={() => noteReturn(hallId)}>
                 <ArrowIcon className="size-[1em] -scale-x-100 rtl:scale-x-100" />
                 {t.back}
@@ -463,10 +483,10 @@ export function HallCorridor({
                   ))}
                 </span>
               </div>
-              <Heading className="d1-section mt-2">{hallTitle}</Heading>
+              <Heading className="hall-intro-title mt-2">{hallTitle}</Heading>
               {/* On a narrow screen the button comes before the story: it stays on the first screen. */}
               <div className="flex flex-col">
-                <p className="d1-lead d1-steel order-last mt-5 max-w-[36rem] md:order-none md:mt-4">{t.entrance.story[hall]}</p>
+                <p className="hall-intro-story d1-body d1-steel order-last mt-4 max-w-[36rem] md:order-none md:mt-3">{t.entrance.story[hall]}</p>
 
                 {/* This hall's memories of the future: how many are saved. */}
                 <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-4 md:mt-6">
@@ -497,7 +517,7 @@ export function HallCorridor({
                   <div className="hall-how-panel d1-glass d1-glass-dark">
                     <p className="d1-label">{t.entrance.howLabel}</p>
                     <ol className="hall-how mt-3">
-                      {[t.entrance.how[0], t.entrance.how[1], lensAllowed ? (lensMakers ? t.entrance.howLensMakers : t.entrance.how[2]) : t.entrance.howNoLens].map((step, i) => (
+                      {[t.entrance.how[0], t.entrance.how[1], lensAllowed ? t.entrance.howLensMakers : t.entrance.howNoLens].map((step, i) => (
                         <li key={i} className="d1-body">
                           <span aria-hidden className="hall-how-n d1-latin">
                             {i + 1}
@@ -587,7 +607,7 @@ export function HallCorridor({
             onKeyDown={onLensKey}
           />
           <p id="time-lens-hint" className="sr-only">
-            {lensMakers ? t.lens.hintMakers : t.lens.hint}
+            {t.lens.hintMakers}
           </p>
           {overPeople ? (
             <p

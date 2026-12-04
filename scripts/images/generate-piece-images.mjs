@@ -1,4 +1,4 @@
-// Génère les images des 30 œuvres (et la version « en 2046 » des 15 œuvres réelles)
+// Génère les images des 36 œuvres (et la version « en 2046 » des 18 œuvres réelles)
 // avec un modèle d'image Gemini, via OpenRouter.
 //
 //   PowerShell :  $env:OPENROUTER_API_KEY="sk-or-..." ; node scripts/images/generate-piece-images.mjs
@@ -143,12 +143,33 @@ const SUBJECTS = {
     "A small rounded house of raw ochre earth, printed in visible horizontal layers, with a large printer gantry still standing above it, in a stony desert at dusk.",
   "nuit-de-l-info-40":
     "Inside a small lunar habitat at night: two laptops glowing on a table with blurred unreadable code, and through a round window the Earth rising above the grey lunar ground.",
+
+  /* ── Humanité et société ── */
+  "khan-academy":
+    "A 2008-era black graphics pen tablet lying slightly angled with its plastic stylus resting across it, next to a cheap round desktop USB microphone on a small stand, the simple home kit used to record the first free online maths lessons. No brand.",
+  "khan-academy-2046":
+    "A small rugged children's tablet with rounded rubber corners and a thin solar strip along its frame, its screen glowing softly with simple coloured geometric shapes (a triangle, a circle, a few dots), with no writing, a faint warm sound-wave glow from its little speaker.",
+  "manuscrits-tombouctou":
+    "An old battered metal trunk with its lid open, packed with ancient bound manuscripts from Timbuktu: closed books in worn tooled brown goatskin leather covers with envelope flaps, tied with leather cords, a fold of indigo cloth tucked beside them. Only covers and page edges are visible, no writing.",
+  "manuscrits-tombouctou-2046":
+    "A closed ancient manuscript in a tooled brown goatskin leather cover lying on a thin dark glass slab; a faint grid of tiny warm points of light rises from the slab and gently scans the book, as if making its digital copy; behind it, softly out of focus, a small earthen model of a Sahel mud-brick mosque with wooden beams sticking out of its walls.",
+  "be-my-eyes":
+    "A 2015-era smartphone standing upright, its screen glowing with a soft blurry live camera view of a kitchen shelf (no writing), next to a folded white cane for blind people with a red band near its tip.",
+  "be-my-eyes-2046":
+    "A small bronze-coloured scale model of a city street corner with tiny houses and trees, over which soft concentric rings of warm light ripple along the streets like sound waves; a folded white cane with a red band lies in front of it.",
+  "archive-des-voix":
+    "A simple rugged smartphone lying on a small woven pandanus-leaf mat from the Pacific islands, beside a large conch shell and a string of small white shells; a faint ribbon of glowing sound waveform rises from the phone's speaker.",
+  "ecole-partout":
+    "A school that fits in a box: an open sturdy wooden crate holding a small solar-powered server with a few tiny green lights, a folded solar panel, and a neat stack of rugged repairable tablets with visible screws, their screens glowing with simple coloured shapes, no writing.",
+  "assemblees-citoyennes":
+    "A modern lottery drum for drawing citizens by lot: a clear glass sphere on a brass axle, filled with hundreds of small smooth wooden tokens of many natural wood shades, a handful spilled in front of it, one token glowing faintly warm; beside it, an architect's model of a round table encircled by a ring of tiny empty pale-wood chairs.",
 };
 
 const FUTUR_IDS = new Set([
   "ia-sobres", "sceau-verite", "interface-neuronale", "nettoyage-orbital", "village-lunaire", "voile-proxima",
   "vaccin-grippe-universel", "antibiotiques-ia", "organes-imprimes", "villes-eponges", "beton-respire",
   "mediterranee-propre", "ateliers-reparation", "maisons-terre", "nuit-de-l-info-40",
+  "archive-des-voix", "ecole-partout", "assemblees-citoyennes",
 ]);
 
 const exists = (f) => access(f).then(() => true, () => false);
@@ -166,13 +187,17 @@ async function generate(id) {
   // curl plutôt que fetch : certains réseaux mettent plus de 10 s à se connecter.
   const child = run(
     "curl",
-    ["-sS", "--connect-timeout", "60", "--max-time", "300", "https://openrouter.ai/api/v1/chat/completions",
+    ["-sS", "--connect-timeout", "60", "--max-time", "600", "https://openrouter.ai/api/v1/chat/completions",
      "-H", `Authorization: Bearer ${process.env.OPENROUTER_API_KEY}`, "-H", "Content-Type: application/json",
      "--data-binary", "@-"],
     { maxBuffer: 64 * 1024 * 1024 },
   );
   child.child.stdin.end(body);
-  const json = JSON.parse((await child).stdout);
+  // Le message d'erreur de curl contient toute la commande : on y cache la clé.
+  const { stdout } = await child.catch((e) => {
+    throw new Error(String(e.message).replaceAll(process.env.OPENROUTER_API_KEY, "sk-or-…"));
+  });
+  const json = JSON.parse(stdout);
   const url = json.choices?.[0]?.message?.images?.[0]?.image_url?.url;
   if (!url) throw new Error(JSON.stringify(json.error ?? json).slice(0, 300));
   const png = Buffer.from(url.split(",")[1], "base64");

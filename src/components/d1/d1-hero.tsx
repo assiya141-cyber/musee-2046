@@ -30,11 +30,11 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const { hero } = dict;
   const t = d1Text(locale);
   const tags = salleText(locale).tags;
-  const floating = FLOATING.map(({ hall, id }) => ({ hall, piece: hallPieces(hall, locale).find((p) => p.id === id)! }));
+  const [archive, future] = FLOATING.map(({ hall, id }) => ({ hall, piece: hallPieces(hall, locale).find((p) => p.id === id)! }));
 
   return (
     <section aria-labelledby="hero-title" className="d1-stage relative overflow-hidden">
-      <div className="mx-auto grid min-h-[inherit] max-w-[1200px] gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-10">
+      <div className="mx-auto grid min-h-[inherit] max-w-[1200px] grid-cols-1 gap-10 px-5 pb-14 pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:py-10">
         {/* The statement and the one action, on the start side. */}
         <div className="lg:self-center">
           <p className="d1-strong d1-steel">{hero.eyebrow.join(" · ")}</p>
@@ -44,12 +44,13 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
               2046
             </span>
           </h1>
-          <p className="d1-lead d1-steel mt-5 max-w-[30ch]">
+          <p className="d1-lead d1-steel mt-5 max-w-[36ch]">
             {hero.tagline[0]} {hero.tagline[1]}
           </p>
           {/* The one action, right under the statement: on the first screen on any size. */}
           <div className="relative z-10 mt-8 flex flex-col items-start gap-3">
-            <div className="d1-capsule d1-glass d1-glass-dark flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
+            {/* On a phone the capsule takes the column's width (never more) and its two parts wrap. */}
+            <div className="d1-capsule d1-glass d1-glass-dark flex w-full min-w-0 max-w-full flex-wrap items-center justify-between gap-x-6 gap-y-3 py-2 pe-2 ps-6 sm:w-auto">
               <p dir="auto" className="d1-strong">
                 {t.summary}
               </p>
@@ -59,7 +60,7 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
                 <ArrowIcon className="size-[1em] rtl:-scale-x-100" />
               </JourneyLink>
             </div>
-            <ul className="d1-caption d1-steel flex flex-wrap gap-x-2 ps-6">
+            <ul className="d1-caption d1-steel flex max-w-full flex-wrap gap-x-2 gap-y-1 ps-6">
               {t.trust.map((item, i) => (
                 <li key={item} className="flex gap-2">
                   {i > 0 && <span aria-hidden>·</span>}
@@ -70,29 +71,53 @@ export function D1Hero({ locale, dict }: { locale: Locale; dict: Dictionary }) {
           </div>
         </div>
 
-        {/* The Earth, lit from one side. */}
-        <div className="flex flex-col items-center lg:items-end lg:justify-center">
-          <div className="relative aspect-square w-[min(86vw,26rem)] lg:w-full lg:max-w-[min(34rem,calc(100svh-12rem))]">
-            <div aria-hidden className="d1-stage-light pointer-events-none absolute -inset-[18%]" />
-            <GlobeSlot id="home" label={hero.sceneLabel} />
-
-            <ul aria-label={t.floatingLabel} className="hidden lg:block">
-              {floating.map(({ hall, piece }, i) => (
-                <li key={piece.id} className={`absolute ${i === 0 ? "-start-[18%] top-[8%]" : "-end-[4%] bottom-[10%]"}`}>
-                  <Link href={`/${locale}/salle/${hall}`} className="d1-float d1-glass d1-glass-dark block transition-transform duration-300 hover:-translate-y-0.5">
-                    <span className="d1-badge" data-kind={piece.kind}>
-                      {piece.kind === "archive" ? tags.archive : tags.futur}
-                    </span>
-                    <span className="d1-strong d1-steel ms-2">{piece.year}</span>
-                    <span className="d1-label mt-2 block">{piece.title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+        {/* The Earth, lit from one side, between its two memory cards: the
+            archive (the past) above it on the start side, the memory of the
+            future below it on the end side. Both sit in the page's flow, so
+            they never cover the Earth or each other, on any screen. */}
+        <div className="flex justify-center lg:items-center lg:justify-end">
+          <div
+            role="group"
+            aria-label={t.floatingLabel}
+            className="flex w-[min(86vw,24rem)] flex-col gap-4 lg:w-full lg:max-w-[min(34rem,max(16rem,calc(100svh-24rem)))]"
+          >
+            <FloatingCard locale={locale} hall={archive.hall} piece={archive.piece} tag={tags.archive} className="self-start lg:-mb-[10%]" />
+            <div className="relative aspect-square w-full">
+              <div aria-hidden className="d1-stage-light pointer-events-none absolute -inset-[18%]" />
+              <GlobeSlot id="home" label={hero.sceneLabel} />
+            </div>
+            <FloatingCard locale={locale} hall={future.hall} piece={future.piece} tag={tags.futur} className="self-end lg:-mt-[10%]" />
           </div>
-
         </div>
       </div>
     </section>
+  );
+}
+
+/** One glass card near the Earth: its tag, its year, its name; opens its hall. */
+function FloatingCard({
+  locale,
+  hall,
+  piece,
+  tag,
+  className,
+}: {
+  locale: Locale;
+  hall: HallId;
+  piece: { kind: string; year: string | number; title: string };
+  tag: string;
+  className: string;
+}) {
+  return (
+    <Link
+      href={`/${locale}/salle/${hall}`}
+      className={`d1-float d1-glass d1-glass-dark relative z-10 block max-w-full transition-transform duration-300 hover:-translate-y-0.5 ${className}`}
+    >
+      <span className="d1-badge" data-kind={piece.kind}>
+        {tag}
+      </span>
+      <span className="d1-strong d1-steel ms-2">{piece.year}</span>
+      <span className="d1-label mt-2 block">{piece.title}</span>
+    </Link>
   );
 }
