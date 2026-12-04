@@ -75,3 +75,17 @@ export const vaultLog: readonly LogLine[] = [
   line("03:15:20", "203.0.113.9", "GET", "/en/avenir", 200, 23990, SAFARI_IPHONE),
   line("03:16:02", "192.0.2.77", "GET", "/fr/exposition", 200, 27101, CHROME_WINDOWS),
 ];
+
+export type Tower = { ip: string; lines: readonly LogLine[]; refused: number; erased: number };
+
+/** One tower per IP address, in the order they first appear in the log. */
+export const towers: readonly Tower[] = (() => {
+  const byIp = new Map<string, LogLine[]>();
+  for (const l of vaultLog) byIp.set(l.ip, [...(byIp.get(l.ip) ?? []), l]);
+  return [...byIp].map(([ip, lines]) => ({
+    ip,
+    lines,
+    refused: lines.filter((l) => l.status >= 400).length,
+    erased: lines.filter((l) => l.method === "DELETE").length,
+  }));
+})();

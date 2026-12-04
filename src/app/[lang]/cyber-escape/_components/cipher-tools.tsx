@@ -13,22 +13,10 @@ import { WebGLBoundary } from "./vault-visual";
 /* three.js loads on its own, after the tools: the flat wheel shows meanwhile. */
 const CipherDialCanvas = dynamic(() => import("./cipher-dial-canvas").then((m) => m.CipherDialCanvas), { ssr: false });
 
-/** AMAN's tokens in hex for three.js (same values as the vault door). */
+/** The museum's colours (DESIGN1) in hex for three.js. */
 const DIAL_PALETTES: Record<Theme, DialPalette> = {
-  dark: {
-    body: "#4a463e",
-    face: "#24211b",
-    inner: "#1a1814",
-    ink: "#ece8df",
-    accent: "#3bc080",
-  },
-  light: {
-    body: "#b9b5ab",
-    face: "#f7f5ef",
-    inner: "#e6e3da",
-    ink: "#24211b",
-    accent: "#007f49",
-  },
+  dark: { body: "#333336", face: "#1d1d1f", inner: "#111111", ink: "#f5f5f7", accent: "#2997ff" },
+  light: { body: "#c7c7cc", face: "#f5f5f7", inner: "#e8e8ed", ink: "#1d1d1f", accent: "#0071e3" },
 };
 
 const TURN = Math.PI * 2;

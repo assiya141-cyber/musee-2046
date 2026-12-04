@@ -9,10 +9,10 @@ import type { VaultPalette } from "./vault-canvas";
 /* three.js is heavy: the 3D door loads on its own, after the text and the game. */
 const VaultCanvas = dynamic(() => import("./vault-canvas").then((m) => m.VaultCanvas), { ssr: false });
 
-/** AMAN's tokens, in hex for three.js (converted from the oklch values of aman.css). */
+/** The museum's colours (DESIGN1) in hex for three.js: Bronze Light is the light on the metal, Sky Link the opened rings. */
 const PALETTES: Record<Theme, VaultPalette> = {
-  dark: { door: "#24211b", rim: "#4a463e", ring: "#77736a", accent: "#3bc080", inside: "#0f2a1d" },
-  light: { door: "#efede6", rim: "#b9b5ab", ring: "#8f8b80", accent: "#007f49", inside: "#d6efe2" },
+  dark: { door: "#1d1d1f", rim: "#c99a5b", ring: "#6e6e73", accent: "#2997ff", inside: "#06182c" },
+  light: { door: "#e8e8ed", rim: "#b08a52", ring: "#86868b", accent: "#0071e3", inside: "#dbe9fb" },
 };
 
 /** No WebGL (old phone, blocked GPU)? Keep the 2D drawing instead of an error. */

@@ -329,7 +329,7 @@ function LockPanel({ lock, index, locale, t, progress, intercepted, links, still
         <p className="ce-eyebrow mb-3">{t.mission.tool}</p>
         {lock === "web" && <MiniBrowser locale={locale} t={t.tools.browser} />}
         {lock === "crypto" && <CipherTools t={t.tools} message={intercepted.message} alphabet={intercepted.alphabet} still={still} />}
-        {lock === "forensics" && <LogViewer t={t.tools.logs} />}
+        {lock === "forensics" && <LogViewer t={t.tools.logs} still={still} />}
       </div>
 
       <AnswerForm lock={lock} lt={lt} t={t} solvedAnswer={solvedAnswer} />

@@ -129,6 +129,16 @@ export type EscapeTexts = {
       /** "{ip}" */
       byIp: string;
       columns: { time: string; ip: string; request: string; status: string; size: string; agent: string };
+      /** The 3D server room above the table. */
+      city: {
+        title: string;
+        hint: string;
+        ok: string;
+        refused: string;
+        erased: string;
+        /** "{ip}", "{n}", "{refused}", "{erased}" */
+        tower: string;
+      };
     };
   };
   vault: {

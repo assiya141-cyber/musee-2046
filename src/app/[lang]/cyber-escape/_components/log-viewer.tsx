@@ -1,9 +1,74 @@
 "use client";
 
-import { useDeferredValue, useId, useState } from "react";
+import dynamic from "next/dynamic";
+import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
 
 import type { EscapeTexts } from "../i18n/types";
-import { vaultLog, type LogLine } from "./log-data";
+import type { CityPalette } from "./log-city-canvas";
+import { towers, vaultLog, type LogLine } from "./log-data";
+import { useTheme, type Theme } from "./progress";
+import { WebGLBoundary } from "./vault-visual";
+
+/* three.js loads on its own, after the table: the log is readable at once. */
+const LogCityCanvas = dynamic(() => import("./log-city-canvas").then((m) => m.LogCityCanvas), { ssr: false });
+
+/** The museum's colours (DESIGN1) in hex for three.js, with the table's data colours (amber = refused, red = erased). */
+const CITY_PALETTES: Record<Theme, CityPalette> = {
+  dark: { block: "#6e6e73", refused: "#e2b24a", erased: "#ff3037", accent: "#2997ff", floor: "#111111", label: "#f5f5f7" },
+  light: { block: "#aeaeb2", refused: "#b07c00", erased: "#d70015", accent: "#0071e3", floor: "#e8e8ed", label: "#1d1d1f" },
+};
+
+/**
+ * The log in 3D: one tower per IP address. Hovering a tower names it under
+ * the scene; clicking it filters the table on that address (click again to
+ * clear). The table's IP buttons do the same with a keyboard.
+ */
+function ServerRoom({ t, selected, onPick, still }: { t: Texts["city"]; selected: string | null; onPick: (ip: string) => void; still: boolean }) {
+  const theme = useTheme();
+  const box = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shown = towers.find((tw) => tw.ip === (hovered ?? selected));
+
+  return (
+    <figure className="ce-city">
+      <figcaption className="ce-city-head">
+        <span className="ce-subtool-title">{t.title}</span>
+        <span className="ce-faint">{t.hint}</span>
+      </figcaption>
+      <div ref={box} className="ce-city-stage" aria-hidden>
+        <WebGLBoundary>
+          {onScreen && <LogCityCanvas palette={CITY_PALETTES[theme]} selected={selected} still={still} onPick={onPick} onHover={setHovered} />}
+        </WebGLBoundary>
+      </div>
+      <div className="ce-city-foot" aria-hidden>
+        <ul className="ce-city-legend">
+          <li data-kind="ok">{t.ok}</li>
+          <li data-kind="refused">{t.refused}</li>
+          <li data-kind="erased">{t.erased}</li>
+        </ul>
+        <p className="ce-mono ce-city-info">
+          {shown
+            ? t.tower
+                .replace("{ip}", shown.ip)
+                .replace("{n}", String(shown.lines.length))
+                .replace("{refused}", String(shown.refused))
+                .replace("{erased}", String(shown.erased))
+            : "\u00a0"}
+        </p>
+      </div>
+    </figure>
+  );
+}
 
 type Texts = EscapeTexts["tools"]["logs"];
 
@@ -18,7 +83,7 @@ function tone(l: LogLine) {
 }
 
 /** Lock 3's tool: the vault's access log, with a text filter, a status filter and one-click IP filters. */
-export function LogViewer({ t }: { t: Texts }) {
+export function LogViewer({ t, still }: { t: Texts; still: boolean }) {
   const filterId = useId();
   const [query, setQuery] = useState("");
   const [family, setFamily] = useState<Family>("all");
@@ -31,9 +96,11 @@ export function LogViewer({ t }: { t: Texts }) {
   });
 
   const familyLabel = (f: Family) => (f === "all" ? t.all : `${f}xx`);
+  const selected = towers.some((tw) => tw.ip === query.trim()) ? query.trim() : null;
 
   return (
     <div className="grid gap-4">
+      <ServerRoom t={t.city} selected={selected} still={still} onPick={(ip) => setQuery(ip === selected ? "" : ip)} />
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[14rem] flex-1">
           <label htmlFor={filterId} className="ce-label">

@@ -174,6 +174,14 @@ const fr = {
       clear: "Tout afficher",
       byIp: "Ne garder que {ip}",
       columns: { time: "Heure", ip: "Adresse IP", request: "Requête", status: "Code", size: "Octets", agent: "Logiciel" },
+      city: {
+        title: "La salle des serveurs, en 3D",
+        hint: "Chaque tour est une adresse IP, chaque bloc une requête, de la plus ancienne (en bas) à la plus récente. Cliquez sur une tour pour filtrer le journal sur cette adresse.",
+        ok: "requête acceptée",
+        refused: "requête refusée (4xx)",
+        erased: "effacement (DELETE)",
+        tower: "{ip} · {n} requêtes · {refused} refusées · {erased} effacements",
+      },
     },
   },
   vault: {
