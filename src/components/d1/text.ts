@@ -17,7 +17,13 @@ type D1Text = {
   metrics: {
     heading: string;
     intro: string;
-    items: readonly { value: string; label: string; future?: boolean }[];
+    /**
+     * The four tiles, in this order: pieces, halls, years, memories. The
+     * numbers come from the data (d1-sections.tsx), so they stay true.
+     * `text` follows the number and explains it; `cta` says where the tile leads.
+     * In "pieces", "{a}" is the number of archive pieces and "{f}" of memories of the future.
+     */
+    items: Record<"pieces" | "halls" | "years" | "memories", { text: string; cta: string }>;
   };
   halls: {
     enter: string;
@@ -80,12 +86,24 @@ const fr = {
   metrics: {
     heading: "Le musée en chiffres",
     intro: "Vingt ans de réussites bien réelles, vingt ans de souvenirs rapportés du futur.",
-    items: [
-      { value: "36", label: "pièces exposées, réelles et imaginées" },
-      { value: "6", label: "salles thématiques" },
-      { value: "40", label: "ans d’inventions, de 2006 à 2046" },
-      { value: "18", label: "souvenirs du futur à restaurer", future: true },
-    ],
+    items: {
+      pieces: {
+        text: "pièces à découvrir : {a} réussites réelles, avec leurs sources, et {f} souvenirs rapportés de 2046.",
+        cta: "Voir les collections",
+      },
+      halls: {
+        text: "salles thématiques, de l’intelligence artificielle à l’humanité et la société. Choisissez celle qui vous attire.",
+        cta: "Voir les salles",
+      },
+      years: {
+        text: "ans d’histoire, de 2006 à 2046 : vingt ans d’archives réelles, puis vingt ans vus du futur.",
+        cta: "Parcourir la frise du temps",
+      },
+      memories: {
+        text: "souvenirs du futur effacés à votre retour. Ouvrez les pièces orange pour les restaurer.",
+        cta: "Voir mes souvenirs restaurés",
+      },
+    },
   },
   halls: {
     enter: "Entrer dans la salle",
@@ -153,12 +171,24 @@ const ar = {
   metrics: {
     heading: "المتحف بالأرقام",
     intro: "عشرون عامًا من إنجازات حقيقية، وعشرون عامًا من ذكريات عدنا بها من المستقبل.",
-    items: [
-      { value: "36", label: "قطعة معروضة، حقيقية ومتخيَّلة" },
-      { value: "6", label: "قاعات موضوعية" },
-      { value: "40", label: "عامًا من الاختراعات، من 2006 إلى 2046" },
-      { value: "18", label: "ذكرى من المستقبل تنتظر الاستعادة", future: true },
-    ],
+    items: {
+      pieces: {
+        text: "قطعة تنتظر اكتشافك: {a} إنجازًا حقيقيًا مع مصادره، و{f} ذكرى عدنا بها من 2046.",
+        cta: "شاهد المجموعات",
+      },
+      halls: {
+        text: "قاعات موضوعية، من الذكاء الاصطناعي إلى الإنسانية والمجتمع. اختر القاعة التي تجذبك.",
+        cta: "شاهد القاعات",
+      },
+      years: {
+        text: "عامًا من التاريخ، من 2006 إلى 2046: عشرون عامًا من أرشيف حقيقي، ثم عشرون عامًا نراها من المستقبل.",
+        cta: "تصفّح الخطّ الزمني",
+      },
+      memories: {
+        text: "ذكرى من المستقبل مُحيت عند عودتك. افتح القطع البرتقالية لتستعيدها.",
+        cta: "شاهد ذكرياتي المستعادة",
+      },
+    },
   },
   halls: {
     enter: "ادخل القاعة",
@@ -226,12 +256,24 @@ const en = {
   metrics: {
     heading: "The museum in numbers",
     intro: "Twenty years of very real achievements, twenty years of memories brought back from the future.",
-    items: [
-      { value: "36", label: "pieces on show, real and imagined" },
-      { value: "6", label: "themed halls" },
-      { value: "40", label: "years of inventions, from 2006 to 2046" },
-      { value: "18", label: "memories of the future to restore", future: true },
-    ],
+    items: {
+      pieces: {
+        text: "pieces to discover: {a} real achievements, with their sources, and {f} memories brought back from 2046.",
+        cta: "See the collections",
+      },
+      halls: {
+        text: "themed halls, from artificial intelligence to humanity and society. Choose the one that draws you in.",
+        cta: "See the halls",
+      },
+      years: {
+        text: "years of history, from 2006 to 2046: twenty years of real archives, then twenty years seen from the future.",
+        cta: "Browse the timeline",
+      },
+      memories: {
+        text: "memories of the future erased on your return. Open the orange pieces to restore them.",
+        cta: "See my restored memories",
+      },
+    },
   },
   halls: {
     enter: "Enter the hall",

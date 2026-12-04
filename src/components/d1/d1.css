@@ -25,6 +25,8 @@
   --d1-hairline: rgb(245 245 247 / 0.12);
 
   --d1-font: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  /* Headings and big numbers: Space Grotesk (globals.css, "Fonts"). */
+  --d1-font-display: var(--font-space-grotesk), var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
   --d1-ease-ui: cubic-bezier(0.25, 0.1, 0.25, 1);
   --d1-ease-arrive: cubic-bezier(0.2, 0.8, 0.2, 1);
 
@@ -38,6 +40,7 @@
 }
 .d1:lang(ar) {
   --d1-font: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --d1-font-display: var(--d1-font);
 }
 
 /* ── Type scale (Apple, with a phone size) ───────────────────────────── */
@@ -51,6 +54,14 @@
 .d1-strong {
   font-family: var(--d1-font);
   font-weight: 600;
+}
+/* Headings and big numbers in the heading face; labels stay in Inter. */
+.d1-hero,
+.d1-feature,
+.d1-section,
+.d1-metric,
+.d1-card-title {
+  font-family: var(--d1-font-display);
 }
 .d1-hero {
   font-size: clamp(3rem, 4vw + 1.5rem, 5rem);
@@ -131,6 +142,11 @@
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: -0.015em;
 }
+/* …in the heading face when they sit inside a heading. */
+:is(.d1-hero, .d1-feature, .d1-section, .d1-metric, .d1-card-title) .d1-latin,
+.d1-metric.d1-latin {
+  font-family: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
 
 .d1-steel {
   color: var(--d1-steel);
@@ -152,6 +168,27 @@
 }
 .d1-band-black .d1-tile {
   background: var(--d1-stage);
+}
+/* The museum's name next to the round badge, in the global bar. */
+.d1-header-name {
+  font-family: var(--d1-font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--d1-porcelain);
+}
+.d1:lang(ar) .d1-header-name {
+  letter-spacing: 0;
+}
+
+/* A number tile that is a link (the museum in numbers): one step up on hover. */
+.d1-metric-tile {
+  transition: background-color 0.2s var(--d1-ease-ui);
+  &:hover {
+    background: var(--d1-ink);
+  }
 }
 
 /* ── Glass (Halo), for the floating layer only ───────────────────────── */
@@ -726,6 +763,50 @@ html[data-intro] .d1 .intro {
     box-shadow: none;
   }
 }
+/* A restored memory: its title, sharp, a link to its card. */
+.d1 .tool-memory-link {
+  border-radius: 10px;
+  color: var(--d1-porcelain);
+  text-decoration: underline;
+  text-decoration-color: rgb(245 245 247 / 0.35);
+  text-underline-offset: 0.2em;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+/* A faded memory: greyed (Steel, still 4.65:1: it must stay readable), its title gone. */
+.d1 .tool-memory-lost {
+  color: var(--d1-steel);
+  font-style: italic;
+  letter-spacing: 0.02em;
+  &:lang(ar) {
+    font-style: normal;
+    letter-spacing: 0;
+  }
+}
+.d1 .tool-memory-hint {
+  font-size: 0.8125rem;
+}
+/* 15 / 15: a line above the congratulations. */
+.d1 .tool-memory-done {
+  padding-top: 1rem;
+  box-shadow: inset 0 1px 0 var(--d1-hairline);
+}
+/* "Start again": quiet, at the end of the panel. */
+.d1 .tool-memory-reset {
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1px var(--d1-graphite);
+  font-size: 0.875rem;
+  color: var(--d1-porcelain);
+  cursor: pointer;
+  transition: box-shadow 0.2s var(--d1-ease-ui);
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--d1-porcelain);
+  }
+}
+
 /* Text size: three choices, the chosen one outlined in porcelain. */
 .d1 .tool-size {
   display: grid;
