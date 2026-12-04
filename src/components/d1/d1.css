@@ -143,7 +143,8 @@
   letter-spacing: -0.015em;
 }
 /* …in the heading face when they sit inside a heading. */
-:is(.d1-hero, .d1-feature, .d1-section, .d1-metric, .d1-card-title) .d1-latin {
+:is(.d1-hero, .d1-feature, .d1-section, .d1-metric, .d1-card-title) .d1-latin,
+.d1-metric.d1-latin {
   font-family: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
